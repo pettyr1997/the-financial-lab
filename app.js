@@ -98,7 +98,7 @@ function reconcileExecutionState(){
 const DEFAULTS = {
   researcherName:'', paycheck:0, currentBalance:0, payDate:'', nextPayday:'', savingsRate:10,
   billName:'', billDate:'', billAmount:0, saveAmount:0, debtAmount:0, debtGoal:0, expenses:0,
-  customSavings:null, customDebt:null, bills:[], debts:[], expenseRecords:[], savingsGoals:[], savingsStrategy:'priority', debtStrategy:'balanced', paycheckHistory:[], approvedPlan:null, mainIncomes:[], unexpectedFund:0, skippedPaydays:[], reserveMemory:{}, overdueAsked:{},
+  customSavings:null, customDebt:null, bills:[], debts:[], expenseRecords:[], savingsGoals:[], savingsStrategy:'priority', debtStrategy:'balanced', paycheckHistory:[], approvedPlan:null, mainIncomes:[], unexpectedFund:0, skippedPaydays:[], reserveMemory:{}, overdueAsked:{}, homeApprovals:{},
   missions:{spending:false,saving:false,bills:false,friday:false}, profile:{payFrequency:'weekly',paydayDay:5,incomePattern:'variable',recurringBillCount:9,financialStrategy:'balanced',reserveDays:14}, setup:{currentMoneyConfirmed:false,incomeConfirmed:false,expectedPaycheck:0,nextPayday:'',skipped:{bills:false,debt:false,savings:false,spending:false},completedAt:''}, lastUpdated:''
 };
 const $=id=>document.getElementById(id);
@@ -129,7 +129,7 @@ const dateTimeOrInfinity=v=>{
   return d?d.getTime():Infinity;
 };
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number(v)||0));
-function load(){try{const old=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');const migratedBills=Array.isArray(old.bills)?old.bills.map((b,i)=>({id:b.id||`bill-${i}-${Date.now()}`,name:b.name||'Bill',amount:Number(b.amount)||0,dueDate:b.dueDate||b.date||'',date:b.dueDate||b.date||'',priority:b.priority||'important',frequency:b.frequency||'monthly',autopay:!!b.autopay,paidOccurrences:Array.isArray(b.paidOccurrences)?b.paidOccurrences:(b.paid&&b.date?[b.date]:[])})):[];const migratedDebts=Array.isArray(old.debts)?old.debts.map((d,i)=>({id:d.id||`debt-${i}-${Date.now()}`,name:d.name||'Debt',balance:Math.max(0,Number(d.balance)||0),minimumPayment:Math.max(0,Number(d.minimumPayment??d.minimum??0)||0),dueDate:d.dueDate||d.date||'',apr:Math.max(0,Number(d.apr)||0),accountType:d.accountType||d.type||'credit-card'})):[];const migratedGoals=Array.isArray(old.savingsGoals)?old.savingsGoals.map((g,i)=>({id:g.id||`goal-${i}-${Date.now()}`,name:g.name||'Savings goal',target:Math.max(0,Number(g.target)||0),saved:Math.max(0,Number(g.saved)||0),priority:g.priority||'medium',targetDate:g.targetDate||'',category:g.category||'general'})):[];const migratedExpenses=Array.isArray(old.expenseRecords)?old.expenseRecords.map((x,i)=>({id:x.id||`expense-${i}-${Date.now()}`,name:x.name||x.merchant||'Expense',amount:Math.max(0,Number(x.amount)||0),category:x.category||'other',date:x.date||old.payDate||iso(new Date()),note:x.note||'',source:x.source||'',cycleId:x.cycleId||''})):((Number(old.expenses)||0)>0?[{id:`legacy-expense-${Date.now()}`,name:'Previous spending',amount:Math.max(0,Number(old.expenses)||0),category:'other',date:old.payDate||iso(new Date()),note:'Migrated from an earlier Financial Lab version'}]:[]);return {...DEFAULTS,...old,bills:migratedBills,debts:migratedDebts,expenseRecords:migratedExpenses,expenses:0,savingsGoals:migratedGoals,savingsStrategy:old.savingsStrategy||'priority',debtStrategy:old.debtStrategy||'balanced',paycheckHistory:Array.isArray(old.paycheckHistory)?old.paycheckHistory:[],reserveMemory:(old.reserveMemory&&typeof old.reserveMemory==='object'?old.reserveMemory:{}),overdueAsked:(old.overdueAsked&&typeof old.overdueAsked==='object'?old.overdueAsked:{}),missions:{...DEFAULTS.missions,...(old.missions||{})},profile:{...DEFAULTS.profile,...(old.profile||{})},setup:{...DEFAULTS.setup,...(old.setup||{}),skipped:{...DEFAULTS.setup.skipped,...(old.setup?.skipped||{})}}}}catch{return structuredClone(DEFAULTS)}}
+function load(){try{const old=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');const migratedBills=Array.isArray(old.bills)?old.bills.map((b,i)=>({id:b.id||`bill-${i}-${Date.now()}`,name:b.name||'Bill',amount:Number(b.amount)||0,dueDate:b.dueDate||b.date||'',date:b.dueDate||b.date||'',priority:b.priority||'important',frequency:b.frequency||'monthly',autopay:!!b.autopay,paidOccurrences:Array.isArray(b.paidOccurrences)?b.paidOccurrences:(b.paid&&b.date?[b.date]:[])})):[];const migratedDebts=Array.isArray(old.debts)?old.debts.map((d,i)=>({id:d.id||`debt-${i}-${Date.now()}`,name:d.name||'Debt',balance:Math.max(0,Number(d.balance)||0),minimumPayment:Math.max(0,Number(d.minimumPayment??d.minimum??0)||0),dueDate:d.dueDate||d.date||'',apr:Math.max(0,Number(d.apr)||0),accountType:d.accountType||d.type||'credit-card',limit:Math.max(0,Number(d.limit)||0),startingBalance:Math.max(0,Number(d.startingBalance)||Number(d.balance)||0)})):[];const migratedGoals=Array.isArray(old.savingsGoals)?old.savingsGoals.map((g,i)=>({id:g.id||`goal-${i}-${Date.now()}`,name:g.name||'Savings goal',target:Math.max(0,Number(g.target)||0),saved:Math.max(0,Number(g.saved)||0),priority:g.priority||'medium',targetDate:g.targetDate||'',category:g.category||'general'})):[];const migratedExpenses=Array.isArray(old.expenseRecords)?old.expenseRecords.map((x,i)=>({id:x.id||`expense-${i}-${Date.now()}`,name:x.name||x.merchant||'Expense',amount:Math.max(0,Number(x.amount)||0),category:x.category||'other',date:x.date||old.payDate||iso(new Date()),note:x.note||'',source:x.source||'',cycleId:x.cycleId||''})):((Number(old.expenses)||0)>0?[{id:`legacy-expense-${Date.now()}`,name:'Previous spending',amount:Math.max(0,Number(old.expenses)||0),category:'other',date:old.payDate||iso(new Date()),note:'Migrated from an earlier Financial Lab version'}]:[]);return {...DEFAULTS,...old,bills:migratedBills,debts:migratedDebts,expenseRecords:migratedExpenses,expenses:0,savingsGoals:migratedGoals,savingsStrategy:old.savingsStrategy||'priority',debtStrategy:old.debtStrategy||'balanced',paycheckHistory:Array.isArray(old.paycheckHistory)?old.paycheckHistory:[],reserveMemory:(old.reserveMemory&&typeof old.reserveMemory==='object'?old.reserveMemory:{}),overdueAsked:(old.overdueAsked&&typeof old.overdueAsked==='object'?old.overdueAsked:{}),missions:{...DEFAULTS.missions,...(old.missions||{})},profile:{...DEFAULTS.profile,...(old.profile||{})},setup:{...DEFAULTS.setup,...(old.setup||{}),skipped:{...DEFAULTS.setup.skipped,...(old.setup?.skipped||{})}}}}catch{return structuredClone(DEFAULTS)}}
 /* ============ Phase 6 — Security & Recovery (v4.1.21.0) ============
    validateFinancialData sanitizes loaded data: coerces numeric fields,
    guarantees array shapes, clamps profile values. It never deletes user
@@ -1705,10 +1705,10 @@ function rollbackSavingsContributions(snapshot){
 }
 function savingsStrategyLabel(){return({priority:'Priority first',deadline:'Nearest deadline first','quick-win':'Quick win · closest goal first'})[data.savingsStrategy||'priority']}
 
-function debtDefinitions(){return (Array.isArray(data.debts)?data.debts:[]).filter(d=>d.name||Number(d.balance)).map((d,i)=>({id:d.id||`debt-${i}`,name:d.name||'Debt',balance:Math.max(0,Number(d.balance)||0),minimumPayment:Math.max(0,Number(d.minimumPayment)||0),dueDate:d.dueDate||'',apr:Math.max(0,Number(d.apr)||0),accountType:d.accountType||'credit-card'}))}
+function debtDefinitions(){return (Array.isArray(data.debts)?data.debts:[]).filter(d=>d.name||Number(d.balance)).map((d,i)=>({id:d.id||`debt-${i}`,name:d.name||'Debt',balance:Math.max(0,Number(d.balance)||0),minimumPayment:Math.max(0,Number(d.minimumPayment)||0),dueDate:d.dueDate||'',apr:Math.max(0,Number(d.apr)||0),accountType:d.accountType||'credit-card',limit:Math.max(0,Number(d.limit)||0),startingBalance:Math.max(0,Number(d.startingBalance)||Number(d.balance)||0)}))}
 function totalDebtBalance(){const managed=debtDefinitions().reduce((s,d)=>s+d.balance,0);return managed>0?managed:clamp(data.debtAmount,0,1e9)}
 function debtTarget(){
-  const debts=debtDefinitions().filter(d=>d.balance>0);
+  const debts=debtDefinitions().filter(d=>d.balance>0&&d.accountType!=='collection');
   if(!debts.length)return null;
   const strategy=data.debtStrategy||'balanced';
   if(strategy==='snowball')return [...debts].sort((a,b)=>a.balance-b.balance||b.apr-a.apr)[0];
@@ -2825,7 +2825,7 @@ function renderProfile(){const p=data.profile||DEFAULTS.profile;const map={profi
 function resetBillManagerForm(){if(!$('billManagerForm'))return;$('managerBillId').value='';$('managerBillName').value='';$('managerBillAmount').value='';$('managerBillDate').value='';$('managerBillFrequency').value='monthly';$('managerBillPriority').value='essential';$('managerBillAutopay').checked=false;$('saveManagedBill').textContent='SAVE RECURRING BILL';$('cancelBillEdit').hidden=true}
 function renderBillManager(){const host=$('managedBills');if(!host)return;const defs=billDefinitions(),estimate=Number(data.profile?.recurringBillCount)||0;if($('billManagerProgress'))$('billManagerProgress').textContent=`${defs.length} bill${defs.length===1?'':'s'} saved`;if($('billManagerEstimate'))$('billManagerEstimate').textContent=estimate?`Profile estimate: ${estimate} recurring bill${estimate===1?'':'s'}. This is a planning estimate, not a limit.`:'Add as many recurring bills as you need. There is no bill limit.';host.replaceChildren();if(!defs.length){host.innerHTML='<div class="empty-copy">No recurring bills saved yet. Add your first bill above.</div>';return}defs.sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999')).forEach(b=>{const card=document.createElement('article');card.className='managed-bill';const freq={monthly:'Monthly',weekly:'Weekly',biweekly:'Every 2 weeks',once:'One time'}[b.frequency]||b.frequency;card.innerHTML=`<div class="managed-bill-main"><div><strong>${escapeHTML(b.name)}</strong><span>${freq} · ${b.priority}${b.autopay?' · Autopay':''}</span></div><b>${money(b.amount)}</b></div><div class="managed-bill-meta"><span>Next due ${b.dueDate?dateText(b.dueDate,{month:'short',day:'numeric',year:'numeric'}):'TBD'}</span><div><button type="button" data-edit-bill="${b.id}">Edit</button><button type="button" class="danger-link" data-delete-bill="${b.id}">Delete</button></div></div>`;host.append(card)})}
 
-function resetDebtManagerForm(){if(!$('debtManagerForm'))return;$('managerDebtId').value='';$('managerDebtName').value='';$('managerDebtBalance').value='';$('managerDebtMinimum').value='';$('managerDebtDate').value='';$('managerDebtApr').value='';$('managerDebtType').value='credit-card';$('saveManagedDebt').textContent='SAVE DEBT ACCOUNT';$('cancelDebtEdit').hidden=true}
+function resetDebtManagerForm(){if(!$('debtManagerForm'))return;$('managerDebtId').value='';$('managerDebtName').value='';$('managerDebtBalance').value='';$('managerDebtMinimum').value='';$('managerDebtDate').value='';$('managerDebtApr').value='';$('managerDebtLimit').value='';$('managerDebtStarting').value='';$('managerDebtType').value='credit-card';$('saveManagedDebt').textContent='SAVE DEBT ACCOUNT';$('cancelDebtEdit').hidden=true}
 
 function resetSavingsGoalForm(){if(!$('savingsGoalForm'))return;$('savingsGoalId').value='';$('savingsGoalName').value='';$('savingsGoalTarget').value='';$('savingsGoalSaved').value='';$('savingsGoalDate').value='';$('savingsGoalPriority').value='medium';$('savingsGoalCategory').value='general';$('saveSavingsGoal').textContent='SAVE SAVINGS GOAL';$('cancelSavingsEdit').hidden=true}
 function renderSavingsManager(){
@@ -2862,7 +2862,7 @@ function renderDebtManager(){
   debts.sort((a,b)=>a.balance-b.balance).forEach(d=>{
     const card=document.createElement('article');card.className='managed-debt';
     const due=d.dueDate?dateText(d.dueDate,{month:'short',day:'numeric'}):'TBD';
-    card.innerHTML=`<div class="debt-card-head"><div><strong>${escapeHTML(d.name)}</strong><span>${({'credit-card':'Credit card',loan:'Loan',medical:'Medical',other:'Other'})[d.accountType]||'Debt'} · ${d.apr.toFixed(2)}% APR</span></div><b>${money(d.balance)}</b></div><div class="debt-card-meta"><span>Minimum ${money(d.minimumPayment)} · Due ${due}</span><div><button type="button" data-pay-debt="${d.id}">Record payment</button><button type="button" data-edit-debt="${d.id}">Edit</button><button type="button" class="danger-link" data-delete-debt="${d.id}">Delete</button></div></div>`;
+    card.innerHTML=`<div class="debt-card-head"><div><strong>${escapeHTML(d.name)}</strong><span>${({'credit-card':'Credit card',loan:'Loan',medical:'Medical',other:'Other',collection:'Collection'})[d.accountType]||'Debt'} · ${d.apr.toFixed(2)}% APR</span></div><b>${money(d.balance)}</b></div><div class="debt-card-meta"><span>Minimum ${money(d.minimumPayment)} · Due ${due}</span><div>${d.accountType==='collection'?'<span class="home-debt-unknown">Validation letter first — no payment before a written pay-for-delete.</span>':`<button type="button" data-pay-debt="${d.id}">Record payment</button>`}<button type="button" data-edit-debt="${d.id}">Edit</button><button type="button" class="danger-link" data-delete-debt="${d.id}">Delete</button></div></div>`;
     if(target&&target.id===d.id){const badge=document.createElement('div');badge.className='dexx-target';badge.textContent='PRIORITY — EXTRA PAYMENTS GO HERE';card.prepend(badge)}
     host.append(card)
   });
@@ -2928,6 +2928,223 @@ function renderOverdueAsk(c){
     host.append(row);
   });
 }
+/* ── 4.4.0.7 Home rebuild: dashboard-shaped Home ──
+   From Dexx briefing, approval queue, debts with progress, savings bucket.
+   All numbers come from the app's own data model (bills, debts, savingsGoals,
+   approvedPlan) and the existing plan math (commandCenterPlan, smartBillGroups).
+   Approving only means "yes, that's right" — no money moves here. */
+function homeApprovalState(){if(!data.homeApprovals||typeof data.homeApprovals!=='object')data.homeApprovals={};return data.homeApprovals}
+function homePendingCount(items){return items.filter(i=>i.status==='pending'||i.kind==='plan').length}
+function homeApprovalItems(c){
+  const items=[],seen=new Set();
+  const state=homeApprovalState();
+  const groups=smartBillGroups(c);
+  const bills=[...(groups.overdue||[]).map(b=>({...b,isOverdue:true})),...(groups.dueNext||[])].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).slice(0,5);
+  bills.forEach(b=>{
+    const key=`bill:${b.parentId||b.id}|${b.occurrenceDate||b.date}`;
+    const st=state[key];
+    const d=dateAtNoon(b.date),when=d?dateText(d,{month:'short',day:'numeric'}):'TBD';
+    const detail=b.isOverdue?`Was due ${when}${b.daysOverdue?` · ${b.daysOverdue} day${b.daysOverdue===1?'':'s'} ago`:''}`:`Due ${when}${b.autopay?' · autopay':''}`;
+    items.push({key,kind:'bill',title:b.name||'Bill',amount:Number(b.amount)||0,date:b.date||b.occurrenceDate||'',detail,parentId:b.parentId||b.id,occurrenceDate:b.occurrenceDate||b.date,status:st?.status||'pending'});
+    seen.add(key);
+  });
+  /* Paid bills stay visible with an Undo until the queue is re-read; the
+     occurrence is already marked paid, so they no longer come from groups. */
+  Object.entries(state).forEach(([key,st])=>{
+    if(!st||st.status!=='paid'||!String(key).startsWith('bill:')||seen.has(key))return;
+    items.push({key,kind:'bill',title:st.name||'Bill',amount:Number(st.amount)||0,date:st.date||'',detail:st.detail||'',parentId:st.parentId||'',occurrenceDate:st.occurrenceDate||'',status:'paid'});
+  });
+  const goals=savingsGoalDefinitions().filter(g=>g.target>0&&g.saved<g.target);
+  const goal=goals[0];
+  const setAside=Math.max(0,Number(c.savings)||0);
+  if(goal&&setAside>0){
+    const key=`savings:${goal.id}:${data.payDate||'none'}`;
+    const st=state[key];
+    const amount=Math.min(setAside,goal.target-goal.saved);
+    items.push({key,kind:'savings',title:`Set aside ${money(amount)} toward ${goal.name}`,amount,date:'',detail:`${money(goal.saved)} of ${money(goal.target)} saved so far. Dexx lined this up from this check.`,status:st?.status||'pending'});
+  }else if(goal){
+    items.push({key:`savings-info:${goal.id}`,kind:'savings-info',title:`${goal.name}: ${money(goal.saved)} of ${money(goal.target)} saved`,amount:0,date:'',detail:'Dexx will calculate each set-aside once your check is in.',status:'info'});
+  }
+  if(Number(data.paycheck||0)>0&&!data.approvedPlan){
+    items.push({key:`plan:${data.payDate||'none'}`,kind:'plan',title:'Review the payday plan',amount:0,date:'',detail:`Dexx built a plan for your ${money(data.paycheck)} check. Look it over in Payday and approve it there.`,status:'info'});
+  }
+  return items;
+}
+function renderHomeDexxBriefing(c){
+  const host=$('homeDexxList');if(!host)return;
+  const p=commandCenterPlan(c);
+  const groups=smartBillGroups(c);
+  const overdue=groups.overdue||[],dueNext=groups.dueNext||[],upcoming=groups.upcoming||[];
+  const items=homeApprovalItems(c);
+  const pending=homePendingCount(items);
+  const title=$('homeDexxTitle'),status=$('homeDexxStatus'),copy=$('homeDexxCopy');
+  const lines=[];
+  if(overdue.length){
+    const first=overdue[0],when=first.date?dateText(first.date,{month:'short',day:'numeric'}):'';
+    if(title)title.textContent=`Heads up — ${overdue.length} bill${overdue.length===1?' is':'s are'} past due.`;
+    if(status)status.textContent='Needs attention';
+    if(copy)copy.textContent='Dexx flagged what needs you first — start at the top.';
+    lines.push(overdue.length===1?`${first.name||'A bill'} — ${money(first.amount||0)} was due ${when}.`:`${overdue.length} bills past due, starting with ${first.name||'a bill'} — ${money(first.amount||0)} (due ${when}).`);
+  }else{
+    if(title)title.textContent=dueNext.length?`${dueNext[0].name||'A bill'} is due ${dueNext[0].date?dateText(dueNext[0].date,{month:'short',day:'numeric'}):'soon'}.`:'Nothing due right now.';
+    if(status)status.textContent=pending?'Waiting on your yes':'All caught up';
+    if(copy)copy.textContent='Dexx reads your bills, debts, and savings and sums it up here.';
+  }
+  const next=dueNext[0]||upcoming[0];
+  if(next)lines.push(`Next up: ${next.name||'A bill'} — ${money(next.amount||0)} on ${next.date?dateText(next.date,{month:'short',day:'numeric'}):'TBD'}.`);
+  lines.push(pending?`${pending} item${pending===1?' is':'s are'} waiting on your yes below.`:'Nothing waiting on your yes.');
+  const safe=Math.max(0,Number(p.safeToSpend||0)),nextPay=p.nextPay||dateAtNoon(data.nextPayday);
+  lines.push(Number(p.paycheck||0)>0?`Safe-to-spend is ${money(safe)}${nextPay?` until ${dateText(nextPay,{month:'short',day:'numeric'})}`:''}.`:'Your check amount isn’t entered yet, so safe-to-spend is unknown.');
+  if(!billDefinitions().length&&!debtDefinitions().length&&!savingsGoalDefinitions().length)lines.push('Nothing entered yet — add your check in Payday and Dexx will build this briefing.');
+  host.replaceChildren();
+  lines.forEach(text=>{const row=document.createElement('div');row.className='home-dexx-line';row.textContent=text;host.append(row)});
+}
+function renderHomeApprovals(c){
+  const host=$('homeApprovalList');if(!host)return;
+  const items=homeApprovalItems(c);
+  const pending=homePendingCount(items);
+  const count=$('homeApprovalCount');
+  if(count)count.textContent=pending?`${pending} waiting on your yes`:'Nothing waiting';
+  const empty=$('homeApprovalEmpty');
+  host.replaceChildren();
+  if(!items.length){if(empty)empty.hidden=false;return}
+  if(empty)empty.hidden=true;
+  const mk=(label,attrs)=>{const b=document.createElement('button');b.type='button';b.textContent=label;Object.entries(attrs||{}).forEach(([k,v])=>b.setAttribute(k,v));return b};
+  items.forEach(it=>{
+    const card=document.createElement('article');
+    card.className=`home-approval${it.status==='approved'?' approved':it.status==='paid'?' paid':''}`;
+    const main=document.createElement('div');main.className='home-approval-main';
+    const t=document.createElement('strong');t.textContent=it.title;
+    const d=document.createElement('span');d.textContent=it.detail||'';
+    main.append(t,d);
+    const amt=document.createElement('b');amt.textContent=it.amount?money(it.amount):'';
+    const actions=document.createElement('div');actions.className='home-approval-actions';
+    if(it.kind==='bill'&&it.status==='pending')actions.append(mk('APPROVE',{'data-home-approve':it.key,'class':'primary'}));
+    else if(it.kind==='bill'&&it.status==='approved')actions.append(mk('MARK AS PAID',{'data-home-paid':it.key,'class':'primary'}),mk('UNDO',{'data-home-undo':it.key,'class':'secondary'}));
+    else if(it.kind==='bill'&&it.status==='paid'){const done=document.createElement('span');done.className='home-approval-done';done.textContent='Paid ✓';actions.append(done,mk('UNDO',{'data-home-undo':it.key,'class':'secondary'}))}
+    else if(it.kind==='savings'&&it.status==='pending')actions.append(mk('APPROVE',{'data-home-approve':it.key,'class':'primary'}));
+    else if(it.kind==='savings'&&it.status==='approved'){const done=document.createElement('span');done.className='home-approval-done';done.textContent='Approved ✓';actions.append(done,mk('UNDO',{'data-home-undo':it.key,'class':'secondary'}))}
+    else if(it.kind==='plan')actions.append(mk('REVIEW PLAN',{'data-go':'budget','class':'primary'}));
+    else if(it.kind==='savings-info')actions.append(mk('OPEN SAVINGS',{'data-go':'savings','class':'secondary'}));
+    card.append(main,amt,actions);host.append(card);
+  });
+}
+function renderHomeDebts(c){
+  const host=$('homeDebtList');if(!host)return;
+  const debts=debtDefinitions().filter(d=>d.balance>0.005||(d.balance<=0.005&&!(Number(d.startingBalance)||0)>0)).sort((a,b)=>b.balance-a.balance);
+  const total=$('homeDebtTotal');if(total)total.textContent=`${money(totalDebtBalance())} owed`;
+  const empty=$('homeDebtEmpty');
+  host.replaceChildren();
+  if(!debts.length){if(empty)empty.hidden=false;return}
+  if(empty)empty.hidden=true;
+  debts.forEach(d=>{
+    const row=document.createElement('article');row.className='home-debt-row';
+    const head=document.createElement('div');head.className='home-debt-head';
+    const name=document.createElement('div');
+    const t=document.createElement('strong');t.textContent=d.name;
+    const meta=document.createElement('span');
+    meta.textContent=d.balance>0.005?`Minimum ${money(d.minimumPayment)} · Due ${d.dueDate?dateText(d.dueDate,{month:'short',day:'numeric'}):'TBD'}`:'No balance on file yet.';
+    name.append(t,meta);
+    const bal=document.createElement('b');bal.textContent=money(d.balance);
+    head.append(name,bal);row.append(head);
+    const start=Math.max(0,Number(d.startingBalance)||0);
+    if(start>0){
+      const paid=Math.max(0,start-d.balance),pct=Math.min(100,Math.round(paid/start*100));
+      const line=document.createElement('div');line.className='home-debt-line';
+      const lab=document.createElement('span');lab.textContent=`${pct}% paid off · ${money(paid)} paid`;
+      const bar=document.createElement('div');bar.className='progress';const fill=document.createElement('i');fill.style.width=`${pct}%`;bar.append(fill);
+      line.append(lab,bar);row.append(line);
+    }
+    if(d.limit>0){
+      const pct=Math.round(d.balance/d.limit*100);
+      const line=document.createElement('div');line.className='home-debt-line';
+      const lab=document.createElement('span');lab.textContent=pct>100?`${pct}% of ${money(d.limit)} limit — over the limit`:`${pct}% of ${money(d.limit)} limit used`;
+      const bar=document.createElement('div');bar.className='progress';const fill=document.createElement('i');fill.style.width=`${Math.min(100,pct)}%`;if(pct>100)fill.classList.add('over');bar.append(fill);
+      line.append(lab,bar);row.append(line);
+    }else{
+      const lab=document.createElement('span');lab.className='home-debt-unknown';lab.textContent='Credit limit not entered yet — add it in Debt to see limit usage.';
+      row.append(lab);
+    }
+    if(d.balance>0.005){
+      const actions=document.createElement('div');actions.className='home-debt-actions';
+      if(d.accountType==='collection'){
+        const note=document.createElement('span');note.className='home-debt-unknown';note.textContent='Validation letter first — no payment before a written pay-for-delete.';
+        actions.append(note);
+      }else{
+        const pay=document.createElement('button');pay.type='button';pay.className='secondary';pay.textContent='LOG A PAYMENT';pay.setAttribute('data-pay-debt',d.id);
+        actions.append(pay);
+      }
+      const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='EDIT BALANCE';edit.setAttribute('data-edit-debt',d.id);
+      actions.append(edit);row.append(actions);
+    }
+    host.append(row);
+  });
+}
+function renderHomeSavings(c){
+  const host=$('homeSavingsList');if(!host)return;
+  const goals=savingsGoalDefinitions();
+  const total=$('homeSavingsTotal');if(total)total.textContent=`${money(totalGoalSavings())} saved`;
+  const note=$('homeSavingsNote'),empty=$('homeSavingsEmpty');
+  host.replaceChildren();
+  if(!goals.length){if(empty)empty.hidden=false;if(note)note.textContent='The money stays in your own bank savings account — the app only runs the bucket.';return}
+  if(empty)empty.hidden=true;
+  const next=goals.find(g=>g.target>0&&g.saved<g.target);
+  const setAside=Math.max(0,Number(c.savings)||0);
+  if(note){
+    if(next&&setAside>0)note.textContent=`Next set-aside Dexx lined up: ${money(Math.min(setAside,next.target-next.saved))} toward ${next.name} from this check. The money stays in your own bank savings account.`;
+    else if(next)note.textContent=`${next.name} still needs ${money(next.target-next.saved)}. Dexx will calculate each set-aside once your check is in. The money stays in your own bank savings account.`;
+    else note.textContent='Every goal is fully saved. The money stays in your own bank savings account.';
+  }
+  goals.forEach(g=>{
+    const row=document.createElement('article');row.className='home-savings-row';
+    const head=document.createElement('div');head.className='home-savings-head';
+    const name=document.createElement('div');
+    const t=document.createElement('strong');t.textContent=g.name;
+    const meta=document.createElement('span');
+    const remaining=Math.max(0,g.target-g.saved),pct=g.target>0?Math.min(100,Math.round(g.saved/g.target*100)):0;
+    meta.textContent=g.target>0?`${money(g.saved)} of ${money(g.target)} · ${money(remaining)} to go`:`${money(g.saved)} saved`;
+    name.append(t,meta);
+    const pctEl=document.createElement('b');pctEl.textContent=`${pct}%`;
+    head.append(name,pctEl);row.append(head);
+    const bar=document.createElement('div');bar.className='progress';const fill=document.createElement('i');fill.style.width=`${pct}%`;bar.append(fill);row.append(bar);
+    if(remaining>0){
+      const actions=document.createElement('div');actions.className='home-savings-actions';
+      const add=document.createElement('button');add.type='button';add.className='secondary';add.textContent='ADD MONEY';add.setAttribute('data-add-saving',g.id);
+      actions.append(add);row.append(actions);
+    }
+    host.append(row);
+  });
+}
+document.addEventListener('click',e=>{
+  const ap=e.target.closest('[data-home-approve]');
+  if(ap){
+    const key=ap.dataset.homeApprove,item=homeApprovalItems(calc()).find(i=>i.key===key);
+    if(!item)return;
+    homeApprovalState()[key]={status:'approved',at:new Date().toISOString(),kind:item.kind,name:item.title,amount:item.amount,date:item.date,parentId:item.parentId||'',occurrenceDate:item.occurrenceDate||'',detail:item.detail||''};
+    setRecoveryContext(`Approved: ${item.title}`,'Approval recorded. No money moved.','change');save();return;
+  }
+  const un=e.target.closest('[data-home-undo]');
+  if(un){
+    const key=un.dataset.homeUndo,st=homeApprovalState()[key];
+    if(st&&st.status==='paid'&&st.parentId)toggleBillPaidOccurrence({parentId:st.parentId,occurrenceDate:st.occurrenceDate,date:st.date,name:st.name,amount:st.amount});
+    delete homeApprovalState()[key];save();return;
+  }
+  const pd=e.target.closest('[data-home-paid]');
+  if(pd){
+    const key=pd.dataset.homePaid,item=homeApprovalItems(calc()).find(i=>i.key===key);
+    if(!item)return;
+    const wasPaid=toggleBillPaidOccurrence({parentId:item.parentId,occurrenceDate:item.occurrenceDate,date:item.date,name:item.title,amount:item.amount});
+    if(wasPaid)homeApprovalState()[key]={status:'paid',at:new Date().toISOString(),kind:'bill',name:item.title,amount:item.amount,date:item.date,parentId:item.parentId,occurrenceDate:item.occurrenceDate,detail:item.detail||''};
+    save();return;
+  }
+  /* Photo intake is LIVE (dexx-intake, Supabase): route through the existing
+     Dexx chat photo path (dexxPhotoInput). Dexx reads the photo, shows what
+     it found in a confirmation card in chat, and nothing saves until you tap
+     Save — the photo itself is never kept. If the call fails, Dexx says so
+     plainly in chat and sets up a blank card to fill in by hand. */
+  const ph=e.target.closest('#homeDebtPhotoBtn');
+  if(ph){const el=$('dexxPhotoInput');if(el)el.click()}
+});
 function renderRbHome(c){
   const amount=$('rbHeroAmount');if(!amount)return;
   const p=commandCenterPlan(c);
@@ -2946,7 +3163,7 @@ function renderRbHome(c){
   else if(plan&&planned){note.textContent='Planned — nothing is funded until the check lands.';note.classList.remove('watch')}
   else{note.textContent='';note.classList.remove('watch')}
 }
-function render(){reconcileExecutionState();const c=calc(),hour=new Date().getHours();renderNextPaycheckLaunchpad();renderPaydayCommandCenter(c);renderPaydayCatchup();renderLabBriefing(c);renderRbHome(c);renderOverdueAsk(c);renderLabReadinessIntelligence();renderMoneyJourney(c);renderJourneyBar(c);$('greeting').textContent=`GOOD ${hour<12?'MORNING':hour<17?'AFTERNOON':'EVENING'}, ${(data.researcherName||'RESEARCHER').toUpperCase()} 👋`;if($('healthScore'))$('healthScore').textContent=c.score;if($('scoreRing'))$('scoreRing').style.setProperty('--score',c.score);if($('healthMessage'))$('healthMessage').textContent=c.score>=80?'Your payday plan is fully protected.':c.score>=60?'Your plan is gaining strength.':'Complete Payday to improve your score.';const activeFunded=!!data.approvedPlan&&planFundingStatus(data.approvedPlan)==='funded';$('cashAvailable').textContent=money(activeFunded?c.safeToSpend:Math.max(0,Number(data.currentBalance)||0));$('billsWeek').textContent=money(c.payNow);$('savingsTotal').textContent=money(savingsGoalDefinitions().length?totalGoalSavings():c.savings);$('debtRemaining').textContent=money(totalDebtBalance());$('missionCount').textContent=`${c.missionDone} / 4`;$('progressText').textContent=`${c.progress}%`;$('progressBar').style.width=`${c.progress}%`;$('dexxObservation').textContent=recommendation(c);const conf=confidence(c);if($('confidenceLabel'))$('confidenceLabel').textContent=conf.level;if($('confidenceText'))$('confidenceText').textContent=conf.text;if($('confidenceBar'))$('confidenceBar').style.width=`${conf.pct}%`;renderTimeline(c);renderProfile();renderGuidedSetup();renderDebtManager();renderDebtOutlook();renderSavingsManager();renderSavingsOutlook();renderExpenseManager(c);renderReports(c);renderCalendar(c);renderHomeCalendar(c);renderSavingsFund(c);renderMemoryGuard();renderSafetyRecovery();renderHealthScore(c);renderDebtStatusControl();renderActionCenter(c);if(debtDefinitions().length&&$('debtAmount')){$('debtAmount').value=totalDebtBalance();$('debtAmount').readOnly=true;$('debtAmount').title='Managed automatically from Debt';}else if($('debtAmount')){$('debtAmount').readOnly=false;}document.querySelectorAll('[data-mission]').forEach(x=>x.checked=!!data.missions[x.dataset.mission]);billRows($('billList'),c.bills.filter(b=>!b.paid).slice(0,4));billRows($('allBills'),c.dueNowBills);prepareRows($('prepareBills'),c.upcomingBills);if($('reserveMemorySummary'))$('reserveMemorySummary').innerHTML=`<strong>${money(c.rememberedReserve)}</strong><span>already held back from approved payday plans</span>`;
+function render(){reconcileExecutionState();const c=calc(),hour=new Date().getHours();renderNextPaycheckLaunchpad();renderPaydayCommandCenter(c);renderPaydayCatchup();renderLabBriefing(c);renderRbHome(c);renderHomeDexxBriefing(c);renderHomeApprovals(c);renderHomeDebts(c);renderHomeSavings(c);renderOverdueAsk(c);renderLabReadinessIntelligence();renderMoneyJourney(c);renderJourneyBar(c);$('greeting').textContent=`GOOD ${hour<12?'MORNING':hour<17?'AFTERNOON':'EVENING'}, ${(data.researcherName||'RESEARCHER').toUpperCase()} 👋`;if($('healthScore'))$('healthScore').textContent=c.score;if($('scoreRing'))$('scoreRing').style.setProperty('--score',c.score);if($('healthMessage'))$('healthMessage').textContent=c.score>=80?'Your payday plan is fully protected.':c.score>=60?'Your plan is gaining strength.':'Complete Payday to improve your score.';const activeFunded=!!data.approvedPlan&&planFundingStatus(data.approvedPlan)==='funded';$('cashAvailable').textContent=money(activeFunded?c.safeToSpend:Math.max(0,Number(data.currentBalance)||0));$('billsWeek').textContent=money(c.payNow);$('savingsTotal').textContent=money(savingsGoalDefinitions().length?totalGoalSavings():c.savings);$('debtRemaining').textContent=money(totalDebtBalance());$('missionCount').textContent=`${c.missionDone} / 4`;$('progressText').textContent=`${c.progress}%`;$('progressBar').style.width=`${c.progress}%`;$('dexxObservation').textContent=recommendation(c);const conf=confidence(c);if($('confidenceLabel'))$('confidenceLabel').textContent=conf.level;if($('confidenceText'))$('confidenceText').textContent=conf.text;if($('confidenceBar'))$('confidenceBar').style.width=`${conf.pct}%`;renderTimeline(c);renderProfile();renderGuidedSetup();renderDebtManager();renderDebtOutlook();renderSavingsManager();renderSavingsOutlook();renderExpenseManager(c);renderReports(c);renderCalendar(c);renderHomeCalendar(c);renderSavingsFund(c);renderMemoryGuard();renderSafetyRecovery();renderHealthScore(c);renderDebtStatusControl();renderActionCenter(c);if(debtDefinitions().length&&$('debtAmount')){$('debtAmount').value=totalDebtBalance();$('debtAmount').readOnly=true;$('debtAmount').title='Managed automatically from Debt';}else if($('debtAmount')){$('debtAmount').readOnly=false;}document.querySelectorAll('[data-mission]').forEach(x=>x.checked=!!data.missions[x.dataset.mission]);billRows($('billList'),c.bills.filter(b=>!b.paid).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).slice(0,6));billRows($('allBills'),c.dueNowBills);prepareRows($('prepareBills'),c.upcomingBills);if($('reserveMemorySummary'))$('reserveMemorySummary').innerHTML=`<strong>${money(c.rememberedReserve)}</strong><span>already held back from approved payday plans</span>`;
   ['paycheck','currentBalance','saveAmount','debtAmount','debtGoal','savingsRate'].forEach(id=>{if($(id))$(id).value=data[id]||(id==='savingsRate'?10:'')});if($('payDate'))$('payDate').value=iso(dateAtNoon(data.payDate)||new Date());if($('nextPayday'))$('nextPayday').value=iso(dateAtNoon(data.nextPayday))||'';
   if($('planPayNow')){const d=commandCenterPlan(c);$('planPayNow').textContent=money(d.payNow);$('planReserve').textContent=money(d.reserve);$('planSavings').textContent=money(d.savings);$('planDebt').textContent=money(d.debtPayment);$('planSpend').textContent=money(d.safeToSpend);$('planStatus').textContent=d.shortfall?'Needs attention':data.approvedPlan?'Approved · executing':d.paycheck?'Plan ready':'Ready';$('dexxPlanText').textContent=recommendation(d);const total=d.paycheck||d.available||1;[['allocBills',d.payNow],['allocReserve',d.reserve],['allocSavings',d.savings],['allocDebt',d.debtPayment],['allocFund',d.setAside],['allocSpend',d.safeToSpend]].forEach(([id,val])=>$(id).style.width=`${Math.max(0,val/total*100)}%`);allocationRows(d);renderBillCoverage(d);$('customSavings').value=data.customSavings??'';$('customDebt').value=data.customDebt??'';$('unexpectedFund').value=data.unexpectedFund||'';const step=!c.paycheck?1:!c.bills.length?2:!data.approvedPlan?4:5;$('workflowStatus').textContent=`Step ${step} of 5`;$('workflowCopy').textContent=step===1?'Enter your check and payday dates.':step===2?'Add and confirm every bill coming before and after payday.':step===4?'Review Dexx’s recommendation and adjust only if needed.':'Plan approved. Track your spending until next payday.';document.querySelectorAll('.step-track i').forEach((x,i)=>x.classList.toggle('active',i<step));const ex=experiment(c);$('experimentTitle').textContent=ex.title;$('experimentText').textContent=ex.text;$('experimentBar').style.width=`${ex.progress}%`;$('experimentProgress').textContent=`${ex.progress}% complete`;renderPlanMainIncomes(c);renderHistory()}}
 function show(id){document.body.dataset.view=id;document.body.classList.remove('front-door-active');document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));history.replaceState(null,'','#'+id);scrollTo({top:0,behavior:'smooth'})}
@@ -3208,10 +3425,14 @@ document.addEventListener('click',e=>{
 
 $('debtManagerForm')?.addEventListener('submit',e=>{
   e.preventDefault();
-  const id=$('managerDebtId').value,name=$('managerDebtName').value.trim(),balance=clamp($('managerDebtBalance').value,0,1e9),minimumPayment=clamp($('managerDebtMinimum').value,0,1e9),dueDate=$('managerDebtDate').value,apr=clamp($('managerDebtApr').value,0,100),accountType=$('managerDebtType').value;
+  const id=$('managerDebtId').value,name=$('managerDebtName').value.trim(),balance=clamp($('managerDebtBalance').value,0,1e9),minimumPayment=clamp($('managerDebtMinimum').value,0,1e9),dueDate=$('managerDebtDate').value,apr=clamp($('managerDebtApr').value,0,100),accountType=$('managerDebtType').value,limit=clamp($('managerDebtLimit').value,0,1e9),startingRaw=clamp($('managerDebtStarting').value,0,1e9);
   if(!name||balance<=0){$('debtManagerStatus').textContent='Add the account name and current balance.';return}
   const existing=id?data.debts.find(d=>d.id===id):null;
-  const record={id:id||(crypto.randomUUID?crypto.randomUUID():`debt-${Date.now()}`),name,balance,minimumPayment,dueDate,apr,accountType};
+  /* Starting balance: entered value wins; blank on a new account starts
+     from today's balance (0% paid off, progress accrues from here); blank
+     on an edit keeps the stored starting balance. */
+  const startingBalance=startingRaw>0?startingRaw:(existing?Math.max(0,Number(existing.startingBalance)||balance):balance);
+  const record={id:id||(crypto.randomUUID?crypto.randomUUID():`debt-${Date.now()}`),name,balance,minimumPayment,dueDate,apr,accountType,limit,startingBalance};
   if(existing)Object.assign(existing,record);else data.debts.push(record);
   data.debtAmount=debtDefinitions().reduce((s,d)=>s+d.balance,0);data.approvedPlan=null;setRecoveryContext(existing?`Update debt: ${name}`:`Add debt: ${name}`,`${money(balance)} balance ${existing?'updated':'added'}.`,'debt');save();
   $('debtManagerStatus').textContent=existing?'Debt account updated. Dexx recalculated the target.':'Debt account saved. Dexx can now target extra payments intelligently.';
@@ -3221,11 +3442,11 @@ $('cancelDebtEdit')?.addEventListener('click',()=>{resetDebtManagerForm();$('deb
 $('debtStrategy')?.addEventListener('change',()=>{data.debtStrategy=$('debtStrategy').value;data.approvedPlan=null;save();$('debtManagerStatus').textContent=`Strategy updated: ${debtStrategyLabel()}.`});
 document.addEventListener('click',e=>{
   const edit=e.target.closest('[data-edit-debt]');
-  if(edit){const d=data.debts.find(x=>x.id===edit.dataset.editDebt);if(!d)return;$('managerDebtId').value=d.id;$('managerDebtName').value=d.name;$('managerDebtBalance').value=d.balance;$('managerDebtMinimum').value=d.minimumPayment;$('managerDebtDate').value=d.dueDate||'';$('managerDebtApr').value=d.apr;$('managerDebtType').value=d.accountType||'credit-card';$('saveManagedDebt').textContent='UPDATE DEBT ACCOUNT';$('cancelDebtEdit').hidden=false;$('debtManagerStatus').textContent=`Editing ${escapeHTML(d.name)}.`;show('credit');setTimeout(()=>{rbReveal($('managerDebtName'));$('managerDebtName').scrollIntoView({behavior:'smooth',block:'center'})},80)}
+  if(edit){const d=data.debts.find(x=>x.id===edit.dataset.editDebt);if(!d)return;$('managerDebtId').value=d.id;$('managerDebtName').value=d.name;$('managerDebtBalance').value=d.balance;$('managerDebtMinimum').value=d.minimumPayment;$('managerDebtDate').value=d.dueDate||'';$('managerDebtApr').value=d.apr;$('managerDebtLimit').value=d.limit||'';$('managerDebtStarting').value=d.startingBalance||'';$('managerDebtType').value=d.accountType||'credit-card';$('saveManagedDebt').textContent='UPDATE DEBT ACCOUNT';$('cancelDebtEdit').hidden=false;$('debtManagerStatus').textContent=`Editing ${escapeHTML(d.name)}.`;show('credit');setTimeout(()=>{rbReveal($('managerDebtName'));$('managerDebtName').scrollIntoView({behavior:'smooth',block:'center'})},80)}
   const del=e.target.closest('[data-delete-debt]');
   if(del){const d=data.debts.find(x=>x.id===del.dataset.deleteDebt);if(d&&confirm(`Delete ${escapeHTML(d.name)}?`)){data.debts=data.debts.filter(x=>x.id!==d.id);data.debtAmount=debtDefinitions().reduce((s,x)=>s+x.balance,0);data.approvedPlan=null;setRecoveryContext(`Delete debt: ${escapeHTML(d.name)}`,'Debt account removed.','delete');save();$('debtManagerStatus').textContent=`${escapeHTML(d.name)} deleted.`}}
   const pay=e.target.closest('[data-pay-debt]');
-  if(pay){const d=data.debts.find(x=>x.id===pay.dataset.payDebt);if(!d)return;const raw=prompt(`Record a payment to ${escapeHTML(d.name)}`);const amount=clamp(raw,0,d.balance);if(!amount)return;d.balance=Math.max(0,d.balance-amount);data.debtAmount=debtDefinitions().reduce((s,x)=>s+x.balance,0);data.approvedPlan=null;setRecoveryContext(`Debt payment: ${escapeHTML(d.name)}`,`${money(amount)} payment recorded.`,'debt');save();$('debtManagerStatus').textContent=`Recorded ${money(amount)} payment to ${escapeHTML(d.name)}.`}
+  if(pay){const d=data.debts.find(x=>x.id===pay.dataset.payDebt);if(!d)return;if(d.accountType==='collection'){if($('debtManagerStatus'))$('debtManagerStatus').textContent='Collections need a written pay-for-delete first — no payment recorded.';return;}const raw=prompt(`Record a payment to ${escapeHTML(d.name)}`);const amount=clamp(raw,0,d.balance);if(!amount)return;d.balance=Math.max(0,d.balance-amount);data.debtAmount=debtDefinitions().reduce((s,x)=>s+x.balance,0);data.approvedPlan=null;setRecoveryContext(`Debt payment: ${escapeHTML(d.name)}`,`${money(amount)} payment recorded.`,'debt');save();$('debtManagerStatus').textContent=`Recorded ${money(amount)} payment to ${escapeHTML(d.name)}.`}
 });
 
 $('customSavings').addEventListener('change',()=>{data.customSavings=$('customSavings').value===''?null:clamp($('customSavings').value,0,1e9);data.approvedPlan=null;save()});$('customDebt').addEventListener('change',()=>{data.customDebt=$('customDebt').value===''?null:clamp($('customDebt').value,0,1e9);data.approvedPlan=null;save()});$('unexpectedFund').addEventListener('change',()=>{data.unexpectedFund=clamp($('unexpectedFund').value,0,1e9);data.approvedPlan=null;save()});

@@ -575,13 +575,18 @@ async function flxHandlePhoto(file){
     const r=await fetch(`${FL_DEXX.url}/functions/v1/${FL_INTAKE_FN}`,{method:'POST',headers:{'content-type':'application/json','apikey':FL_DEXX.anonKey,'authorization':'Bearer '+FL_DEXX.anonKey},body:JSON.stringify({image:b64,mediaType:'image/jpeg',businessMode:data.business?.mode==='business'})});
     b64='';
     const d=await r.json();thinking?.remove();
-    if(!r.ok||!d||d.error)throw new Error(d&&d.error||'intake');
+    if(!r.ok||!d||d.error){const e=new Error(d&&d.error||'intake');e.code=d&&d.error||'intake';e.status=r.status;throw e}
     const action=flxRouteIntake(d);const keepOffer=action.type==='biz-expense';
     const label={pay_stub:'a pay stub',receipt:'a receipt',statement:'a statement',late_notice:'a late notice',bill:'a bill',invoice:'an invoice'}[d.docType]||'paperwork I could not fully classify';
     flxShowActionCard(action,`This looks like ${label}${d.summary?` — ${dexxPlainText(d.summary)}`:''}. I pulled the numbers below; fix anything I got wrong, then tap Save. ${keepOffer?'Choose below whether to keep the photo as the receipt.':'The photo itself was not kept.'}`);
   }catch(err){
     b64='';thinking?.remove();
-    flxShowActionCard({type:'expense',amount:0,name:'',category:'other',date:flxTodayIso()},'I couldn’t read that photo right now, so I set up a blank card — pick the type and type the numbers in. The photo was not kept.');
+    /* Plain-words error state: say what happened and what to try. Nothing
+       is saved from a failed read — Dexx sets up a blank card to fill in
+       by hand instead. The photo was not kept. */
+    const code=String((err&&err.code)||(err&&err.message)||'');
+    const why=code==='bad-image'?'That photo didn’t come through clearly — try again with the whole page in frame and good light. The photo was not kept.':code==='ai-unavailable'||code==='not-configured'||code==='intake-failed'?'Dexx couldn’t reach the photo reader just now — check your connection and try again, or type the numbers in below. The photo was not kept.':code==='unreadable'?'Dexx couldn’t make out the numbers in that photo — try a clearer shot, or type them in below. The photo was not kept.':(err&&(err.status===401||err.status===403))?'Dexx couldn’t sign in to the photo reader — try again in a bit, or type the numbers in below. The photo was not kept.':'I couldn’t read that photo right now, so I set up a blank card — pick the type and type the numbers in. The photo was not kept.';
+    flxShowActionCard({type:'expense',amount:0,name:'',category:'other',date:flxTodayIso()},why);
   }
 }
 document.addEventListener('change',e=>{

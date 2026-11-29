@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#050807" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=4.4.0.5" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.4.0.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="4.4.0.6" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#050807" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=4.4.0.7" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.4.0.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="4.4.0.7" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
 <body class="front-door-active">
 <div class="front-door" id="frontDoor">
   <div class="front-door-glow"></div>
@@ -68,6 +68,40 @@
   <p class="rb-hero-note" id="rbHeroNote"></p>
 </section>
 
+<section class="card home-dexx-card" id="homeDexxCard">
+  <div class="section-head"><span>FROM DEXX</span><b id="homeDexxStatus">Checking</b></div>
+  <h2 id="homeDexxTitle">Dexx is checking where you stand.</h2>
+  <p class="manager-copy" id="homeDexxCopy">Dexx reads your bills, debts, and savings and sums it up here.</p>
+  <div class="home-dexx-list" id="homeDexxList"></div>
+  <button class="secondary home-dexx-ask" data-go="dexx" type="button">ASK DEXX</button>
+</section>
+
+<section class="card home-approval-card" id="homeApprovalsCard">
+  <div class="section-head"><span>NEEDS YOUR APPROVAL</span><b id="homeApprovalCount">Nothing waiting</b></div>
+  <p class="manager-copy">Approving only means “yes, that’s right.” No money moves — you pay your usual way, then mark it paid. Every approval can be undone.</p>
+  <div class="home-approval-list" id="homeApprovalList"></div>
+  <p class="empty-copy" id="homeApprovalEmpty" hidden>Nothing waiting on your yes right now.</p>
+</section>
+
+<section class="card"><div class="section-head"><span>COMING UP</span><button data-go="budget">See All</button></div><div class="bill-list" id="billList"></div></section>
+
+<section class="card home-debt-card" id="homeDebtsCard">
+  <div class="section-head"><span>DEBTS, WITH PROGRESS</span><b id="homeDebtTotal">$0.00 owed</b></div>
+  <p class="manager-copy">Every open account. Closed accounts stay out. Log a payment or edit a balance — you confirm the numbers before anything saves.</p>
+  <div class="home-debt-list" id="homeDebtList"></div>
+  <p class="empty-copy" id="homeDebtEmpty" hidden>No open debts saved yet. Add your first account in Debt.</p>
+  <div class="home-photo-note"><strong>Snap a photo — Dexx reads it.</strong><span>Take a photo of a statement or bill and Dexx pulls the numbers into a card in chat. You check them before anything saves, and the photo itself is never kept.</span><button class="secondary" id="homeDebtPhotoBtn" type="button">SNAP A PHOTO</button></div>
+  <button class="secondary" data-go="credit" type="button">OPEN DEBT</button>
+</section>
+
+<section class="card home-savings-card" id="homeSavingsCard">
+  <div class="section-head"><span>SAVINGS BUCKET</span><b id="homeSavingsTotal">$0.00 saved</b></div>
+  <p class="manager-copy" id="homeSavingsNote">The money stays in your own bank savings account — the app only runs the bucket.</p>
+  <div class="home-savings-list" id="homeSavingsList"></div>
+  <p class="empty-copy" id="homeSavingsEmpty" hidden>No savings goal yet. Add one in Savings.</p>
+  <button class="secondary" data-go="savings" type="button">OPEN SAVINGS</button>
+</section>
+
 <section class="card sl-overdue-ask-card" id="slOverdueAskCard" hidden>
   <div class="section-head"><span>DEXX IS ASKING</span><b>Overdue bills</b></div>
   <p class="manager-copy">A bill's date passed and it's still marked unpaid. Tell Dexx if you paid it, so the plan uses the right number.</p>
@@ -82,8 +116,6 @@
     </div>
     <button class="primary" id="moneyJourneyAction" type="button">CHECKING NEXT STEP</button>
 </section>
-
-<section class="card"><div class="section-head"><span>WHAT'S COMING</span><button data-go="budget">See All</button></div><div class="bill-list" id="billList"></div></section>
 
 <section class="card sl-home-cal-card" id="slHomeCalCard">
   <div class="section-head"><span>YOUR MONTH</span><b id="slHomeCalMonth">Month</b></div>
@@ -283,7 +315,9 @@
 <form class="card debt-manager-form" id="debtManagerForm"><div class="section-head"><span>ADD DEBT ACCOUNT</span><b>Saved locally</b></div><input id="managerDebtId" type="hidden"/>
 <div class="form-grid"><label>Account name<input id="managerDebtName" maxlength="60" placeholder="Capital One" required/></label><label>Current balance<input id="managerDebtBalance" inputmode="decimal" min="0" step="0.01" placeholder="$0.00" type="number" required/></label></div>
 <div class="form-grid"><label>Minimum payment<input id="managerDebtMinimum" inputmode="decimal" min="0" step="0.01" placeholder="$0.00" type="number"/></label><label>Next due date<input id="managerDebtDate" type="date"/></label></div>
-<div class="form-grid"><label>APR (%)<input id="managerDebtApr" inputmode="decimal" min="0" max="100" step="0.01" placeholder="24.99" type="number"/></label><label>Account type<select id="managerDebtType"><option value="credit-card">Credit card</option><option value="loan">Loan</option><option value="medical">Medical</option><option value="other">Other</option></select></label></div>
+<div class="form-grid"><label>APR (%)<input id="managerDebtApr" inputmode="decimal" min="0" max="100" step="0.01" placeholder="24.99" type="number"/></label><label>Account type<select id="managerDebtType"><option value="credit-card">Credit card</option><option value="loan">Loan</option><option value="medical">Medical</option><option value="other">Other</option><option value="collection">Collection</option></select></label></div>
+<div class="form-grid"><label>Credit limit (optional)<input id="managerDebtLimit" inputmode="decimal" min="0" step="0.01" placeholder="$0.00" type="number"/></label><label>Starting balance (optional)<input id="managerDebtStarting" inputmode="decimal" min="0" step="0.01" placeholder="$0.00" type="number"/></label></div>
+<p class="manager-copy">Starting balance is what you owed when you added the account — Dexx uses it to show percent paid off. Leave it blank and Dexx starts from today’s balance. Leave the limit blank if you don’t know it.</p>
 <div class="manager-actions"><button class="primary" id="saveManagedDebt" type="submit">SAVE DEBT ACCOUNT</button><button class="secondary" hidden id="cancelDebtEdit" type="button">CANCEL EDIT</button></div><p class="status" id="debtManagerStatus"></p></form>
 </details>
 <section class="card"><div class="section-head"><span>YOUR DEBTS</span><b>Extra payments go to the priority debt first</b></div><div class="managed-debts" id="managedDebts"></div></section>
@@ -909,7 +943,7 @@
 <div class="journey-bar" id="journeyBar"><div class="jb-text"><span id="journeyBarStep">WHAT'S NEXT</span><strong id="journeyBarTitle">Checking next step</strong></div><button id="journeyBarAction" type="button">OPEN</button></div>
 <button class="dexx-fab" id="dexxFab" type="button" data-go="dexx" aria-label="Ask Dexx"><img src="dexx-character-clean.jpg" alt=""></button>
 <nav class="bottom-nav"><button class="active" data-go="laboratory"><b>⚗</b><span>Home</span></button><button data-go="budget"><b>▣</b><span>Payday</span></button><button data-go="credit"><b>◇</b><span>Debt</span></button><button data-go="savings"><b>▤</b><span>Savings</span></button><button data-go="more"><b>•••</b><span>More</span></button></nav>
-</div><script src="app.js?v=4.4.0.6"></script><script src="lab-next.js?v=4.4.0.6"></script><script src="lab-pro.js?v=4.4.0.0"></script><script src="lab-plus.js?v=4.4.0.0"></script><script src="lab-first-run.js?v=4.4.0.6"></script>
+</div><script src="app.js?v=4.4.0.7"></script><script src="lab-next.js?v=4.4.0.7"></script><script src="lab-pro.js?v=4.4.0.0"></script><script src="lab-plus.js?v=4.4.0.0"></script><script src="lab-first-run.js?v=4.4.0.6"></script>
 <script>
 (function(){
   function wireBuildButton(){
