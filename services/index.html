@@ -161,6 +161,14 @@
   .add-btn{appearance:none;border:1px solid var(--green);background:transparent;color:var(--green);font-weight:800;font-size:14px;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
   .add-btn.added{background:var(--green);color:#fff}
   .card.featured{border:2px solid var(--amber);position:relative}
+  .card.lead-service{border:2px solid var(--green);background:var(--green-soft)}
+  @media(min-width:680px){.card.lead-service{grid-column:1/-1;padding:26px}}
+  .card.lead-service h3{font-size:clamp(26px,3.4vw,34px)}
+  .card.lead-service .lead-line{font-size:17px;font-weight:700;color:var(--ink-2);flex:none}
+  .card.lead-service p{flex:none;max-width:820px}
+  .card.lead-service .send{background:var(--surface);max-width:820px}
+  .card.lead-service .card-foot{justify-content:flex-end}
+  .price.custom{font-size:20px;padding-top:6px;color:var(--green)}
   .best{position:absolute;top:-11px;right:16px;background:var(--amber);color:#1A1200;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
   /* Steps */
   .steps{display:grid;gap:14px}
@@ -275,7 +283,7 @@
     </div>
 
     <div class="stats" aria-label="At a glance">
-      <div class="stat"><strong>9</strong><span>services on the menu</span></div>
+      <div class="stat"><strong>10</strong><span>services on the menu</span></div>
       <div class="stat"><strong>$10</strong><span>starting price</span></div>
       <div class="stat"><strong>1–2 days</strong><span>standard turnaround</span></div>
       <div class="stat"><strong>2 free</strong><span>flyers on your first order</span></div>
@@ -341,6 +349,17 @@
     </div>
 
     <div class="grid" id="serviceGrid">
+      <!-- BUSINESS DEVELOPMENT (leads the menu) -->
+      <article class="card lead-service" data-cat="biz">
+        <div class="card-top"><span class="cat biz">For Businesses</span><span class="price custom">Custom quote</span></div>
+        <h3>Business Development</h3>
+        <p class="lead-line">Your offer, your pricing, your page, your next moves — worked out in one plan.</p>
+        <p>Dexx looks at what you sell, what you charge, and how people find you, then builds the plan: what to fix first, what to post, and what to offer next. You approve the plan before anything is built.</p>
+        <div class="send"><b>Send Dexx:</b> what your business does, your page or website link, and the one thing you want more of — calls, bookings, orders, or followers who buy.</div>
+        <p>DM Dexx for a quote. Price and timeline are set in the DM before work starts. No guaranteed sales or growth — you get the plan and the moves, done with you step by step.</p>
+        <div class="card-foot"><a class="btn btn-green btn-sm" href="https://www.instagram.com/dexxfinanciallab/" target="_blank" rel="noopener">DM Dexx for a quote</a></div>
+      </article>
+
       <!-- PEOPLE -->
       <article class="card" data-cat="people">
         <div class="card-top"><span class="cat people">For People</span><span class="price">$30</span></div>
