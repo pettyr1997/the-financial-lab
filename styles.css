@@ -1731,3 +1731,7 @@ html[data-theme="light"] .dexx-header img{mix-blend-mode:normal}
 .home-photo-note .secondary{width:auto;min-height:44px;padding:11px 16px;justify-self:start}
 .home-debt-card>.secondary,.home-savings-card>.secondary{width:100%;min-height:44px}
 @media(max-width:390px){.home-approval-actions .primary,.home-approval-actions .secondary{font-size:13px;padding:12px 8px}}
+
+/* v4.4.0.8 front door: one main button (Start my Lab) + small links */
+.front-links{display:flex;flex-wrap:wrap;gap:2px 24px}
+.front-actions button.front-link{width:auto;min-height:0;padding:10px 2px;background:none;border:0;border-radius:0;box-shadow:none;color:var(--green);font-size:.92rem;font-weight:700;text-decoration:underline;text-underline-offset:3px;align-items:flex-start;justify-content:center}

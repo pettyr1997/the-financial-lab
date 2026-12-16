@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#050807" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=4.4.0.7" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.4.0.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="4.4.0.7" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#050807" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=4.4.0.8" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.4.0.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="4.4.0.8" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
 <body class="front-door-active">
 <div class="front-door" id="frontDoor">
   <div class="front-door-glow"></div>
@@ -17,22 +17,14 @@
         <p class="front-description">Dexx helps you cover bills, prepare for what’s coming, build savings, attack debt, and know what you can actually afford to spend.</p>
 
         <div class="front-actions">
-          <button class="front-primary" id="enterLabBtn">
-            <strong>ENTER THE LAB</strong>
-            <small>Returning researcher · continue on this device</small>
-          </button>
-          <button class="front-secondary" id="joinLabBtn">
-            <strong>JOIN THE LAB</strong>
+          <button class="front-primary" id="joinLabBtn">
+            <strong>Start my Lab</strong>
             <small>New here · start your setup</small>
           </button>
-          <button class="front-secondary flrs-restore" id="restoreLabBtn" type="button" data-testid="restore-lab-button">
-            <strong>RESTORE MY LAB</strong>
-            <small>New phone? · load your Lab from your cloud account</small>
-          </button>
-          <button class="front-secondary flx-front-biz" id="businessLabFrontBtn" type="button" data-testid="front-business-lab-button">
-            <strong>BUSINESS LAB</strong>
-            <small>LLC or freelance? · invoices, taxes &amp; cash forecast</small>
-          </button>
+          <div class="front-links">
+            <button class="front-link" id="enterLabBtn">I have used this before</button>
+            <button class="front-link flrs-restore" id="restoreLabBtn" type="button" data-testid="restore-lab-button">I got a new phone</button>
+          </div>
         </div>
 
         <p class="front-auth-note">Your Financial Lab data stays on this device. Sign in to a cloud account (More → Cloud Account) to back it up and use it on every device.</p>
@@ -69,8 +61,8 @@
 </section>
 
 <section class="card home-dexx-card" id="homeDexxCard">
-  <div class="section-head"><span>FROM DEXX</span><b id="homeDexxStatus">Checking</b></div>
-  <h2 id="homeDexxTitle">Dexx is checking where you stand.</h2>
+  <div class="section-head"><span>FROM DEXX</span><b id="homeDexxStatus"></b></div>
+  <h2 id="homeDexxTitle">Loading your numbers</h2>
   <p class="manager-copy" id="homeDexxCopy">Dexx reads your bills, debts, and savings and sums it up here.</p>
   <div class="home-dexx-list" id="homeDexxList"></div>
   <button class="secondary home-dexx-ask" data-go="dexx" type="button">ASK DEXX</button>
@@ -111,10 +103,10 @@
 <section class="card rb-next-step">
     <div class="money-journey-next" id="moneyJourneyNext">
       <span>YOUR NEXT STEP</span>
-      <strong id="moneyJourneyNextTitle">Checking your Lab</strong>
+      <strong id="moneyJourneyNextTitle"></strong>
       <p id="moneyJourneyNextText">Dexx is finding the next step in your money cycle.</p>
     </div>
-    <button class="primary" id="moneyJourneyAction" type="button">CHECKING NEXT STEP</button>
+    <button class="primary" id="moneyJourneyAction" type="button"></button>
 </section>
 
 <section class="card sl-home-cal-card" id="slHomeCalCard">
@@ -126,7 +118,7 @@
 </section>
 
 <section class="card money-journey-card" id="moneyJourneyCard">
-    <div class="section-head"><span>WHAT'S NEXT</span><b id="moneyJourneyStatus">Checking next step</b></div>
+    <div class="section-head"><span>WHAT'S NEXT</span><b id="moneyJourneyStatus"></b></div>
     <h2 id="moneyJourneyTitle">Your money, step by step.</h2>
     <p class="manager-copy" id="moneyJourneyCopy">Each step opens when the one before it is complete.</p>
     <div class="money-journey-list" id="moneyJourneyList"></div>
@@ -322,7 +314,7 @@
 </details>
 <section class="card"><div class="section-head"><span>YOUR DEBTS</span><b>Extra payments go to the priority debt first</b></div><div class="managed-debts" id="managedDebts"></div></section>
 <details class="rb-details"><summary><span>PAYOFF OUTLOOK</span><small>Projected finish dates for each account</small></summary>
-<section class="card" id="debtOutlookCard"><div class="section-head"><span>PAYOFF OUTLOOK</span><b id="debtOutlookStatus">Checking</b></div><p class="manager-copy">Estimates from current balances, APRs, and minimums — not guarantees. Extra payments use your per-check debt goal. When a debt is paid off, its payment rolls to the next smallest debt.</p><div class="debt-kpis"><div><span>MONTHLY MINIMUMS</span><strong id="debtMinimumTotal">$0.00</strong></div><div><span>PRIORITY</span><strong id="debtTargetName">Add an account</strong></div></div>
+<section class="card" id="debtOutlookCard"><div class="section-head"><span>PAYOFF OUTLOOK</span><b id="debtOutlookStatus">Loading your numbers</b></div><p class="manager-copy">Estimates from current balances, APRs, and minimums — not guarantees. Extra payments use your per-check debt goal. When a debt is paid off, its payment rolls to the next smallest debt.</p><div class="debt-kpis"><div><span>MONTHLY MINIMUMS</span><strong id="debtMinimumTotal">$0.00</strong></div><div><span>PRIORITY</span><strong id="debtTargetName">Add an account</strong></div></div>
 <label class="strategy-field">Payoff strategy<select id="debtStrategy"><option value="balanced">Balanced</option><option value="snowball">Snowball</option><option value="avalanche">Avalanche</option></select><small id="debtStrategyCopy">Balanced · high APR + quick wins</small></label>
 <div id="debtOutlookBody"></div></section></details></section>
 <section class="view" id="savings"><div class="page-title"><p>SAVINGS</p><h1>Your savings goals.</h1></div>
@@ -330,7 +322,7 @@
 
 </section>
 <section class="card sl-fund-card" id="slFundCard">
-  <div class="section-head"><span>EMERGENCY FUND</span><b id="slFundStatus">Checking</b></div>
+  <div class="section-head"><span>EMERGENCY FUND</span><b id="slFundStatus">Loading your numbers</b></div>
   <div class="sl-fund-rows">
     <div><span>EMERGENCY FUND</span><strong id="slFundBalance">$0.00</strong><small>Money set aside for the unexpected. Mark an expense as from the emergency fund and Dexx draws from it first.</small></div>
     
@@ -346,7 +338,7 @@
 </details>
 <section class="card"><div class="section-head"><span>YOUR SAVINGS GOALS</span><b>Payday contributions update on approval</b></div><div class="savings-goals-list" id="savingsGoalsList"></div></section>
 <details class="rb-details"><summary><span>SAVINGS MILESTONES</span><small>Projected finish dates for each goal</small></summary>
-<section class="card" id="savingsOutlookCard"><div class="section-head"><span>SAVINGS MILESTONES</span><b id="savingsOutlookStatus">Checking</b></div><p class="manager-copy">Projected finish dates use your per-check savings amount. Set it in Payday to see timelines.</p><div class="savings-kpis"><div><span>TOTAL SAVED</span><strong id="savingsSavedTotal">$0.00</strong></div><div><span>GOAL TARGETS</span><strong id="savingsTargetTotal">$0.00</strong></div><div><span>PRIORITY</span><strong id="savingsDexxTarget">Add a goal</strong></div></div>
+<section class="card" id="savingsOutlookCard"><div class="section-head"><span>SAVINGS MILESTONES</span><b id="savingsOutlookStatus"></b></div><p class="manager-copy">Projected finish dates use your per-check savings amount. Set it in Payday to see timelines.</p><div class="savings-kpis"><div><span>TOTAL SAVED</span><strong id="savingsSavedTotal">$0.00</strong></div><div><span>GOAL TARGETS</span><strong id="savingsTargetTotal">$0.00</strong></div><div><span>PRIORITY</span><strong id="savingsDexxTarget">Add a goal</strong></div></div>
 <label class="strategy-field">Savings strategy<select id="savingsStrategy"><option value="priority">Priority first</option><option value="deadline">Nearest deadline first</option><option value="quick-win">Quick win</option></select><small id="savingsStrategyCopy">Priority first</small></label>
 <div class="sl-fund-rows"><div><span>HELD BACK FOR BILLS</span><strong id="slFundReserve">$0.00</strong><small>Money this check holds back for bills due after payday.</small></div></div>
 <div id="savingsOutlookBody"></div></section></details></section>
@@ -489,13 +481,13 @@
   <div class="page-title"><p>CALENDAR</p><h1>See what’s coming.</h1></div>
 
   <section class="card money-date-bridge" id="moneyDateBridge">
-    <div class="section-head"><span>WHAT’S COMING UP</span><b id="moneyDateBridgeStatus">Checking journey</b></div>
+    <div class="section-head"><span>WHAT’S COMING UP</span><b id="moneyDateBridgeStatus">Loading your numbers</b></div>
     <h2 id="moneyDateBridgeTitle">Your next money date, connected to the plan.</h2>
     <p class="manager-copy" id="moneyDateBridgeCopy">Dexx connects the calendar to the step that is currently controlling your money cycle.</p>
     <div class="money-date-bridge-grid">
-      <article><span>CURRENT GATE</span><strong id="moneyDateGate">Checking</strong><small id="moneyDateGateNote">Finding the next step</small></article>
-      <article><span>NEXT BILL</span><strong id="moneyDateNextBill">Checking</strong><small id="moneyDateNextBillNote">Finding upcoming bills</small></article>
-      <article><span>NEXT PAYDAY</span><strong id="moneyDateNextPayday">Checking</strong><small id="moneyDateNextPaydayNote">Reading your pay schedule</small></article>
+      <article><span>CURRENT GATE</span><strong id="moneyDateGate"></strong><small id="moneyDateGateNote">Finding the next step</small></article>
+      <article><span>NEXT BILL</span><strong id="moneyDateNextBill"></strong><small id="moneyDateNextBillNote">Finding upcoming bills</small></article>
+      <article><span>NEXT PAYDAY</span><strong id="moneyDateNextPayday"></strong><small id="moneyDateNextPaydayNote">Reading your pay schedule</small></article>
     </div>
     <div class="money-date-impact" id="moneyDateImpact">
       <span>WHY THIS DATE MATTERS</span>
@@ -518,7 +510,7 @@
   </section>
 
   <section class="card smart-bills-card" id="smartBillsCard">
-    <div class="section-head"><span>SMART BILL CALENDAR</span><b id="smartBillsStatus">Checking bills</b></div>
+    <div class="section-head"><span>SMART BILL CALENDAR</span><b id="smartBillsStatus"></b></div>
     <p class="manager-copy" id="smartBillsSummary">Every bill gets a clear status and a place in your paycheck plan.</p>
     <div class="pressure-strip" id="pressureStrip" aria-label="Upcoming bill pressure per payday"></div>
     <div id="smartBillsGroups"></div>
@@ -699,7 +691,7 @@
 <div class="flp-sheet-actions"><button type="button" class="secondary" id="fliSave" data-testid="invoice-save">SAVE</button><button type="button" class="secondary" id="fliPreview" data-testid="invoice-preview">PREVIEW</button><button type="button" class="primary" id="fliShare" data-testid="invoice-share">SEND LINK</button></div><p class="status" id="fliStatus"></p></div></div>
 <div class="flx-sheet" id="flrSheet" hidden><div class="flx-sheet-panel" role="dialog" aria-label="Receipt"><div class="section-head"><span>RECEIPT</span><button type="button" data-flr-close aria-label="Close">✕</button></div><p class="manager-copy" id="flrTitle"></p><img id="flrImage" class="flr-image" alt="Receipt photo" hidden data-testid="receipt-image"/><p class="empty-copy" id="flrEmpty" hidden></p><p class="memory-help" id="flrCloud"></p>
 <div class="flp-sheet-actions"><label class="primary flr-pick" data-testid="receipt-pick">SNAP / CHOOSE<input id="flrPicker" type="file" accept="image/*" hidden/></label><button type="button" class="secondary" id="flrDownload">DOWNLOAD</button><button type="button" class="secondary" id="flrRemove" data-testid="receipt-remove">REMOVE</button></div></div></div>
-<div class="flx-sheet flrs-sheet" id="restoreSheet" hidden><div class="flx-sheet-panel" role="dialog" aria-label="Restore my Lab"><div class="section-head"><span>RESTORE MY LAB</span><button type="button" data-restore-close aria-label="Close">✕</button></div><p class="manager-copy">Enter the email you backed up with. We'll send a 6-digit code, then your bills, plans, incomes and Business Lab load right onto this phone.</p>
+<div class="flx-sheet flrs-sheet" id="restoreSheet" hidden><div class="flx-sheet-panel" role="dialog" aria-label="I got a new phone"><div class="section-head"><span>I got a new phone</span><button type="button" data-restore-close aria-label="Close">✕</button></div><p class="manager-copy">Enter the email you backed up with. We'll send a 6-digit code, then your bills, plans, incomes and Business Lab load right onto this phone.</p>
 <form id="restoreEmailForm" class="bill-manager-form"><label>Email<input id="restoreEmail" type="email" autocomplete="email" placeholder="you@email.com" data-testid="restore-email"/></label><button class="primary" type="submit" data-testid="restore-send-code">EMAIL ME A CODE</button></form>
 <form id="restoreCodeForm" class="bill-manager-form" hidden><label>6-digit code<input id="restoreCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" data-testid="restore-code"/></label><button class="primary" type="submit" data-testid="restore-verify">RESTORE</button></form><p class="status" id="restoreStatus" data-testid="restore-status"></p></div></div>
 <div class="flx-sheet" id="flpReminderSheet" hidden><div class="flx-sheet-panel" role="dialog" aria-label="Payment reminder"><div class="section-head"><span>DEXX WROTE THIS REMINDER</span><button type="button" data-flp-close aria-label="Close">✕</button></div><p class="manager-copy" id="flpReminderTo"></p><textarea id="flpReminderText" rows="11" data-testid="reminder-text"></textarea><div class="flp-sheet-actions"><button type="button" class="primary" id="flpReminderCopy" data-testid="reminder-copy">COPY</button><button type="button" class="secondary" id="flpReminderShare" data-testid="reminder-share">SEND / SHARE</button><button type="button" class="secondary" id="flpReminderSent" data-testid="reminder-mark-sent">MARK SENT</button></div><p class="status" id="flpReminderStatus"></p></div></div>
@@ -730,7 +722,7 @@
       <strong id="labNextMoveTitle">Set up your next payday</strong>
       <p id="labNextMoveText">Enter your next check so Dexx can connect the rest of the Lab.</p>
     </div>
-    <div class="lab-plan-accuracy" id="labPlanAccuracy"><strong>CHECKING PLAN ACCURACY</strong><span>Dexx is checking how complete the information behind this plan is.</span></div>
+    <div class="lab-plan-accuracy" id="labPlanAccuracy"><strong></strong><span></span></div>
     <div class="lab-briefing-actions">
       <button class="primary" data-go="budget" type="button">OPEN PAYDAY</button>
       <button data-go="calendar" type="button">BILL CALENDAR</button>
@@ -738,11 +730,11 @@
   </section>
 
 <section class="card lab-readiness-card" id="labReadinessCard">
-    <div class="section-head"><span>SETUP PROGRESS</span><b id="labReadinessStatus">Checking setup</b></div>
-    <div class="lab-readiness-top"><div><strong id="labReadinessCount">0 of 6 areas complete</strong><span id="labReadinessAccuracy">Checking accuracy</span></div><b id="labReadinessNext">CONTINUE SETUP</b></div>
+    <div class="section-head"><span>SETUP PROGRESS</span><b id="labReadinessStatus"></b></div>
+    <div class="lab-readiness-top"><div><strong id="labReadinessCount">0 of 6 areas complete</strong><span id="labReadinessAccuracy"></span></div><b id="labReadinessNext">CONTINUE SETUP</b></div>
     <div class="setup-readiness-meter compact" aria-label="Financial Lab readiness"><i id="labReadinessBar"></i></div>
-    <p id="labReadinessAccuracyText">Dexx is checking which financial details are known.</p>
-    <div class="lab-readiness-missing"><span>CORE SETUP STATUS</span><strong id="labReadinessMissing">Checking bills, debt, and savings</strong></div>
+    <p id="labReadinessAccuracyText"></p>
+    <div class="lab-readiness-missing"><span>CORE SETUP STATUS</span><strong id="labReadinessMissing"></strong></div>
     <button class="primary" data-go="start" id="labReadinessOpen" type="button">CONTINUE SETUP</button>
   </section>
 
@@ -940,10 +932,10 @@
 </section>
 </div>
 <div class="flx-sheet" id="slSheet" hidden><div class="flx-sheet-panel" role="dialog" aria-label="More information"><div class="section-head"><span id="slSheetTitle">About this</span><button type="button" data-sl-close aria-label="Close">✕</button></div><div class="sl-sheet-body" id="slSheetBody"></div><button type="button" class="primary sl-sheet-action" id="slSheetAction">OPEN</button></div></div>
-<div class="journey-bar" id="journeyBar"><div class="jb-text"><span id="journeyBarStep">WHAT'S NEXT</span><strong id="journeyBarTitle">Checking next step</strong></div><button id="journeyBarAction" type="button">OPEN</button></div>
+<div class="journey-bar" id="journeyBar"><div class="jb-text"><span id="journeyBarStep">WHAT'S NEXT</span><strong id="journeyBarTitle"></strong></div><button id="journeyBarAction" type="button">OPEN</button></div>
 <button class="dexx-fab" id="dexxFab" type="button" data-go="dexx" aria-label="Ask Dexx"><img src="dexx-character-clean.jpg" alt=""></button>
 <nav class="bottom-nav"><button class="active" data-go="laboratory"><b>⚗</b><span>Home</span></button><button data-go="budget"><b>▣</b><span>Payday</span></button><button data-go="credit"><b>◇</b><span>Debt</span></button><button data-go="savings"><b>▤</b><span>Savings</span></button><button data-go="more"><b>•••</b><span>More</span></button></nav>
-</div><script src="app.js?v=4.4.0.7"></script><script src="lab-next.js?v=4.4.0.7"></script><script src="lab-pro.js?v=4.4.0.0"></script><script src="lab-plus.js?v=4.4.0.0"></script><script src="lab-first-run.js?v=4.4.0.6"></script>
+</div><script src="app.js?v=4.4.0.7"></script><script src="lab-next.js?v=4.4.0.7"></script><script src="lab-pro.js?v=4.4.0.0"></script><script src="lab-plus.js?v=4.4.0.8"></script><script src="lab-first-run.js?v=4.4.0.8"></script>
 <script>
 (function(){
   function wireBuildButton(){

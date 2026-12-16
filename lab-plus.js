@@ -143,12 +143,12 @@ async function flrOpenViewer(exp){
   else{$('flrEmpty').hidden=false;$('flrEmpty').textContent='No receipt yet. Snap or choose a photo to keep with this expense.'}
 }
 
-/* ═════════════ 3. RESTORE MY LAB (front door) ═════════════ */
+/* ═════════════ 3. I GOT A NEW PHONE / RESTORE (front door) ═════════════ */
 async function flrsRestoreAfterSignIn(){
   const st=$('restoreStatus');
   try{
     const row=await flpPull();
-    if(!row||!row.payload||!row.payload.data){st.textContent='Signed in, but there is no saved Lab for this email yet. Tap JOIN THE LAB to set one up — it will back up automatically.';Object.assign(flpMeta,{remoteUpdatedAt:'',dirty:false});flpSaveMeta();flpRenderCloud();return}
+    if(!row||!row.payload||!row.payload.data){st.textContent='Signed in, but there is no saved Lab for this email yet. Tap Start my Lab to set one up — it will back up automatically.';Object.assign(flpMeta,{remoteUpdatedAt:'',dirty:false});flpSaveMeta();flpRenderCloud();return}
     flpApplyRemote(row);
     if(row.payload.notify&&row.payload.notify.enabled){const ns=flxNotifySettings();ns.enabled=true;localStorage.setItem(FLX_NOTIFY_KEY,JSON.stringify(ns))}
     $('restoreSheet').hidden=true;

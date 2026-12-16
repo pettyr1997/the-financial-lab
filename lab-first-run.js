@@ -46,8 +46,10 @@
      10% savings + reserves for the bills' next occurrences.
    - Screen 1 adds two quiet links the preview did not need: Restore
      my Lab (new-phone cloud restore) and "Set up the detailed way"
-     (the existing guided setup). Business Lab is the brief's
-     required secondary link. All three reuse the app's real buttons. */
+     (the existing guided setup). Both reuse the app's real buttons.
+     v4.4.0.8: Business Lab link removed from the welcome screen
+     (Robert's front-door simplification); Business Lab opens from
+     the More page. Restore link renamed "I got a new phone". */
 (function () {
   'use strict';
 
@@ -192,8 +194,7 @@
         '</div>' +
         '<button class="fl-btn" type="button" id="flShowPlan">Show me my plan</button>' +
         '<div class="fl-links">' +
-          '<button class="fl-link" type="button" id="flBusinessLink">Business Lab</button>' +
-          '<button class="fl-link" type="button" id="flRestoreLink">Restore my Lab</button><br/>' +
+          '<button class="fl-link" type="button" id="flRestoreLink">I got a new phone</button><br/>' +
           '<button class="fl-link fl-link-quiet" type="button" id="flDetailedLink">Set up the detailed way</button>' +
         '</div>' +
       '</section>' +
