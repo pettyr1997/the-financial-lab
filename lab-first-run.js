@@ -190,9 +190,9 @@
           '<div class="fl-brand">Financial Lab</div>' +
           '<img class="fl-dexx" src="dexx-character-clean.jpg" alt="Dexx, the Financial Lab coach" onerror="this.onerror=null;this.style.display=\'none\'"/>' +
           '<h1>See what your paycheck can really do.</h1>' +
-          '<p class="fl-dexx-quote">&ldquo;Before you spend the check, let&rsquo;s run the experiment.&rdquo;</p>' +
+          '<p class="fl-dexx-quote">&ldquo;Before you spend your paycheck, let&rsquo;s make a plan.&rdquo;</p>' +
         '</div>' +
-        '<button class="fl-btn" type="button" id="flShowPlan">Show me my plan</button>' +
+        '<button class="fl-btn" type="button" id="flShowPlan">See my plan</button>' +
         '<div class="fl-links">' +
           '<button class="fl-link" type="button" id="flRestoreLink">Restore my Lab</button><br/>' +
           '<button class="fl-link fl-link-quiet" type="button" id="flDetailedLink">Set up the detailed way</button>' +
@@ -223,7 +223,7 @@
         '</div>' +
         '<div class="fl-grow"></div>' +
         '<p style="font-size:17px; font-weight:600; margin:0 0 14px;">This is what yours looks like. Takes 2 minutes.</p>' +
-        '<button class="fl-btn" type="button" id="flBuildMine">Build mine</button>' +
+        '<button class="fl-btn" type="button" id="flBuildMine">Build my plan</button>' +
       '</section>' +
 
       /* Screen 3 — paycheck */
@@ -236,8 +236,8 @@
           '<button class="fl-chip" type="button" id="flChipNextFri">Next Friday \u00b7 ' + flFridays.nextFri.label + '</button>' +
         '</div>' +
         '<div class="fl-field"><label for="flPayDate">Payday</label><input type="date" id="flPayDate" /></div>' +
-        '<div class="fl-field"><label for="flPayAmount">How much is the check?</label><div class="fl-money"><input type="number" id="flPayAmount" inputmode="decimal" min="0" placeholder="0" /></div></div>' +
-        '<button class="fl-unknown-link" type="button" id="flUnknownAmt">I don&rsquo;t know my check amount yet</button>' +
+        '<div class="fl-field"><label for="flPayAmount">How much is the paycheck?</label><div class="fl-money"><input type="number" id="flPayAmount" inputmode="decimal" min="0" placeholder="0" /></div></div>' +
+        '<button class="fl-unknown-link" type="button" id="flUnknownAmt">I don&rsquo;t know my paycheck amount yet</button>' +
         '<button class="fl-unknown-link" type="button" id="flSplitToggle">My paycheck comes in two parts</button>' +
         '<div id="flSplitFields" style="display:none;">' +
           '<div class="fl-field"><label for="flSplitAmount">Second half amount</label><div class="fl-money"><input type="number" id="flSplitAmount" inputmode="decimal" min="0" placeholder="0" /></div></div>' +
@@ -246,7 +246,7 @@
         '<div class="fl-preview" id="flPreview3" style="display:none;">' +
           '<h3>Your plan so far</h3>' +
           '<div class="fl-plan-row"><span class="fl-lbl">Paycheck<span class="fl-sub" id="flPayDateSub"></span></span><span class="fl-val" id="flPv3Pay">$0</span></div>' +
-          '<div class="fl-plan-row hero"><span class="fl-lbl">Safe to spend</span><span class="fl-val" id="flPv3Safe">$0</span></div>' +
+          '<div class="fl-plan-row hero"><span class="fl-lbl">Safe to spend<span class="fl-sub">Money you can spend until payday</span></span><span class="fl-val" id="flPv3Safe">$0</span></div>' +
           '<p class="fl-fine" id="flPv3Fine" style="margin:6px 0 10px;">Bills come next &mdash; watch this number move as you add them.</p>' +
         '</div>' +
         '<div class="fl-grow"></div>' +
@@ -255,8 +255,8 @@
 
       /* Screen 4 — bills */
       '<section class="fl-screen" id="flScreen4">' +
-        '<h2>What&rsquo;s due before that check?</h2>' +
-        '<p class="fl-lede" style="font-size:16px;">One bill at a time. Rent, lights, phone &mdash; whatever has to be paid out of this check.</p>' +
+        '<h2>What&rsquo;s due before that paycheck?</h2>' +
+        '<p class="fl-lede" style="font-size:16px;">One bill at a time. Rent, lights, phone &mdash; whatever has to be paid out of this paycheck.</p>' +
         '<div style="height:18px;"></div>' +
         '<ul class="fl-bill-list" id="flBillList"></ul>' +
         '<div class="fl-chips" id="flBillChips">' + flBillChipsHtml + '</div>' +
@@ -274,11 +274,11 @@
           '<div class="fl-plan-row"><span class="fl-lbl">Set aside <span style="font-weight:500; color:var(--fl-ink-faint); font-size:13px;">(optional)</span></span>' +
             '<span class="fl-stepper"><button type="button" id="flAsideMinus" aria-label="Set aside less">\u2212</button><span class="fl-s-val" id="flPv4Aside">$0</span><button type="button" id="flAsidePlus" aria-label="Set aside more">+</button></span></div>' +
           '<div class="fl-plan-row hero"><span class="fl-lbl">Safe to spend</span><span class="fl-val" id="flPv4Safe">$0</span></div>' +
-          '<div class="fl-warn" id="flOverWarn">These bills add up to more than this check. That happens &mdash; your plan will show you exactly where you stand, and what to tackle first.</div>' +
+          '<div class="fl-warn" id="flOverWarn">These bills add up to more than this paycheck. That happens &mdash; your plan will show you exactly where you stand, and what to tackle first.</div>' +
         '</div>' +
         '<div style="height:16px;"></div>' +
         '<button class="fl-btn" type="button" id="flToPlan">See my plan</button>' +
-        '<p class="fl-fine" style="text-align:center; margin:10px 0 0;" id="flDoneHint">Add at least one bill, or tap &ldquo;See my plan&rdquo; if nothing&rsquo;s due before this check.</p>' +
+        '<p class="fl-fine" style="text-align:center; margin:10px 0 0;" id="flDoneHint">Add at least one bill, or tap &ldquo;See my plan&rdquo; if nothing&rsquo;s due before this paycheck.</p>' +
       '</section>' +
 
       /* Screen 5 — her first plan (real calc() numbers) */
@@ -294,14 +294,14 @@
           '<div class="fl-plan-row"><span class="fl-lbl">Bills total</span><span class="fl-val" id="flFinBillsTotal">$0</span></div>' +
           '<div class="fl-plan-row" id="flFinAsideRow"><span class="fl-lbl">Set aside</span><span class="fl-val" id="flFinAside">$0</span></div>' +
           '<div class="fl-plan-row" id="flFinSavingsRow" style="display:none;"><span class="fl-lbl">Savings<span class="fl-sub">Dexx sets this aside for you</span></span><span class="fl-val" id="flFinSavings">$0</span></div>' +
-          '<div class="fl-plan-row" id="flFinReserveRow" style="display:none;"><span class="fl-lbl">Reserve for later bills<span class="fl-sub">Held for bills due after this payday</span></span><span class="fl-val" id="flFinReserve">$0</span></div>' +
+          '<div class="fl-plan-row" id="flFinReserveRow" style="display:none;"><span class="fl-lbl">Saved for later bills<span class="fl-sub">For bills due after this payday</span></span><span class="fl-val" id="flFinReserve">$0</span></div>' +
           '<div class="fl-plan-row hero"><span class="fl-lbl">Safe to spend</span><span class="fl-val" id="flFinSafe">$0</span></div>' +
         '</div>' +
-        '<div class="fl-warn" id="flOverWarn5">These bills add up to more than this check. That happens &mdash; your plan will show you exactly where you stand, and what to tackle first.</div>' +
-        '<p class="fl-fine" id="flFinShortfallNote" style="display:none; margin:12px 0 0;">Some bills fall after this payday &mdash; Dexx holds a reserve for them, so they are covered too.</p>' +
+        '<div class="fl-warn" id="flOverWarn5">These bills add up to more than this paycheck. That happens &mdash; your plan will show you exactly where you stand, and what to tackle first.</div>' +
+        '<p class="fl-fine" id="flFinShortfallNote" style="display:none; margin:12px 0 0;">Some bills fall after this payday &mdash; Dexx saves money for them, so they are covered too.</p>' +
         '<div class="fl-next-step"><div class="fl-ns-lbl">Your one next step</div><p>That&rsquo;s it. Come back on payday &mdash; <span id="flFinPaydayText">your payday</span> &mdash; and check in. We&rsquo;ll take the next step together.</p></div>' +
-        '<p class="fl-fine" id="flUnknownNote" style="display:none; margin:12px 0 0;">Your check amount is still to confirm &mdash; when the check lands, check in on payday with the real amount and we&rsquo;ll finish the plan together.</p>' +
-        '<p class="fl-fine" id="flFreqNote" style="display:none; margin:12px 0 0;">Paid every 2 weeks or monthly? Your plan assumes weekly for now &mdash; change it in Financial Profile and it updates.</p>' +
+        '<p class="fl-fine" id="flUnknownNote" style="display:none; margin:12px 0 0;">Your paycheck amount is still to confirm &mdash; when the paycheck lands, check in on payday with the real amount and we&rsquo;ll finish the plan together.</p>' +
+        '<p class="fl-fine" id="flFreqNote" style="display:none; margin:12px 0 0;">Paid every 2 weeks or monthly? Your plan assumes weekly for now &mdash; change it in Your details and it updates.</p>' +
         '<div class="fl-grow"></div>' +
         '<button class="fl-btn" type="button" id="flSeeApp">See it in the app \u2192</button>' +
         '<button class="fl-btn-ghost" type="button" id="flBackStart">\u2039 Back to the start</button>' +
@@ -313,7 +313,7 @@
   var flProgressBars = flOverlay.querySelectorAll('#flProgress span');
   var flCurrentScreen = 1;
   var flSetupCompleted = false;
-  /* "I don't know yet" state: the check amount is UNKNOWN — a real
+  /* "I don't know yet" state: the paycheck amount is UNKNOWN — a real
      state, never $0. flStashedAmount holds the typed value while the
      input is disabled, so toggling back restores it. */
   var flAmountUnknown = false;
@@ -392,7 +392,7 @@
   var flSplitOn = false;
   function flSplitAmount() { return flSplitOn ? flParseAmt(flSplitAmtEl) : 0; }
   function flSaveSplitPart() {
-    /* The second half is a main income flagged as part of the anchor check.
+    /* The second half is a other paycheck flagged as part of the main paycheck.
        Toggling it off clears the flag (the entry stays as a regular main
        income the user can delete in Check Details); toggling it back on
        re-flags the first-run entry instead of duplicating it. */
@@ -401,13 +401,13 @@
     var amt = flSplitAmount(), date = flSplitDateEl ? flSplitDateEl.value : '';
     var existing = null;
     if (typeof splitPartMain === 'function') existing = splitPartMain();
-    if (!existing) existing = data.mainIncomes.find(function (m) { return m && m.name === 'Second half of my check'; }) || null;
+    if (!existing) existing = data.mainIncomes.find(function (m) { return m && m.name === 'Second half of my paycheck'; }) || null;
     if (!flSplitOn || amt <= 0 || !date) { if (existing) delete existing.splitOf; return; }
     var freq = (data.profile && data.profile.payFrequency) || 'weekly';
     if (existing) { existing.amount = amt; existing.nextDate = date; existing.frequency = freq; existing.splitOf = 'anchor'; }
     else {
       var id = (typeof flxId === 'function') ? flxId('main') : ('main-' + Date.now());
-      data.mainIncomes.push({id: id, name: 'Second half of my check', amount: amt, frequency: freq, nextDate: date, received: [], splitOf: 'anchor'});
+      data.mainIncomes.push({id: id, name: 'Second half of my paycheck', amount: amt, frequency: freq, nextDate: date, received: [], splitOf: 'anchor'});
     }
   }
   function flSetSplitOn(on, saveIt) {
@@ -452,9 +452,9 @@
       }
       var fine = $('flPv3Fine');
       if (fine) fine.textContent = flAmountUnknown
-        ? 'Bills come next \u2014 your check amount gets confirmed at payday check-in.'
+        ? 'Bills come next \u2014 your paycheck amount gets confirmed at payday check-in.'
         : (flSplitOn && flSplitAmount() > 0
-          ? 'Both halves of your check, planned together. Bills come next \u2014 watch this number move as you add them.'
+          ? 'Both halves of your paycheck, planned together. Bills come next \u2014 watch this number move as you add them.'
           : 'Bills come next \u2014 watch this number move as you add them.');
     }
     flSyncPaydayChips();
@@ -478,7 +478,7 @@
       flUnknownBtn.classList.toggle('on', flAmountUnknown);
       flUnknownBtn.textContent = flAmountUnknown
         ? '\u2713 To confirm \u2014 tap to enter an amount'
-        : 'I don\u2019t know my check amount yet';
+        : 'I don\u2019t know my paycheck amount yet';
     }
     flSyncPaycheck();
     if (saveIt) flSavePaycheckNow(true);
@@ -678,13 +678,13 @@
            at payday check-in, not here. */
         data.setup.incomeConfirmed = !flAmountUnknown;
         data.setup.completedAt = data.setup.completedAt || new Date().toISOString();
-        flSave('First-run setup complete', flAmountUnknown ? 'Payday, bills, and set-aside saved. Check amount to confirm at check-in.' : 'Paycheck, bills, and set-aside saved. First plan built.');
+        flSave('First-run setup complete', flAmountUnknown ? 'Payday, bills, and set-aside saved. Paycheck amount to confirm at check-in.' : 'Paycheck, bills, and set-aside saved. First plan built.');
       } catch (_) {}
     }
     var payDate = data.payDate || '';
     var lede = $('flFinLede');
     if (lede) lede.textContent = flAmountUnknown
-      ? 'Your bills, sorted. Your check amount gets confirmed at check-in.'
+      ? 'Your bills, sorted. Your paycheck amount gets confirmed at check-in.'
       : 'Built around your real paycheck, in plain words.';
     var sub = $('flFinDateSub');
     if (sub) sub.textContent = flFmtDate(payDate);
@@ -720,7 +720,7 @@
 
     /* Real plan math: calc() is the app's source of truth. Falls back to
        the preview's simple subtraction only if calc() is unavailable.
-       With an unknown check amount, calc() is NOT called at all — no
+       With an unknown paycheck amount, calc() is NOT called at all — no
        safe number can be derived from an income that isn't known. */
     var c = null;
     try { if (!flAmountUnknown && typeof calc === 'function') c = calc(); } catch (_) { c = null; }

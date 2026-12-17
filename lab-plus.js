@@ -39,7 +39,7 @@ function fliCommit(){
   return inv;
 }
 
-/* ═════════════ 2. 60-DAY CASH FORECAST ═════════════ */
+/* ═════════════ 2. 60-DAY CASH OUTLOOK ═════════════ */
 function flcForecast(days=60){
   const b=flpBiz(),s=flxBizState(),today=dateAtNoon(new Date()),end=flxAddDays(today,days),todayIso=iso(today),endIso=iso(end);
   const rate=clamp(b.taxRate,0,60)/100;const ev=[];
@@ -65,9 +65,9 @@ function flcExplain(f){
   parts.push(`That leaves you around ${money(f.end)} in 60 days.`);
   if(f.low.bal<0)parts.push(`Watch out: cash dips below zero around ${dateText(f.low.date,{month:'short',day:'numeric'})} (${money(f.low.bal)}). Chase late invoices or hold off on owner pay before then.`);
   else if(f.low.date!==f.points[0].date)parts.push(`Your lowest point is ${money(f.low.bal)} around ${dateText(f.low.date,{month:'short',day:'numeric'})}.`);
-  if(f.late.length)parts.push(`I'm not counting ${money(f.lateTotal)} in late invoices — collect those and you're ahead of this forecast.`);
-  f.taxes.forEach(t=>parts.push(`${t.label} is due ${dateText(t.date,{month:'short',day:'numeric'})}; it's paid from your tax reserve (${money(f.taxReserve)} saved so far), not from this cash.`));
-  if(!f.inflow&&!f.weekly)parts.push('Add invoices and expenses so I can make this forecast sharper.');
+  if(f.late.length)parts.push(`I'm not counting ${money(f.lateTotal)} in late invoices — collect those and you're ahead of this outlook.`);
+  f.taxes.forEach(t=>parts.push(`${t.label} is due ${dateText(t.date,{month:'short',day:'numeric'})}; it's paid from your tax set-aside (${money(f.taxReserve)} saved so far), not from this cash.`));
+  if(!f.inflow&&!f.weekly)parts.push('Add invoices and expenses so I can make this outlook clearer.');
   return parts.join(' ');
 }
 function flcRender(){
@@ -75,7 +75,7 @@ function flcRender(){
   $('bizForecastEnd').textContent=money(f.end);$('bizForecastEnd').classList.toggle('neg',f.end<0);
   const max=Math.max(1,...f.points.map(p=>Math.abs(p.bal)));const W=320,H=120,mid=f.points.some(p=>p.bal<0)?H/2:H-14,bw=W/f.points.length;
   const scale=(mid-8)/max;
-  host.innerHTML=`<svg viewBox="0 0 ${W} ${H+16}" role="img" aria-label="60 day cash forecast" preserveAspectRatio="none">${f.points.map((p,i)=>{const h=Math.max(2,Math.abs(p.bal)*scale);const y=p.bal>=0?mid-h:mid;return `<rect x="${i*bw+bw*.18}" y="${y}" width="${bw*.64}" height="${h}" rx="3" class="${p.bal<0?'neg':''}${p.date===f.low.date?' low':''}"/>`}).join('')}<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" class="axis"/>${f.points.map((p,i)=>i%2===0?`<text x="${i*bw+bw/2}" y="${H+12}" text-anchor="middle">${i===0?'Now':dateText(p.date,{month:'short',day:'numeric'})}</text>`:'').join('')}</svg>`;
+  host.innerHTML=`<svg viewBox="0 0 ${W} ${H+16}" role="img" aria-label="60 day cash outlook" preserveAspectRatio="none">${f.points.map((p,i)=>{const h=Math.max(2,Math.abs(p.bal)*scale);const y=p.bal>=0?mid-h:mid;return `<rect x="${i*bw+bw*.18}" y="${y}" width="${bw*.64}" height="${h}" rx="3" class="${p.bal<0?'neg':''}${p.date===f.low.date?' low':''}"/>`}).join('')}<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" class="axis"/>${f.points.map((p,i)=>i%2===0?`<text x="${i*bw+bw/2}" y="${H+12}" text-anchor="middle">${i===0?'Now':dateText(p.date,{month:'short',day:'numeric'})}</text>`:'').join('')}</svg>`;
   $('bizForecastExplain').textContent=flcExplain(f);
   $('bizForecastEvents').innerHTML=f.events.filter(e=>e.kind!=='burn').slice(0,8).map(e=>`<div class="flp-pl-row ${e.amount<0?'sub':''}"><span>${dateText(e.date,{month:'short',day:'numeric'})} · ${escapeHTML(e.label)}</span><b>${e.amount<0?'−':'+'}${money(Math.abs(e.amount))}</b></div>`).join('')+(f.weekly?`<div class="flp-pl-row sub"><span>Every week · usual costs + owner pay</span><b>−${money(f.weekly)}</b></div>`:'');
 }
@@ -148,13 +148,13 @@ async function flrsRestoreAfterSignIn(){
   const st=$('restoreStatus');
   try{
     const row=await flpPull();
-    if(!row||!row.payload||!row.payload.data){st.textContent='Signed in, but there is no saved Lab for this email yet. Tap Start my Lab to set one up — it will back up automatically.';Object.assign(flpMeta,{remoteUpdatedAt:'',dirty:false});flpSaveMeta();flpRenderCloud();return}
+    if(!row||!row.payload||!row.payload.data){st.textContent='Signed in, but there is no saved data for this email yet. Tap Start my Lab to set one up — it will back up automatically.';Object.assign(flpMeta,{remoteUpdatedAt:'',dirty:false});flpSaveMeta();flpRenderCloud();return}
     flpApplyRemote(row);
     if(row.payload.notify&&row.payload.notify.enabled){const ns=flxNotifySettings();ns.enabled=true;localStorage.setItem(FLX_NOTIFY_KEY,JSON.stringify(ns))}
     $('restoreSheet').hidden=true;
     openFinancialLab(data.business?.mode==='business'?'business':'laboratory');
     flrUploadPending();
-  }catch(err){st.textContent=/relation|does not exist|42P01|schema cache/i.test(err.message)?'Cloud backup is not set up yet for this Lab.':`Couldn't restore: ${err.message}`}
+  }catch(err){st.textContent=/relation|does not exist|42P01|schema cache/i.test(err.message)?'Cloud backup is not set up yet.':`Couldn't restore: ${err.message}`}
 }
 
 /* ═════════════ events ═════════════ */
@@ -167,7 +167,7 @@ document.addEventListener('submit',async e=>{
     e.preventDefault();const email=$('restoreEmail').value.trim().toLowerCase();const st=$('restoreStatus');
     if(!/^\S+@\S+\.\S+$/.test(email)){st.textContent='Enter the email you backed up with.';return}
     try{await flpFetch('/auth/v1/otp',{method:'POST',body:JSON.stringify({email,create_user:false})},false);$('restoreCodeForm').hidden=false;$('restoreCodeForm').dataset.email=email;st.textContent=`We emailed a 6-digit code to ${email}.`;$('restoreCode').focus()}
-    catch(err){st.textContent=err.status===429?'Too many tries — wait a minute.':/signups not allowed|not found|otp_disabled/i.test(err.message)?'No Lab account found for that email.':`Couldn't send the code: ${err.message}`}
+    catch(err){st.textContent=err.status===429?'Too many tries — wait a minute.':/signups not allowed|not found|otp_disabled/i.test(err.message)?'No account found for that email.':`Couldn't send the code: ${err.message}`}
   }
   if(e.target.id==='restoreCodeForm'){
     e.preventDefault();const email=e.target.dataset.email,token=$('restoreCode').value.replace(/\s/g,'');if(!token)return;
@@ -231,7 +231,7 @@ document.addEventListener('change',async e=>{
   document.addEventListener('input',e=>{if(/^biz(Address|Email|Phone|PayInfo)$/.test(e.target.id))e.target.dataset.touched='1'});
   const baseRender=render;render=function(){baseRender.apply(this,arguments);try{decorateInvoices();flrDecorateExpenses();flcRender();fillSettings()}catch(err){console.warn('4.4 render failed',err)}};
   // Dexx knows the forecast
-  const baseSnap=dexxSnapshotText;dexxSnapshotText=function(){const s=baseSnap.apply(this,arguments);if(data.business?.mode!=='business')return s;const f=flcForecast();return s+`\n60-day cash forecast: start ${money(f.start)}, expected in ${money(f.inflow)}, out ${money(f.outflow)}, end ${money(f.end)}, lowest ${money(f.low.bal)} on ${f.low.date}. Late invoices not counted: ${money(f.lateTotal)}.`};
+  const baseSnap=dexxSnapshotText;dexxSnapshotText=function(){const s=baseSnap.apply(this,arguments);if(data.business?.mode!=='business')return s;const f=flcForecast();return s+`\n60-day cash outlook: start ${money(f.start)}, expected in ${money(f.inflow)}, out ${money(f.outflow)}, end ${money(f.end)}, lowest ${money(f.low.bal)} on ${f.low.date}. Late invoices not counted: ${money(f.lateTotal)}.`};
   render();
   if(flpSession)flrUploadPending();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&flpSession)flrUploadPending()});

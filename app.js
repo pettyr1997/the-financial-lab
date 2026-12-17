@@ -231,7 +231,7 @@ Financial Lab will first save your current state so this restore can be reversed
   renderSafetyRecovery();
 }
 function resetFinancialArea(area){
-  const labels={paycheck:'current paycheck',expenses:'tracked expenses',bills:'recurring bills + Reserve Memory',debts:'debt accounts',savings:'savings goals'};
+  const labels={paycheck:'current paycheck',expenses:'tracked expenses',bills:'recurring bills + money saved for later bills',debts:'debt accounts',savings:'savings goals'};
   const label=labels[area];if(!label)return;
   if(!confirm(`Reset ${label}?
 
@@ -256,7 +256,7 @@ function fullFinancialLabReset(){
   if(typed!=='RESET'){const status=$('safetyRecoveryStatus');if(status)status.textContent='Full reset canceled.';return}
   if(!confirm('Final confirmation: reset the entire Financial Lab? A local undo point will be created first.'))return;
   data=structuredClone(DEFAULTS);
-  setRecoveryContext('Full Financial Lab reset','All working Financial Lab data was reset to defaults.','reset');
+  setRecoveryContext('Full Financial Lab reset','All working data was reset to defaults.','reset');
   save();
   const status=$('safetyRecoveryStatus');if(status)status.textContent='Financial Lab reset. Undo is available while this device recovery history remains.';
 }
@@ -276,7 +276,7 @@ function cycleDatesFromId(cycleId){
 function expenseDateFallsInCycle(date,start,end){
   const d=dateAtNoon(date),s=dateAtNoon(start),e=dateAtNoon(end);
   // A paycheck owns spending from its check date up to, but not including,
-  // the next payday. The next payday begins the next paycheck cycle.
+  // the next payday. The next payday begins the next paycheck.
   return !!(d&&s&&e&&d>=s&&d<e);
 }
 function expenseDateMatchesCycleId(date,cycleId){
@@ -324,11 +324,11 @@ function currentCycleExpenseTotal(){return currentCycleExpenses().reduce((s,x)=>
 function expenseCategoryLabel(c){return ({gas:'Gas',groceries:'Groceries',food:'Food & dining',entertainment:'Entertainment',personal:'Personal',haircut:'Haircut',shopping:'Shopping',transportation:'Transportation',medical:'Medical',other:'Other'})[c]||'Other'}
 function spendingStatus(p){
   if(!p.paycheck)return 'Build a payday plan first so Dexx can calculate your spending allowance.';
-  if(p.overspent>0)return `You are ${money(p.overspent)} over this cycle’s safe-to-spend. Pause flexible spending until the next payday or rebuild the plan if your situation changed.`;
+  if(p.overspent>0)return `You are ${money(p.overspent)} over this paycheck’s safe to spend. Pause flexible spending until the next payday or rebuild the plan if your situation changed.`;
   const used=p.safeBeforeExpenses>0?p.expenseTotal/p.safeBeforeExpenses:0;
   if(used>=.8)return `You have used ${Math.round(used*100)}% of your flexible spending allowance. ${money(p.safeToSpend)} remains until payday.`;
-  if(p.expenseTotal>0)return `You have spent ${money(p.expenseTotal)} from this cycle’s flexible money. ${money(p.safeToSpend)} remains until payday.`;
-  return `No flexible expenses recorded yet. Your current safe-to-spend is ${money(p.safeToSpend)}.`;
+  if(p.expenseTotal>0)return `You have spent ${money(p.expenseTotal)} from this paycheck’s flexible money. ${money(p.safeToSpend)} remains until payday.`;
+  return `No flexible expenses recorded yet. Your current safe to spend is ${money(p.safeToSpend)}.`;
 }
 function resetExpenseForm(){if(!$('expenseForm'))return;$('expenseId').value='';$('expenseName').value='';$('expenseAmount').value='';$('expenseCategory').value='other';$('expenseDate').value=iso(new Date());$('expenseNote').value='';if($('expenseFundToggle'))$('expenseFundToggle').checked=false;$('saveExpense').textContent='SAVE EXPENSE';$('cancelExpenseEdit').hidden=true}
 
@@ -344,9 +344,9 @@ function reportObservationText(c){
   if(!c.paycheck)return 'Build a payday plan to unlock your report.';
   const protectedTotal=(c.payNow||0)+(c.reserve||0)+(c.savings||0)+(c.debtPayment||0);
   const used=c.safeBeforeExpenses>0?c.expenseTotal/c.safeBeforeExpenses:0;
-  if(c.overspent>0)return `You are ${money(c.overspent)} over this cycle’s safe-to-spend. Protected money remains separated, but Dexx recommends pausing flexible spending until the next payday.`;
+  if(c.overspent>0)return `You are ${money(c.overspent)} over this paycheck’s safe to spend. Protected money remains separated, but Dexx recommends pausing flexible spending until the next payday.`;
   if(c.shortfall>0)return `This paycheck is under pressure. ${money(c.shortfall)} of immediate bills is still unfunded. Protect essentials before adding more flexible spending.`;
-  if(used>=.8)return `You protected ${money(protectedTotal)} and have used ${Math.round(used*100)}% of this cycle’s flexible spending allowance. ${money(c.safeToSpend)} remains.`;
+  if(used>=.8)return `You protected ${money(protectedTotal)} and have used ${Math.round(used*100)}% of this paycheck’s flexible spending allowance. ${money(c.safeToSpend)} remains.`;
   if(c.expenseTotal>0)return `You protected ${money(protectedTotal)}, recorded ${money(c.expenseTotal)} in spending, and still have ${money(c.safeToSpend)} truly safe to spend.`;
   return `You protected ${money(protectedTotal)} from this paycheck. No flexible spending is recorded yet, leaving ${money(c.safeToSpend)} truly safe to spend.`;
 }
@@ -382,7 +382,7 @@ function historyExpenses(h){
   const cycleId=h?.cycleId || (payDate&&nextPayday ? paycheckCycleId(payDate,nextPayday) : '');
   const all=expenseDefinitions();
 
-  // 1. Best source: the original Spending Memory records bound to this cycle.
+  // 1. Best source: the original Spending Memory records bound to this paycheck.
   // They contain the user's true category selection.
   if(cycleId){
     const bound=all.filter(x=>x.cycleId===cycleId);
@@ -492,7 +492,7 @@ function trendText(current,previous,mode='neutral'){
   const pctText=pct===null?'new':`${Math.abs(pct).toFixed(0)}%`;
   return {
     label:`${trendArrow(diff)} ${money(Math.abs(diff))}`,
-    detail:`${pctText} ${diff>0?'higher':'lower'} than last approved check`,
+    detail:`${pctText} ${diff>0?'higher':'lower'} than last approved paycheck`,
     tone:good===null?'neutral':(good?'good':'watch'),
     diff,pct
   };
@@ -532,12 +532,12 @@ function buildTrendInsight(current,previous,currentExpenses=[],previousExpenses=
 
   const safeDiff=safeNow-safePrev;
   if(Math.abs(safeDiff)>=0.01){
-    parts.push(`Your safe-to-spend finished ${money(Math.abs(safeDiff))} ${safeDiff>0?'higher':'lower'}.`);
+    parts.push(`Your safe to spend finished ${money(Math.abs(safeDiff))} ${safeDiff>0?'higher':'lower'}.`);
   }
 
   const saveDiff=saveNow-savePrev;
   if(Math.abs(saveDiff)>=0.01){
-    parts.push(`Savings moved ${money(Math.abs(saveDiff))} ${saveDiff>0?'more':'less'} this check.`);
+    parts.push(`Savings moved ${money(Math.abs(saveDiff))} ${saveDiff>0?'more':'less'} this paycheck.`);
   }
 
   const protectDiff=protectNow-protectPrev;
@@ -593,7 +593,7 @@ function renderTrends(c){
   $('trendHistoryCount').textContent=String(hist.length);
   const host=$('trendHistory');host.replaceChildren();
   if(!hist.length){
-    host.innerHTML='<div class="empty-copy">No approved paycheck cycles yet.</div>';
+    host.innerHTML='<div class="empty-copy">No approved paychecks yet.</div>';
   }else{
     hist.slice(-6).reverse().forEach((h,idx)=>{
       const row=document.createElement('article');
@@ -670,7 +670,7 @@ function downloadFinancialLabBackup(){
 function validateFinancialLabBackup(payload){
   if(!payload||typeof payload!=='object')throw new Error('Backup file is not valid JSON data.');
   if(payload.schema!=='financial-lab-backup')throw new Error('This file is not a Financial Lab backup.');
-  if(!payload.data||typeof payload.data!=='object')throw new Error('Backup is missing Financial Lab data.');
+  if(!payload.data||typeof payload.data!=='object')throw new Error('Backup is missing saved data.');
   return payload.data;
 }
 function restoreFinancialLabBackup(file){
@@ -737,9 +737,9 @@ function calculateHealthScore(c){
       protection=need>0?clampScore((covered/need)*20):12;
       protectionWhy=`${money(c.shortfall)} of immediate bills still needs funding`;
     }else if((c.payNow||0)+(c.reserve||0)>0){
-      protection=20; protectionWhy='Bills and required reserves are protected';
+      protection=20; protectionWhy='Bills covered, later bills saved for';
     }else{
-      protection=16; protectionWhy='No uncovered bills in this paycheck cycle';
+      protection=16; protectionWhy='No uncovered bills in this paycheck';
     }
   }else if(hasHistory){
     protection=15; protectionWhy='Approved history exists; build the current plan to refresh';
@@ -750,7 +750,7 @@ function calculateHealthScore(c){
     const allowance=Number(c.safeBeforeExpenses)||0;
     if(c.overspent>0){
       spending=clampScore(8-(c.overspent/Math.max(c.paycheck,1))*20);
-      spendingWhy=`Over safe-to-spend by ${money(c.overspent)}`;
+      spendingWhy=`Over safe to spend by ${money(c.overspent)}`;
     }else if(allowance>0){
       const used=(c.expenseTotal||0)/allowance;
       if(used<=.50){spending=20;spendingWhy=`Only ${Math.round(used*100)}% of flexible money used`;}
@@ -773,7 +773,7 @@ function calculateHealthScore(c){
       savings=clampScore(savings+2); savingsWhy+=' and improving';
     }
   }else if(goals.length){
-    savings=8; savingsWhy='Savings goals exist but this check has no contribution';
+    savings=8; savingsWhy='Savings goals exist but this paycheck has no contribution';
   }
 
   let debt=0,debtWhy='Debt status not confirmed yet';
@@ -895,26 +895,26 @@ function buildDexxActions(c){
   if(!h.baselineComplete){
     const readiness=guidedSetupState();
     if(!readiness.areas.bills){
-      actions.push(actionItem('bills-setup',110,'Add your recurring bills','safe-to-spend and forecasts are more reliable when Dexx knows the bills and due dates that must be protected.','ADD RECURRING BILLS','profile'));
+      actions.push(actionItem('bills-setup',110,'Add your recurring bills','safe to spend and forecasts are more reliable when Dexx knows the bills and due dates that must be protected.','ADD RECURRING BILLS','profile'));
     }
     if(!readiness.areas.debt){
       actions.push(actionItem('debt-status',100,'Confirm your debt status','Add your debt accounts under Debt, or confirm that you currently have no debt to track.','CHECK DEBT STATUS','more'));
     }
     if(Number(c.paycheck)<=0){
-      actions.push(actionItem('payday-plan',95,'Build your payday plan','Enter your paycheck, pay date, and next payday so Dexx can calculate what is truly safe to spend.','OPEN PAYDAY','budget'));
+      actions.push(actionItem('payday-plan',95,'Build your payday plan','Enter paycheck, pay date, and next payday so Dexx can calculate what is truly safe to spend.','OPEN PLAN','budget'));
     }
     if(!readiness.areas.savings){
       actions.push(actionItem('savings-setup',85,'Complete your savings setup',goals.length?'Your savings goals exist, but this paycheck has no savings contribution yet.':'Add current savings or a savings goal so Dexx can connect planned saving to real progress.','OPEN SAVINGS','savings'));
     }
     if(history.length===0){
-      actions.push(actionItem('approve-first',80,'Approve your first payday plan','Approved plans are what create reliable Financial Lab history and future trend comparisons.','OPEN PAYDAY','budget'));
+      actions.push(actionItem('approve-first',80,'Approve your first payday plan','Approved plans are what create reliable Financial Lab history and future trend comparisons.','OPEN PLAN','budget'));
     }
   }else{
     if(c.shortfall>0){
-      actions.push(actionItem('shortfall',120,'Cover the immediate shortfall',`${money(c.shortfall)} of required money still needs funding before discretionary spending.`, 'REVIEW PAYDAY PLAN','budget'));
+      actions.push(actionItem('shortfall',120,'Cover the immediate shortfall',`${money(c.shortfall)} of required money still needs funding before discretionary spending.`, 'REVIEW PLAN','budget'));
     }
     if(c.overspent>0){
-      actions.push(actionItem('overspent',115,'Pause flexible spending',`You are ${money(c.overspent)} over safe-to-spend for this cycle.`, 'OPEN SPENDING','spending'));
+      actions.push(actionItem('overspent',115,'Pause flexible spending',`You are ${money(c.overspent)} over safe to spend for this paycheck.`, 'OPEN SPENDING','spending'));
     }
     if(h.protection<16){
       actions.push(actionItem('protection',100,'Strengthen bill protection',h.protectionWhy,'REVIEW BILLS','budget'));
@@ -929,7 +929,7 @@ function buildDexxActions(c){
       actions.push(actionItem('debt',88,'Improve debt progress',h.debtWhy,'OPEN DEBT','credit'));
     }
     if(h.consistency<15){
-      actions.push(actionItem('consistency',75,'Build a stronger money routine',h.consistencyWhy,'OPEN PAYDAY','budget'));
+      actions.push(actionItem('consistency',75,'Build a stronger money routine',h.consistencyWhy,'OPEN PLAN','budget'));
     }
 
     const latest=history[history.length-1];
@@ -940,13 +940,13 @@ function buildDexxActions(c){
       if(spentChange>0){
         actions.push(actionItem('trend-spending',70,'Reverse the spending trend',`Spending increased ${money(spentChange)} versus the previous approved paycheck.`,'VIEW REPORTS','reports'));
       }else if(safeChange>0){
-        actions.push(actionItem('trend-win',40,'Keep the stronger pattern',`Safe-to-spend finished ${money(safeChange)} higher than the prior approved paycheck.`,'VIEW REPORTS','reports'));
+        actions.push(actionItem('trend-win',40,'Keep the stronger pattern',`Safe to spend finished ${money(safeChange)} higher than the prior approved paycheck.`,'VIEW REPORTS','reports'));
       }
     }
   }
 
   if(!actions.length){
-    actions.push(actionItem('maintain',30,'Stay on the current plan','Your current setup has no urgent weak area. Keep tracking expenses and approving each payday plan.','OPEN PAYDAY','budget'));
+    actions.push(actionItem('maintain',30,'Stay on the current plan','Your current setup has no urgent weak area. Keep tracking expenses and approving each payday plan.','OPEN PLAN','budget'));
   }
 
   return actions.sort((a,b)=>b.priority-a.priority).slice(0,4);
@@ -1054,9 +1054,9 @@ function suggestedNextPayCycle(){
   const activeNextPayday=dateAtNoon(data.nextPayday);
   const activeAmount=Math.max(0,Number(data.paycheck)||0);
 
-  // If an upcoming paycheck cycle was prepared early but no paycheck amount has
+  // If an upcoming paycheck was prepared early but no paycheck amount has
   // been entered yet, keep that real upcoming payday on the launchpad. Preparing
-  // a cycle must not make the UI pretend the following payday is the next check.
+  // a cycle must not make the UI pretend the following payday is the next paycheck.
   if(activePayDate&&activePayDate>=today&&activeAmount===0){
     const nextPayday=activeNextPayday||shiftPayday(activePayDate,1);
     return {payDate:iso(activePayDate),nextPayday:iso(nextPayday),suggestedAmount:0,preparedUpcoming:true};
@@ -1091,8 +1091,8 @@ function startNextPaycheckCycle(){
   const hasActive=Boolean(data.payDate||data.nextPayday||Number(data.paycheck)>0||Number(data.currentBalance)>0);
   const cycleLabel=`${dateText(preview.payDate,{month:'short',day:'numeric'})} → ${dateText(preview.nextPayday,{month:'short',day:'numeric'})}`;
   const warning=hasActive
-    ? `Start ${cycleLabel} paycheck cycle?\n\nThis will replace the active check fields with the next cycle. Your recurring bills, debts, savings goals, Reserve Memory, expenses, and approved history will stay saved.`
-    : `Start ${cycleLabel} paycheck cycle?\n\nYour recurring bills, debts, savings goals, Reserve Memory, expenses, and approved history will stay saved.`;
+    ? `Start ${cycleLabel} paycheck?\n\nThis will replace the active paycheck fields with the next paycheck. Your recurring bills, debts, savings goals, money saved for later bills, expenses, and approved history will stay saved.`
+    : `Start ${cycleLabel} paycheck?\n\nYour recurring bills, debts, savings goals, money saved for later bills, expenses, and approved history will stay saved.`;
   if(!confirm(warning))return;
   data.paycheck=preview.suggestedAmount;
   data.currentBalance=0;
@@ -1105,16 +1105,16 @@ function startNextPaycheckCycle(){
   data.customDebt=null;
   data.approvedPlan=null;
   data.missions={...data.missions,spending:false,saving:false,bills:data.bills.length>0,friday:false};
-  setRecoveryContext(`Advance paycheck to ${cycleLabel}`,`Prepared ${cycleLabel}. Bills, debts, savings, Reserve Memory, expenses, and approved history were preserved.`,'payday');
+  setRecoveryContext(`Advance paycheck to ${cycleLabel}`,`Prepared ${cycleLabel}. Bills, debts, savings, money saved for later bills, expenses, and approved history were preserved.`,'payday');
   save();
-  if($('nextPaycheckStatus'))$('nextPaycheckStatus').textContent=`Next cycle prepared: ${dateText(preview.payDate,{month:'short',day:'numeric'})} → ${dateText(preview.nextPayday,{month:'short',day:'numeric'})}. Enter this check’s amount${preview.suggestedAmount?' or confirm the prefilled amount':''}, then build the plan.`;
+  if($('nextPaycheckStatus'))$('nextPaycheckStatus').textContent=`Next paycheck prepared: ${dateText(preview.payDate,{month:'short',day:'numeric'})} → ${dateText(preview.nextPayday,{month:'short',day:'numeric'})}. Enter this paycheck’s amount${preview.suggestedAmount?' or confirm the prefilled amount':''}, then build the plan.`;
   setTimeout(()=>$('paycheck')?.focus(),120);
 }
 
 /* ================= Payday Continuity — v4.1.20.3 =================
    Keeps the app working when one or more paycheck check-ins are missed.
    - Detects scheduled paydays that passed with no confirmed check-in.
-   - Lets the user confirm a missed payday late. A late-confirmed check is a
+   - Lets the user confirm a missed payday late. A late-confirmed paycheck is a
      real deposit: it counts toward Dexx's income learning, but it never
      funds reserves or savings retroactively.
    - Lets the user skip a missed payday. Skipped paydays are never counted
@@ -1186,7 +1186,7 @@ function confirmMissedCheckin(payDateIso,actualAmount){
     entry={id:`late-${payDateIso}-${Date.now()}`,payDate:payDateIso,nextPayday,cycleId:`${payDateIso}__${nextPayday}`,paycheck:0,plannedPaycheck:0,actualPaycheck:actual,reconciledAt:now,fundedAt:'',fundingStatus:'late-confirmed',late:true,reserveContributions:[],savingsContributions:[],approvedAt:now};
     history.push(entry);data.paycheckHistory=history;
   }
-  setRecoveryContext('Late check-in confirmed',`${money(actual)} confirmed for the ${dateText(d,{month:'short',day:'numeric'})} payday. Dexx counts it as a confirmed check for income learning; no reserves were funded retroactively.`,'payday');
+  setRecoveryContext('Late check-in confirmed',`${money(actual)} confirmed for the ${dateText(d,{month:'short',day:'numeric'})} payday. Dexx counts it as a confirmed paycheck for income learning; no reserves were funded retroactively.`,'payday');
   save();
   return {ok:true};
 }
@@ -1218,7 +1218,7 @@ function renderPaydayCatchup(){
   missed.forEach(m=>{
     const d=dateAtNoon(m.payDate);
     const row=document.createElement('div');row.className='catchup-row';row.dataset.paydate=m.payDate;
-    row.innerHTML=`<div class="catchup-row-main"><div><strong>${escapeHTML(dateText(d,{weekday:'short',month:'short',day:'numeric'}))}</strong><span>No confirmed check-in</span></div><div class="catchup-row-actions"><button type="button" class="catchup-enter" data-catchup="enter">Enter actual</button><button type="button" class="danger-link" data-catchup="skip">Skip</button></div></div><div class="catchup-form" hidden><label>Actual amount received<input type="number" inputmode="decimal" min="0" step="0.01" placeholder="$0.00" data-catchup-amount/></label><div class="catchup-form-actions"><button type="button" class="primary" data-catchup="confirm">Confirm</button><button type="button" data-catchup="cancel">Cancel</button></div><small class="catchup-error" data-catchup-error hidden></small></div>`;
+    row.innerHTML=`<div class="catchup-row-main"><div><strong>${escapeHTML(dateText(d,{weekday:'short',month:'short',day:'numeric'}))}</strong><span>No confirmed check-in</span></div><div class="catchup-row-actions"><button type="button" class="catchup-enter" data-catchup="enter">Enter actual amount</button><button type="button" class="danger-link" data-catchup="skip">Skip</button></div></div><div class="catchup-form" hidden><label>Actual amount received<input type="number" inputmode="decimal" min="0" step="0.01" placeholder="$0.00" data-catchup-amount/></label><div class="catchup-form-actions"><button type="button" class="primary" data-catchup="confirm">Confirm</button><button type="button" data-catchup="cancel">Cancel</button></div><small class="catchup-error" data-catchup-error hidden></small></div>`;
     list.append(row);
   });
 }
@@ -1304,7 +1304,7 @@ function billPressureWindows(c,groups){
     bills.forEach(b=>{const k=`${b.parentId||b.id}|${b.occurrenceDate||b.date}`;if(!seen.has(k)){seen.add(k);unique.push(b)}});
     const total=unique.reduce((s,b)=>s+Number(b.amount||0),0);
     /* 4.4.0.6 split paycheck: a second-half payday brings the second half,
-       not a full check — measure that column against what actually lands. */
+       not a full paycheck — measure that column against what actually lands. */
     const colIncome=(typeof splitPartAmountOn==='function')?(splitPartAmountOn(pd)||incomePerCheck):incomePerCheck;
     windows.push({payday:pd,bills:unique,total,incomePerCheck:colIncome,covered:colIncome>0?colIncome-total:null});
     prev=pd;
@@ -1318,7 +1318,7 @@ function renderSmartBills(c){
   const defs=billDefinitions();
   if(!defs.length){
     set('smartBillsStatus','No bills yet');
-    set('smartBillsSummary','Add recurring bills in Financial Profile and every bill will get a clear status and a place in your paycheck plan.');
+    set('smartBillsSummary','Add recurring bills in Your details and every bill will get a clear status and a place in your paycheck plan.');
     const strip=$('pressureStrip');if(strip)strip.replaceChildren();
     const host=$('smartBillsGroups');if(host)host.innerHTML='<div class="empty-copy">No recurring bills saved yet.</div>';
     return;
@@ -1349,7 +1349,7 @@ function renderSmartBills(c){
   if(host){
     host.replaceChildren();
     const sections=[
-      ['overdue','Overdue — carry forward into this check',groups.overdue],
+      ['overdue','Overdue — carry forward into this paycheck',groups.overdue],
       ['due-next','Due before '+nextPayLabel+' — covered by next paycheck',groups.dueNext],
       ['upcoming','Upcoming — next 30 days',groups.upcoming],
       ['paid','Recently paid',groups.paidRecent],
@@ -1358,7 +1358,7 @@ function renderSmartBills(c){
       if(!items.length)return;
       const sec=document.createElement('div');sec.className=`bill-group ${key}`;
       const total=items.reduce((s,b)=>s+Number(b.amount||0),0);
-      sec.innerHTML=`<div class="bill-group-head"><span class="bill-status-pill ${key}">${key==='due-next'?'DUE THIS CHECK':key.replace('-',' ').toUpperCase()}</span><strong>${title}</strong><b>${money(total)}</b></div>`;
+      sec.innerHTML=`<div class="bill-group-head"><span class="bill-status-pill ${key}">${key==='due-next'?'DUE THIS PAYCHECK':key.replace('-',' ').toUpperCase()}</span><strong>${title}</strong><b>${money(total)}</b></div>`;
       const list=document.createElement('div');list.className='bill-group-list';
       items.forEach(b=>{
         const row=document.createElement('div');row.className='smart-bill-row';
@@ -1378,7 +1378,7 @@ function renderSmartBills(c){
 }
 
 /* Anchor-schedule paydays only — used where the math counts CHECKS (income
-   forecast), not deposits. A split check is one check, so its second half
+   forecast), not deposits. A split paycheck is one check, so its second half
    must not inflate a 30-day income estimate. */
 function forecastAnchorPaydays(startDate,endDate){
   const start=dateAtNoon(startDate),end=dateAtNoon(endDate);if(!start||!end)return [];
@@ -1433,7 +1433,7 @@ function forecastWindow(days=30){
   const start=dateAtNoon(new Date()),end=new Date(start.getTime()+days*86400000);
   const bills=billOccurrences(start,end).filter(b=>!b.paid);
   /* 4.4.0.6 split paycheck: the 30-day income estimate counts CHECKS, not
-     deposits — a split check is one check, so use the anchor schedule. */
+     deposits — a split paycheck is one check, so use the anchor schedule. */
   const paydays=(typeof forecastAnchorPaydays==='function'?forecastAnchorPaydays(start,end):forecastPaydays(start,end)).filter(date=>date>iso(start));
   const billTotal=bills.reduce((sum,b)=>sum+Number(b.amount||0),0);
   const learning=cashFlowLearningState();
@@ -1447,15 +1447,15 @@ function forecastObservation(f){
   const l=f.learning;
   if(!billDefinitions().length&&!l.count)return 'Add recurring bills and confirm real paychecks to start teaching Dexx your cash flow.';
   if(!l.learned){
-    const checkWord=l.count===1?'check':'checks';
-    const remainingWord=l.remaining===1?'check':'checks';
+    const checkWord=l.count===1?'paycheck':'paychecks';
+    const remainingWord=l.remaining===1?'paycheck':'paychecks';
     const billsText=f.billTotal>0?`${money(f.billTotal)} in bills is scheduled over the next 30 days. `:'';
-    return `${billsText}Income forecast is still learning: ${l.count} of ${l.threshold} confirmed ${checkWord} recorded. Confirm ${l.remaining} more real ${remainingWord} before Dexx estimates future paycheck amounts.`;
+    return `${billsText}Paycheck estimate is still learning: ${l.count} of ${l.threshold} confirmed ${checkWord} recorded. Confirm ${l.remaining} more real ${remainingWord} before Dexx estimates future paycheck amounts.`;
   }
-  const range=l.low&&l.high&&Math.abs(l.high-l.low)>.005?` Recent confirmed checks range from ${money(l.low)} to ${money(l.high)}.`:'';
+  const range=l.low&&l.high&&Math.abs(l.high-l.low)>.005?` Recent confirmed paychecks range from ${money(l.low)} to ${money(l.high)}.`:'';
   if(!billDefinitions().length)return `No recurring bills are saved in the next 30 days. ${l.confidence} income estimate uses ${l.count} confirmed paychecks.${range}`;
   if(f.room<0)return `Your saved bills and savings target are ${money(Math.abs(f.room))} above the learned income estimate over the next 30 days.${range}`;
-  return `${money(f.billTotal)} in bills is scheduled over the next 30 days. Dexx is using ${l.count} confirmed paychecks — not a single planned check — to estimate cash flow.${range}`;
+  return `${money(f.billTotal)} in bills is scheduled over the next 30 days. Dexx is using ${l.count} confirmed paychecks — not a single planned paycheck — to estimate cash flow.${range}`;
 }
 function moneyDatesBridgeState(c){
   const journey=moneyJourneyState(c);
@@ -1467,40 +1467,40 @@ function moneyDatesBridgeState(c){
   const nextBill=billOccurrences(today,horizon).filter(b=>!b.paid).sort((a,b)=>a.date.localeCompare(b.date))[0]||null;
   const reserveDetails=Array.isArray(plan?.reserveDetails)?plan.reserveDetails.filter(x=>Number(x.currentCheckReserve||0)>0):[];
   const reserveTotal=reserveDetails.reduce((sum,x)=>sum+Number(x.currentCheckReserve||0),0);
-  let status='Journey connected',gate='Build payday plan',gateNote='Approve a plan to connect payday dates to the calendar.';
+  let status='Plan connected',gate='Build payday plan',gateNote='Approve a plan to connect payday dates to the calendar.';
   let impactTitle='Build the next plan';
   let impactText='Once a payday plan is approved, Dexx will show which date is blocking the next step and which future bills are driving protection.';
 
   if(!journey.readiness.requiredReady){
     status='Setup first';gate='Essential setup';gateNote='Money today plus income/payday must be confirmed first.';
-    impactTitle='Calendar intelligence is waiting for setup';
+    impactTitle='Your calendar needs setup';
     impactText='Complete the two essential setup steps so Dexx can connect real payday dates to bills and future steps.';
   }else if(plan&&journey.beforePayday){
-    status='Current gate';gate=`Paycheck lands ${dateText(payDate,{month:'short',day:'numeric'})}`;gateNote='Planned money stays blocked until this date.';
+    status='Next step';gate=`Paycheck lands ${dateText(payDate,{month:'short',day:'numeric'})}`;gateNote='Planned money stays blocked until this date.';
     impactTitle=`${money(Number(plan.paycheck)||0)} is planned — not available yet`;
-    impactText=`When the paycheck lands, enter the actual deposit before ${money(Number(plan.protected)||0)} of planned protection and the ${money(Number(plan.safeToSpend)||0)} runway can activate.`;
+    impactText=`When the paycheck lands, enter the actual deposit before ${money(Number(plan.protected)||0)} of money saved for later bills and the ${money(Number(plan.safeToSpend)||0)} safe to spend can go live.`;
   }else if(plan&&journey.paydayReady&&!journey.preview){
-    status='Ready now';gate='Enter actual paycheck';gateNote='Payday has arrived. Reconcile the real deposit before funding.';
-    impactTitle='The payday gate is open';
-    impactText='Enter what actually landed. Dexx will compare it with the planned check and recalculate protection before anything is funded.';
+    status='Ready now';gate='Enter actual paycheck';gateNote='Payday has arrived. Confirm the real deposit before funding.';
+    impactTitle='Payday is here';
+    impactText='Enter what actually landed. Dexx will compare it with the planned paycheck and recalculate protection before anything is funded.';
   }else if(plan&&journey.preview){
-    status='Review now';gate='Review reconciliation';gateNote='Actual deposit entered. Review the recalculated plan.';
+    status='Review now';gate='Review updated plan';gateNote='Actual deposit entered. Review the recalculated plan.';
     impactTitle='Actual paycheck is entered';
-    impactText='Review the variance, protection, and safe-to-spend before activating the paycheck cycle.';
+    impactText='Review the difference, money saved for later bills, and safe to spend before activating the paycheck.';
   }else if(plan&&journey.liveRunway){
-    status='Live cycle';gate=`Runway through ${dateText(nextPay,{month:'short',day:'numeric'})}`;gateNote='Protection is funded and the spending runway is active.';
-    impactTitle='Your live runway is connected to the calendar';
-    impactText=`Dexx is tracking spending against the active cycle through ${dateText(nextPay,{month:'short',day:'numeric'})}.`;
+    status='Live paycheck';gate=`Safe to spend through ${dateText(nextPay,{month:'short',day:'numeric'})}`;gateNote='Money for bills is set aside and safe to spend is live.';
+    impactTitle='Your safe to spend is connected to the calendar';
+    impactText=`Dexx is tracking spending in this paycheck through ${dateText(nextPay,{month:'short',day:'numeric'})}.`;
   }else if(plan&&journey.cycleEnded){
-    status='Next cycle';gate='Start next paycheck';gateNote='This cycle reached its next-payday boundary.';
-    impactTitle='This cycle is ready to roll forward';
-    impactText='Review the finished cycle, then start the next paycheck so the calendar and your plan can advance together.';
+    status='Next paycheck';gate='Start next paycheck';gateNote='This paycheck reached its next-payday boundary.';
+    impactTitle='This paycheck is ready to roll forward';
+    impactText='Review the finished paycheck, then start the next paycheck so the calendar and your plan can advance together.';
   }
 
   if(reserveDetails.length){
     const first=reserveDetails[0];
     const extra=reserveDetails.length>1?` plus ${reserveDetails.length-1} other future bill${reserveDetails.length===2?'':'s'}`:'';
-    impactText+=` This plan reserves ${money(reserveTotal)} this check toward ${first.name} due ${dateText(first.date,{month:'short',day:'numeric'})}${extra}.`;
+    impactText+=` This plan saves ${money(reserveTotal)} from this paycheck toward ${first.name} due ${dateText(first.date,{month:'short',day:'numeric'})}${extra}.`;
   }
 
   return {journey,status,gate,gateNote,impactTitle,impactText,nextBill,payDate,nextPay};
@@ -1520,7 +1520,7 @@ function renderMoneyDatesBridge(c){
   }
   if(b.nextPay){
     set('moneyDateNextPayday',dateText(b.nextPay,{month:'short',day:'numeric'}));
-    set('moneyDateNextPaydayNote',b.journey.funded?'Next cycle boundary':'Following payday after this planned check');
+    set('moneyDateNextPaydayNote',b.journey.funded?'Next paycheck boundary':'Following payday after this planned paycheck');
   }else if(b.payDate){
     set('moneyDateNextPayday',dateText(b.payDate,{month:'short',day:'numeric'}));set('moneyDateNextPaydayNote','Current planned payday');
   }else{
@@ -1556,16 +1556,16 @@ function renderCalendar(c){
   }
   renderMoneyDatesBridge(c);
   const f=forecastWindow(30);
-  $('forecastBills30').textContent=money(f.billTotal);$('forecastIncome30').textContent=f.learning.learned?money(f.estimatedIncome):`LEARNING ${f.learning.count}/${f.learning.threshold}`;$('forecastSavings30').textContent=f.learning.learned?money(f.savingsTarget):'WAITING';$('forecastRoom30').textContent=f.learning.learned?money(f.room):'WAITING';$('forecastRoom30').dataset.tone=f.learning.learned&&f.room<0?'watch':f.learning.learned?'good':'learning';$('forecastObservation').textContent=forecastObservation(f);
-  if($('reportForecastBills'))$('reportForecastBills').textContent=money(f.billTotal);if($('reportForecastIncome'))$('reportForecastIncome').textContent=f.learning.learned?money(f.estimatedIncome):`LEARNING ${f.learning.count}/${f.learning.threshold}`;
+  $('forecastBills30').textContent=money(f.billTotal);$('forecastIncome30').textContent=f.learning.learned?money(f.estimatedIncome):`${f.learning.count}/${f.learning.threshold} CONFIRMED`;$('forecastSavings30').textContent=f.learning.learned?money(f.savingsTarget):'WAITING';$('forecastRoom30').textContent=f.learning.learned?money(f.room):'WAITING';$('forecastRoom30').dataset.tone=f.learning.learned&&f.room<0?'watch':f.learning.learned?'good':'learning';$('forecastObservation').textContent=forecastObservation(f);
+  if($('reportForecastBills'))$('reportForecastBills').textContent=money(f.billTotal);if($('reportForecastIncome'))$('reportForecastIncome').textContent=f.learning.learned?money(f.estimatedIncome):`${f.learning.count}/${f.learning.threshold} CONFIRMED`;
   const upcoming=$('calendarUpcoming');upcoming.replaceChildren();
   const horizon=new Date(today.getTime()+45*86400000),events=[];
   billOccurrences(today,horizon).forEach(b=>{const reserveHit=Array.isArray(data.approvedPlan?.reserveDetails)&&data.approvedPlan.reserveDetails.some(x=>(x.parentId||'')===(b.parentId||b.id)&&x.date===b.date&&Number(x.currentCheckReserve||0)>0);events.push({date:b.date,type:b.paid?'paid':'bill',label:b.name,amount:Number(b.amount)||0,detail:b.paid?'Paid':`${b.priority}${b.autopay?' · autopay':''}${reserveHit?' · protected by current plan':''}`,tag:reserveHit?'PROTECTED':''})});
-  forecastPaydays(today,horizon).forEach(date=>{const l=f.learning,isGate=!bridge.journey.funded&&bridge.payDate&&date===iso(bridge.payDate),isNext=bridge.nextPay&&date===iso(bridge.nextPay),amount=l.learned?Number(f.incomePerCheck)||0:0;events.push({date,type:'payday',label:isGate?'Payday check-in · current gate':isNext?'Next payday':'Expected payday',amount,detail:isGate?'Date reached — actual deposit still must be confirmed':l.learned?`${l.confidence} estimate from ${l.count} confirmed checks`:`Payday date only · income learning ${l.count}/${l.threshold}`,tag:isGate?'CURRENT GATE':isNext?'NEXT CYCLE':''})});
+  forecastPaydays(today,horizon).forEach(date=>{const l=f.learning,isGate=!bridge.journey.funded&&bridge.payDate&&date===iso(bridge.payDate),isNext=bridge.nextPay&&date===iso(bridge.nextPay),amount=l.learned?Number(f.incomePerCheck)||0:0;events.push({date,type:'payday',label:isGate?'Payday check-in · next step':isNext?'Next payday':'Expected payday',amount,detail:isGate?'Date reached — actual deposit still must be confirmed':l.learned?`${l.confidence} estimate from ${l.count} confirmed paychecks`:`Payday date only · income learning ${l.count}/${l.threshold}`,tag:isGate?'NEXT STEP':isNext?'NEXT PAYDAY':''})});
   events.sort((a,b)=>a.date.localeCompare(b.date)||(a.type==='payday'?-1:1));
   $('calendarUpcomingCount').textContent=`${events.length} event${events.length===1?'':'s'}`;
   if(!events.length){upcoming.innerHTML='<div class="empty-copy">Add recurring bills or your pay schedule to build the calendar.</div>';return}
-  events.slice(0,18).forEach(e=>{const row=document.createElement('article');row.className=`calendar-event ${e.type}${e.tag==='CURRENT GATE'?' journey-gate-event':''}${e.tag==='PROTECTED'?' protected-event':''}`;row.innerHTML=`<div><strong>${dateText(e.date,{weekday:'short',month:'short',day:'numeric'})}${e.tag?` <em>${e.tag}</em>`:''}</strong><span>${escapeHTML(e.label)}</span><small>${escapeHTML(e.detail)}</small></div><b>${e.type==='payday'?(e.amount?`+${money(e.amount)}`:'Payday'):money(e.amount)}</b>`;upcoming.append(row)})
+  events.slice(0,18).forEach(e=>{const row=document.createElement('article');row.className=`calendar-event ${e.type}${e.tag==='NEXT STEP'?' journey-gate-event':''}${e.tag==='PROTECTED'?' protected-event':''}`;row.innerHTML=`<div><strong>${dateText(e.date,{weekday:'short',month:'short',day:'numeric'})}${e.tag?` <em>${e.tag}</em>`:''}</strong><span>${escapeHTML(e.label)}</span><small>${escapeHTML(e.detail)}</small></div><b>${e.type==='payday'?(e.amount?`+${money(e.amount)}`:'Payday'):money(e.amount)}</b>`;upcoming.append(row)})
 }
 
 function renderReports(c){
@@ -1585,7 +1585,7 @@ function renderReports(c){
 
   const allocation=[
     ['Pay now',c.payNow||0,'a-pay'],
-    ['Bill reserve',c.reserve||0,'a-reserve'],
+    ['Saved for later bills',c.reserve||0,'a-reserve'],
     ['Savings',c.savings||0,'a-save'],
     ['Extra debt',c.debtPayment||0,'a-debt'],
     ['Spent',c.expenseTotal||0,'a-spent'],
@@ -1604,13 +1604,13 @@ function renderReports(c){
     row.innerHTML=`<span class="${cls}"></span><b>${name}</b><strong>${money(value)}</strong>`;
     legend.append(row);
   });
-  if(!chart.children.length)chart.innerHTML='<em class="empty-copy">Build a payday plan to see where your check goes.</em>';
+  if(!chart.children.length)chart.innerHTML='<em class="empty-copy">Build a payday plan to see where your paycheck goes.</em>';
 
   const categories=reportCategoryTotals(expenses);
   $('reportExpenseCount').textContent=`${expenses.length} expense${expenses.length===1?'':'s'}`;
   const bars=$('categoryBars');bars.replaceChildren();
   if(!categories.length){
-    bars.innerHTML='<div class="empty-copy">No spending recorded for this paycheck cycle.</div>';
+    bars.innerHTML='<div class="empty-copy">No spending recorded for this paycheck.</div>';
   }else{
     const max=categories[0][1]||1;
     categories.forEach(([key,value])=>{
@@ -1621,10 +1621,10 @@ function renderReports(c){
     });
   }
 
-  $('scoreProtection').textContent=!c.paycheck?'—':(c.shortfall===0?'GOOD':'CHECK');
-  $('scoreSavings').textContent=!c.paycheck?'—':(c.savings>0?'GOOD':'CHECK');
+  $('scoreProtection').textContent=!c.paycheck?'—':(c.shortfall===0?'GOOD':'WATCH');
+  $('scoreSavings').textContent=!c.paycheck?'—':(c.savings>0?'GOOD':'WATCH');
   $('scoreDebt').textContent=!debtDefinitions().length?'N/A':(c.debtPayment>0?'GOOD':'WATCH');
-  $('scoreSpending').textContent=!c.paycheck?'—':(c.overspent>0?'CHECK':'GOOD');
+  $('scoreSpending').textContent=!c.paycheck?'—':(c.overspent>0?'WATCH':'GOOD');
 
   const history=[...approvedHistory()].reverse();
   $('reportHistoryCount').textContent=`${history.length} plan${history.length===1?'':'s'}`;
@@ -1662,7 +1662,7 @@ function renderExpenseManager(c){
   if($('expenseMeter'))$('expenseMeter').style.width=`${pct}%`;
   if($('expenseMeterText'))$('expenseMeterText').textContent=start?`${pct}% used · ${money(remaining)} remaining`:'Build a payday plan to start tracking';
   host.replaceChildren();
-  if(!list.length){host.innerHTML='<div class="empty-copy">No expenses recorded for this paycheck cycle yet.</div>';return}
+  if(!list.length){host.innerHTML='<div class="empty-copy">No expenses recorded for this paycheck yet.</div>';return}
   list.forEach(x=>{
     const row=document.createElement('article');row.className='expense-row';
     row.innerHTML=`<div class="expense-row-main"><div><strong>${escapeHTML(x.name)}</strong><span>${expenseCategoryLabel(x.category)} · ${dateText(x.date,{month:'short',day:'numeric'})}${x.source==='unexpected'?' · Emergency fund':''}${x.note?` · ${escapeHTML(x.note)}`:''}</span></div><b>${money(x.amount)}</b></div><div class="expense-row-actions"><button type="button" data-edit-expense="${x.id}">Edit</button><button type="button" class="danger-link" data-delete-expense="${x.id}">Delete</button></div>`;
@@ -1820,7 +1820,7 @@ function renderSavingsOutlook(){
   if(!o.items.length){host.innerHTML='<div class="empty-copy">Add a savings goal to see milestones.</div>';return}
   o.items.forEach(g=>{
     const row=document.createElement('div');row.className='outlook-row';
-    const eta=g.remaining<0.005?'Complete':(g.monthsLeft===Infinity?'Set a per-check savings amount':`~${Math.ceil(g.monthsLeft)} mo at ${money(o.monthly)}/mo`);
+    const eta=g.remaining<0.005?'Complete':(g.monthsLeft===Infinity?'Set a per-paycheck savings amount':`~${Math.ceil(g.monthsLeft)} mo at ${money(o.monthly)}/mo`);
     row.innerHTML=`<div><strong>${escapeHTML(g.name)}</strong><span>${g.pct}% · ${money(g.remaining)} to go</span><div class="progress"><i style="width:${g.pct}%"></i></div></div><b>${escapeHTML(eta)}</b>`;
     host.append(row);
   });
@@ -1874,7 +1874,7 @@ function protectedFor(b){const key=reserveKey(b);return Math.min(Number(b.amount
 function clearReserveForBill(billId){if(!data.reserveMemory||!billId)return;Object.keys(data.reserveMemory).forEach(k=>{if(k.startsWith(`${billId}|`))delete data.reserveMemory[k]})}
 function rollbackReserveContributions(snapshot){
   // 4.1.16: a planned future paycheck has not funded anything yet, so there
-  // is nothing to roll back when that planned check is deleted.
+  // is nothing to roll back when that planned paycheck is deleted.
   if(snapshot?.fundingStatus==='planned')return;
   if(snapshot?.reserveContributions?.length){
     data.reserveMemory=data.reserveMemory&&typeof data.reserveMemory==='object'?data.reserveMemory:{};
@@ -1904,7 +1904,7 @@ function applyReserveContributions(plan){
 function paydaysThrough(dueDate,today,nextPay,freqDays,includeCurrentCheck=true){
   const due=dateAtNoon(dueDate);if(!due||due<=today)return 1;
   // 4.1.9.3: only count a separate "current paycheck" when an active
-  // paycheck cycle actually exists. After an approved check is deleted,
+  // paycheck actually exists. After an approved check is deleted,
   // nextPay is already the first real remaining paycheck; counting both a
   // phantom current check and nextPay made reserves too small (4 x $75
   // instead of 3 x $100 for a $300 Oct 16 bill after deleting Oct 2).
@@ -1914,10 +1914,10 @@ function paydaysThrough(dueDate,today,nextPay,freqDays,includeCurrentCheck=true)
   while(cursor&&cursor<=due&&guard<60){count+=1;cursor=new Date(cursor.getTime()+freqDays*86400000);guard+=1}
   return Math.max(1,count)
 }
-/* 4.4 multi-main: count every main income's paydays in the window, not just
+/* 4.4 multi-main: count every other paycheck's paydays in the window, not just
    the anchor schedule. A household paid opposite weeks gets a check every
    week; counting only the anchor schedule sizes each reserve ~2x too big
-   and understates safe-to-spend. Single-earner households are unchanged
+   and understates safe to spend. Single-earner households are unchanged
    (no mains => the anchor count only). Mains count their future paydays
    strictly after today up to the due date; same-day collisions across
    mains count separately because each is a real paycheck arriving. */
@@ -1965,14 +1965,14 @@ function paycheckPlan(){
   // 4.2.0.0 Multiple incomes: received secondary income pools into this journey.
   const pooledIncome=(typeof pooledIncomeForCycle==='function')?pooledIncomeForCycle(today,nextPay):0;
   /* 4.4.0.6 split paycheck: the second half of one check counts toward this
-     cycle's income — it is the same paycheck, not side income. */
+     paycheck's income — it is the same paycheck, not side income. */
   const splitPart=(typeof splitPartForCycle==='function')?splitPartForCycle(today,nextPay):0;
   const splitDateIso=(typeof splitPartLandingDate==='function')?splitPartLandingDate(today,nextPay):null;
   const splitDate=splitDateIso?dateAtNoon(splitDateIso):null;
   const combinedPaycheck=paycheck+splitPart, available=combinedPaycheck+balance;
   const reserveDays=clamp(data.profile?.reserveDays||14,7,31);
   const reserveEnd=new Date(nextPay.getTime()+reserveDays*86400000);
-  // 4.0.6: Dexx plans across several future paychecks, not only the short reserve window.
+  // 4.0.6: Dexx plans across several future paychecks, not only the short days-ahead window.
   // Weekly users see at least four paychecks ahead; biweekly/monthly horizons scale with cadence.
   const intelligenceDays=Math.min(90,Math.max(reserveDays,freqDays*4));
   const planningEnd=new Date(nextPay.getTime()+intelligenceDays*86400000);
@@ -2007,9 +2007,9 @@ function paycheckPlan(){
   const recommendedDebt=Math.min(remaining,desiredDebt);
   const chosenDebt=data.customDebt===null?recommendedDebt:Math.min(clamp(data.customDebt,0,1e9),remaining);
   remaining-=chosenDebt;
-  /* Unexpected fund: held out of safe-to-spend after debt, before safe.
+  /* Unexpected fund: held out of safe to spend after debt, before safe.
      Fund-tagged spending is covered by the fund first; only the spillover
-     past the fund touches safe-to-spend. */
+     past the fund touches safe to spend. */
   const setAside=Math.min(remaining,clamp(data.unexpectedFund,0,1e9));remaining-=setAside;
   const expenseCycleStart=dateAtNoon(data.payDate)||today,expenseCycleEnd=dateAtNoon(data.nextPayday)||nextPay;
   const safeBeforeExpenses=Math.max(0,remaining),currentExpenses=expensesForCycle(expenseCycleStart,expenseCycleEnd),expenseTotal=currentExpenses.reduce((s,x)=>s+Number(x.amount||0),0),fundTotal=currentExpenses.filter(x=>x.source==='unexpected').reduce((s,x)=>s+Number(x.amount||0),0),fundCovered=Math.min(fundTotal,setAside),fundRemaining=Math.max(0,setAside-fundTotal),safeToSpend=Math.max(0,safeBeforeExpenses-expenseTotal+fundCovered),overspent=Math.max(0,expenseTotal-fundCovered-safeBeforeExpenses);
@@ -2053,14 +2053,14 @@ function save(options={}){
   writeMemoryMirror(data);
   render();
 }
-function billRows(host,bills){if(!host)return;host.replaceChildren();if(!bills.length){host.innerHTML='<div class="empty-copy">No bills in this payday window. Manage recurring bills in Financial Profile.</div>';return}bills.forEach(b=>{const row=document.createElement('div');row.className=`bill-row${b.paid?' paid':''}`;const btn=document.createElement('button');btn.className='check';btn.textContent=b.paid?'✓':'';btn.setAttribute('aria-label',b.paid?'Mark unpaid':'Mark paid');btn.onclick=()=>toggleBillPaidOccurrence(b);const name=document.createElement('span');const held=Number(b.alreadyProtected||protectedFor(b));name.innerHTML=`${b.name||'Bill'} <em class="priority ${b.priority}">${b.priority}</em>${b.autopay?' <em class="autopay">auto</em>':''}${held>0?` <em class="reserve-held">${money(held)} reserved</em>`:''}`;const amt=document.createElement('strong');amt.textContent=money(b.amount);const date=document.createElement('small');date.textContent=b.paid?'Paid':b.date?dateText(b.date,{month:'short',day:'numeric'}):'TBD';row.append(btn,name,amt,date);host.append(row)})}
+function billRows(host,bills){if(!host)return;host.replaceChildren();if(!bills.length){host.innerHTML='<div class="empty-copy">No bills in this payday window. Manage recurring bills in Your details.</div>';return}bills.forEach(b=>{const row=document.createElement('div');row.className=`bill-row${b.paid?' paid':''}`;const btn=document.createElement('button');btn.className='check';btn.textContent=b.paid?'✓':'';btn.setAttribute('aria-label',b.paid?'Mark unpaid':'Mark paid');btn.onclick=()=>toggleBillPaidOccurrence(b);const name=document.createElement('span');const held=Number(b.alreadyProtected||protectedFor(b));name.innerHTML=`${b.name||'Bill'} <em class="priority ${b.priority}">${b.priority}</em>${b.autopay?' <em class="autopay">auto</em>':''}${held>0?` <em class="reserve-held">${money(held)} saved</em>`:''}`;const amt=document.createElement('strong');amt.textContent=money(b.amount);const date=document.createElement('small');date.textContent=b.paid?'Paid':b.date?dateText(b.date,{month:'short',day:'numeric'}):'TBD';row.append(btn,name,amt,date);host.append(row)})}
 function prepareRows(host,bills){
   if(!host)return;host.replaceChildren();
-  if(!bills.length){host.innerHTML='<div class="empty-copy">No farther-out bills need a reserve yet.</div>';return}
+  if(!bills.length){host.innerHTML='<div class="empty-copy">No later bills need saving for yet.</div>';return}
   bills.forEach(b=>{
     const row=document.createElement('div');row.className='prepare-row';
     const due=dateAtNoon(b.date),held=Number(b.alreadyProtected||0),left=Math.max(0,Number(b.amount||0)-held);
-    row.innerHTML=`<div><strong>${escapeHTML(b.name)}</strong><small>${money(b.amount)} due ${due?due.toLocaleDateString('en-US',{month:'short',day:'numeric'}):'soon'} · ${money(held)} already protected · ${money(left)} left · ${b.paychecksRemaining} paycheck${b.paychecksRemaining===1?'':'s'} including this one</small></div><div class="prepare-amount"><span>Protect this check</span><b>${money(b.currentCheckReserve)}</b></div>`;
+    row.innerHTML=`<div><strong>${escapeHTML(b.name)}</strong><small>${money(b.amount)} due ${due?due.toLocaleDateString('en-US',{month:'short',day:'numeric'}):'soon'} · ${money(held)} already protected · ${money(left)} left · ${b.paychecksRemaining} paycheck${b.paychecksRemaining===1?'':'s'} including this one</small></div><div class="prepare-amount"><span>Protect this paycheck</span><b>${money(b.currentCheckReserve)}</b></div>`;
     host.append(row);
   });
 }
@@ -2069,7 +2069,7 @@ function commandCenterPlan(c){
   if(!a)return c;
   const currentSpent=Number(c.expenseTotal||0),approvedSpent=Number(a.spent||0);
   const currentFundSpent=(c.currentExpenses||[]).filter(x=>x.source==='unexpected').reduce((s,x)=>s+Number(x.amount)||0,0);
-  /* Fund-covered spending must not reduce safe-to-spend: the fund pays it.
+  /* Fund-covered spending must not reduce safe to spend: the fund pays it.
      Covered amount at approval = setAside minus fundRemaining then; only the
      increase since approval is excluded from added spending. Old snapshots
      have no setAside, so coveredAdded is 0 and behavior is unchanged. */
@@ -2118,7 +2118,7 @@ function normalizeApprovedPlanFunding(){
   syncApprovedPlanHistory(plan);localStorage.setItem(STORAGE_KEY,JSON.stringify(data));return true;
 }
 /* 4.4.0.6 split paycheck — funding follows landing.
-   A split check funds in two stages: Part 1's share when it lands, the rest
+   A split paycheck funds in two stages: Part 1's share when it lands, the rest
    when Part 2 lands. Funding status goes planned -> partly-funded -> funded.
    Money is never funded from a half that has not arrived yet. */
 function splitFundingInfo(plan){
@@ -2161,7 +2161,7 @@ function fundApprovedPlan(){
       plan.reserveContributions=share.reserveContributions;plan.savingsContributions=share.savingsContributions;
       plan.fundingStatus='funded';plan.fundedAt=new Date().toISOString();
       syncApprovedPlanHistory(plan);
-      setRecoveryContext('Confirm paycheck landed',`${money(plan.paycheck||0)} paycheck activated (both halves landed). ${money(moneySum(plan.reserveContributions))} funded in bill reserves and ${money(moneySum(plan.savingsContributions))} recorded to savings.`,'approval');
+      setRecoveryContext('Confirm paycheck landed',`${money(plan.paycheck||0)} paycheck activated (both halves landed). ${money(moneySum(plan.reserveContributions))} saved for later bills and ${money(moneySum(plan.savingsContributions))} recorded to savings.`,'approval');
       save();return true;
     }
     if(status==='planned'){
@@ -2169,7 +2169,7 @@ function fundApprovedPlan(){
       plan.reserveContributions=share.reserveContributions;plan.savingsContributions=share.savingsContributions;
       plan.fundingStatus='partly-funded';plan.fundedAt=new Date().toISOString();
       syncApprovedPlanHistory(plan);
-      setRecoveryContext('Confirm paycheck landed',`First half of your check funded: ${money(moneySum(plan.reserveContributions))} to bill reserves and ${money(moneySum(plan.savingsContributions))} to savings. The second half lands ${split.part2Date?dateText(split.part2Date,{month:'short',day:'numeric'}):'soon'} — Dexx funds the rest when it arrives.`,'approval');
+      setRecoveryContext('Confirm paycheck landed',`First half of your paycheck funded: ${money(moneySum(plan.reserveContributions))} for later bills and ${money(moneySum(plan.savingsContributions))} to savings. The second half lands ${split.part2Date?dateText(split.part2Date,{month:'short',day:'numeric'}):'soon'} — Dexx funds the rest when it arrives.`,'approval');
       save();return true;
     }
     if(status==='partly-funded'){
@@ -2179,7 +2179,7 @@ function fundApprovedPlan(){
       plan.savingsContributions=[...(plan.savingsContributions||[]),...share.savingsContributions];
       plan.fundingStatus='funded';plan.fundedAt=new Date().toISOString();
       syncApprovedPlanHistory(plan);
-      setRecoveryContext('Confirm paycheck landed',`Second half of your check funded: ${money(moneySum(share.reserveContributions))} to bill reserves and ${money(moneySum(share.savingsContributions))} to savings. Your split check is fully funded.`,'approval');
+      setRecoveryContext('Confirm paycheck landed',`Second half of your paycheck funded: ${money(moneySum(share.reserveContributions))} for later bills and ${money(moneySum(share.savingsContributions))} to savings. Your split paycheck is fully funded.`,'approval');
       save();return true;
     }
     return false;
@@ -2191,12 +2191,12 @@ function fundApprovedPlan(){
   plan.fundingStatus='funded';
   plan.fundedAt=new Date().toISOString();
   syncApprovedPlanHistory(plan);
-  setRecoveryContext('Confirm paycheck landed',`${money(plan.paycheck||0)} paycheck activated. ${money(reserveContributions.reduce((sum,x)=>sum+Number(x.amount||0),0))} funded in bill reserves and ${money(savingsContributions.reduce((sum,x)=>sum+Number(x.amount||0),0))} recorded to savings.`,'approval');
+  setRecoveryContext('Confirm paycheck landed',`${money(plan.paycheck||0)} paycheck activated. ${money(reserveContributions.reduce((sum,x)=>sum+Number(x.amount||0),0))} saved for later bills and ${money(savingsContributions.reduce((sum,x)=>sum+Number(x.amount||0),0))} recorded to savings.`,'approval');
   save();
   return true;
 }
 /* 4.4.0.6 split paycheck: called when the second half is marked received.
-   The plan already counts the full check, so this does NOT rebuild it — it
+   The plan already counts the full paycheck, so this does NOT rebuild it — it
    records the combined actual amount for income learning and funds the
    second half's share (only if Part 1 is already funded; otherwise funding
    waits for Part 1's check-in, which funds everything since both halves
@@ -2266,7 +2266,7 @@ function updatePlannedSnapshotFromActual(actual,preview){
     bills:preview.dueNowBills.map(b=>({parentId:b.parentId||b.id,occurrenceDate:b.occurrenceDate||b.date,name:b.name,amount:b.amount,date:b.date,priority:b.priority,alreadyProtected:b.alreadyProtected,currentCheckDue:b.currentCheckDue}))
   });
   /* 4.4.0.6 split paycheck: the combined actual adds the second half already
-     received this cycle — Part 1's actual alone understates the check for
+     received this paycheck — Part 1's actual alone understates the paycheck for
      income learning. */
   if(typeof splitPartReceivedAmount==='function'){
     const part2=splitPartReceivedAmount(plan.payDate,plan.nextPayday);
@@ -2310,13 +2310,13 @@ function executionTasks(plan,c){
     const part2Date=plan.splitCheck.part2Date||'';
     const part2Received=(typeof splitPartReceivedInCycle==='function')?splitPartReceivedInCycle(plan.payDate,plan.nextPayday):false;
     const due=part2Date&&dateAtNoon(new Date())>=dateAtNoon(part2Date);
-    if(!part2Received&&due)tasks.push({id:'split-part2',kind:'split',title:`Confirm second half landed — ${money(Number(plan.splitCheck.part2)||0)}`,amount:Number(plan.splitCheck.part2)||0,note:`Second half of your check · due ${dateText(part2Date,{month:'short',day:'numeric'})} · confirming it funds the rest of this plan`,auto:false,action:'CONFIRM RECEIVED'});
+    if(!part2Received&&due)tasks.push({id:'split-part2',kind:'split',title:`Confirm second half landed — ${money(Number(plan.splitCheck.part2)||0)}`,amount:Number(plan.splitCheck.part2)||0,note:`Second half of your paycheck · due ${dateText(part2Date,{month:'short',day:'numeric'})} · confirming it funds the rest of this plan`,auto:false,action:'CONFIRM RECEIVED'});
   }
   (plan.bills||[]).forEach((b,i)=>tasks.push({id:`bill-${i}`,kind:'bill',title:`Pay ${b.name||'bill'}`,amount:Number(b.currentCheckDue??b.amount)||0,note:`Due ${dateText(b.date,{month:'short',day:'numeric'})}`,auto:false,action:'CONFIRM PAID'}));
-  if(Number(plan.reserve)>0)tasks.push({id:'reserve',kind:'reserve',title:'Protect future bills',amount:Number(plan.reserve),note:'Reserve Memory locked this in when the plan was approved.',auto:true});
+  if(Number(plan.reserve)>0)tasks.push({id:'reserve',kind:'reserve',title:'Protect future bills',amount:Number(plan.reserve),note:'Saved for later bills when the plan was approved.',auto:true});
   if(Number(plan.savings)>0)tasks.push({id:'savings',kind:'savings',title:'Move money to savings',amount:Number(plan.savings),note:plan.savingsContributions?.[0]?.name?`Recorded toward ${plan.savingsContributions[0].name} when approved.`:'Recorded to savings when approved.',auto:true});
   if(Number(plan.debtPayment)>0)tasks.push({id:'debt',kind:'debt',title:`Send extra debt payment${plan.debtTarget?.name?` · ${plan.debtTarget.name}`:''}`,amount:Number(plan.debtPayment),note:'Confirm after you send the payment.',auto:false,action:'CONFIRM SENT'});
-  tasks.push({id:'spending-guard',kind:'spending',title:`Stay within ${money(c.safeToSpend)} safe-to-spend`,amount:null,note:`Track expenses through ${dateText(plan.nextPayday,{month:'short',day:'numeric'})}. This limit updates as new spending is recorded.`,auto:true,active:true});
+  tasks.push({id:'spending-guard',kind:'spending',title:`Stay within ${money(c.safeToSpend)} safe to spend`,amount:null,note:`Track expenses through ${dateText(plan.nextPayday,{month:'short',day:'numeric'})}. This limit updates as new spending is recorded.`,auto:true,active:true});
   return tasks;
 }
 function renderPaydayExecution(c){
@@ -2355,11 +2355,11 @@ function renderPaydayExecution(c){
   });
   if(planned){
     if(progress)progress.textContent='0 moves funded';
-    if(status)status.textContent=beforePayday?`Plan ready for ${dateText(payDate,{month:'short',day:'numeric'})}. The ${money(plan.paycheck||0)} check, ${money(plan.reserve||0)} reserve, and ${money(plan.savings||0)} savings are still planned — not money available or funded today.`:'Payday has arrived. Confirm the paycheck landed before Dexx records reserve and savings funding.';
+    if(status)status.textContent=beforePayday?`Plan ready for ${dateText(payDate,{month:'short',day:'numeric'})}. The ${money(plan.paycheck||0)} paycheck, ${money(plan.reserve||0)} saved for later bills, and ${money(plan.savings||0)} savings are still planned — not money available or funded today.`:'Payday has arrived. Confirm the paycheck landed before Dexx saves for later bills and savings.';
     return;
   }
-  if(progress)progress.textContent=counted?`${done} of ${counted} moves done`:'Execution ready';
-  if(status)status.textContent=counted&&done===counted?`Payday moves complete. Keep tracking spending — ${money(c.safeToSpend)} is currently safe through ${dateText(plan.nextPayday,{month:'short',day:'numeric'})}.`:`${counted-done} payday move${counted-done===1?'':'s'} still need confirmation. Protected money stays separated from safe-to-spend.`;
+  if(progress)progress.textContent=counted?`${done} of ${counted} moves done`:'Plan ready';
+  if(status)status.textContent=counted&&done===counted?`Payday moves complete. Keep tracking spending — ${money(c.safeToSpend)} is currently safe through ${dateText(plan.nextPayday,{month:'short',day:'numeric'})}.`:`${counted-done} payday move${counted-done===1?'':'s'} still need confirmation. Protected money stays separated from safe to spend.`;
 }
 function weeklyRunwayState(c,now=new Date()){
   const plan=data.approvedPlan;
@@ -2380,7 +2380,7 @@ function weeklyRunwayState(c,now=new Date()){
   // 4.1.12 Pace Coach uses whole paycheck days and adds a live action guide.
   // On payday, day 1 of a 7-day cycle means roughly 1/7 of flexible money
   // can be used without being labeled "too fast." The next payday remains
-  // exclusive and belongs to the next paycheck cycle.
+  // exclusive and belongs to the next paycheck.
   const elapsedDays=beforeCycle?0:afterCycle?cycleDays:Math.max(1,Math.min(cycleDays,Math.floor((today-payDate)/dayMs)+1));
   const expectedUsedRatio=cycleDays>0?elapsedDays/cycleDays:0;
   const expectedSpent=startingSafe*expectedUsedRatio;
@@ -2389,7 +2389,7 @@ function weeklyRunwayState(c,now=new Date()){
 
   let status='On pace',tone='good';
   if(beforeCycle){status='Ready';tone='good'}
-  else if(afterCycle){status='Cycle complete';tone='good'}
+  else if(afterCycle){status='Paycheck complete';tone='good'}
   else if(safe<=0&&startingSafe>0){status='Limit reached';tone='danger'}
   else if(paceDelta>.20){status='Spending too fast';tone='danger'}
   else if(paceDelta>.10){status='Watch spending';tone='watch'}
@@ -2397,17 +2397,17 @@ function weeklyRunwayState(c,now=new Date()){
 
   let coachMessage='Your pace coach is ready.';
   if(beforeCycle){
-    coachMessage=`Your cycle starts ${dateText(payDate,{month:'short',day:'numeric'})}. Spending before that date will not affect this runway.`;
+    coachMessage=`Your paycheck starts ${dateText(payDate,{month:'short',day:'numeric'})}. Spending before that date will not affect this paycheck.`;
   }else if(afterCycle){
-    coachMessage=`This runway ended ${dateText(nextPay,{month:'short',day:'numeric'})}. Start the next paycheck cycle to reset the pace coach.`;
+    coachMessage=`This paycheck ended ${dateText(nextPay,{month:'short',day:'numeric'})}. Start next paycheck to reset the daily pace.`;
   }else if(startingSafe<=0){
-    coachMessage='Build flexible Safe-to-Spend into the plan to activate pace coaching.';
+    coachMessage='Build flexible Safe to spend into the plan to see your daily pace.';
   }else if(status==='Limit reached'){
-    coachMessage=`You have used the full ${money(startingSafe)} flexible budget for this cycle. Keep new flexible spending at $0 until the next payday.`;
+    coachMessage=`You have used the full ${money(startingSafe)} flexible budget for this paycheck. Keep new flexible spending at $0 until the next payday.`;
   }else if(status==='Spending too fast'){
     coachMessage=`You are ${money(Math.abs(paceGap))} over the calendar pace. Slow flexible spending so the remaining ${money(safe)} can last through ${dateText(nextPay,{month:'short',day:'numeric'})}.`;
   }else if(status==='Watch spending'){
-    coachMessage=`You are ${money(Math.abs(paceGap))} over the calendar spending pace. Keep the next purchases light; your current daily runway is ${money(daily)}.`;
+    coachMessage=`You are ${money(Math.abs(paceGap))} over the calendar spending pace. Keep the next purchases light; your daily pace is ${money(daily)}.`;
   }else if(status==='Ahead of pace'){
     coachMessage=`You are ${money(Math.max(0,paceGap))} under the calendar pace. That cushion gives the remaining ${money(safe)} more room to last until payday.`;
   }else{
@@ -2418,11 +2418,11 @@ function weeklyRunwayState(c,now=new Date()){
   const actionRoom=beforeCycle||afterCycle||startingSafe<=0?0:Math.max(0,paceGap);
   let actionAmount='Starts on payday',actionText=`On ${dateText(payDate,{month:'short',day:'numeric'})}, Dexx will show how much room remains before you reach the calendar spending pace.`;
   if(afterCycle){
-    actionAmount='Cycle complete';
-    actionText='Start the next paycheck cycle to create a new live pace target.';
+    actionAmount='Paycheck complete';
+    actionText='Start next paycheck to create a new live pace target.';
   }else if(!beforeCycle&&startingSafe<=0){
     actionAmount='$0.00';
-    actionText='There is no flexible Safe-to-Spend budget in this plan to pace.';
+    actionText='There is no flexible Safe to spend budget in this plan to pace.';
   }else if(!beforeCycle&&safe<=0){
     actionAmount='$0.00';
     actionText='The flexible limit has been reached. Hold new flexible spending until the next payday.';
@@ -2431,7 +2431,7 @@ function weeklyRunwayState(c,now=new Date()){
     actionText=`You are ${money(Math.abs(paceGap))} over today’s calendar pace. Pause flexible spending to let the calendar catch up.`;
   }else if(!beforeCycle){
     actionAmount=money(actionRoom);
-    actionText=`You can use up to ${money(actionRoom)} more before reaching today’s calendar pace. This is a pace guide, not extra money beyond your ${money(safe)} safe-to-spend.`;
+    actionText=`You can use up to ${money(actionRoom)} more before reaching today’s calendar pace. This is a pace guide, not extra money beyond your ${money(safe)} safe to spend.`;
   }
   return {payDate,nextPay,today,cycleDays,beforeCycle,afterCycle,daysLeft,startingSafe,spent,safe,daily,usedRatio,elapsedDays,expectedUsedRatio,expectedSpent,paceGap,status,tone,coachMessage,pacePct,actionRoom,actionAmount,actionText};
 }
@@ -2443,7 +2443,7 @@ function renderWeeklyRunway(c){
     const payDate=dateAtNoon(plan.payDate||data.payDate),today=dateAtNoon(new Date()),beforePayday=payDate&&today<payDate;
     $('runwayStatus').textContent='LOCKED';$('runwayStatus').dataset.tone='watch';
     $('runwayDays').textContent='—';$('runwayDaysNote').textContent=beforePayday?`Payday ${dateText(payDate,{month:'short',day:'numeric'})}`:'Payday check-in required';
-    $('runwaySafe').textContent='$0.00';$('runwayDaily').textContent='$0.00';$('runwayDailyNote').textContent='Unlocks after reconciliation';
+    $('runwaySafe').textContent='$0.00';$('runwayDaily').textContent='$0.00';$('runwayDailyNote').textContent='Unlocks after check-in';
     $('runwayPace').textContent='LOCKED';$('runwayPaceNote').textContent='No live spending pace yet';$('runwayMeter').style.width='0%';
     if($('runwayCoachBadge')){$('runwayCoachBadge').textContent='Waiting';$('runwayCoachBadge').dataset.tone='watch'}
     if($('runwayCoachMessage'))$('runwayCoachMessage').textContent=beforePayday?'The paycheck is still planned. Dexx will unlock check-in on payday, but will not assume the money arrived.':'Payday has arrived, but the money is not confirmed. Enter the actual deposit to unlock live pace coaching.';
@@ -2452,7 +2452,7 @@ function renderWeeklyRunway(c){
     if($('runwayActionAmount'))$('runwayActionAmount').textContent=beforePayday?'Wait for payday':'Confirm paycheck';
     if($('runwayActionText'))$('runwayActionText').textContent=beforePayday?`On ${dateText(payDate,{month:'short',day:'numeric'})}, enter what actually reached your account.`:'Enter the real deposit, review Dexx’s recalculation, and activate the reconciled payday before spending guidance begins.';
     if($('runwayActionGuide'))$('runwayActionGuide').dataset.tone='watch';
-    $('runwayReadout').textContent=`${money(Number(plan.safeToSpend)||0)} is still planned safe-to-spend. It is not available until the actual paycheck is confirmed and protection is funded.`;
+    $('runwayReadout').textContent=`${money(Number(plan.safeToSpend)||0)} is still planned safe to spend. It is not available until the actual paycheck is confirmed and protection is funded.`;
     return;
   }
   panel.classList.remove('runway-locked');
@@ -2470,7 +2470,7 @@ function renderWeeklyRunway(c){
   if(coachBadge){coachBadge.textContent=r.status;coachBadge.dataset.tone=r.tone}
   if(coachMessage)coachMessage.textContent=r.coachMessage;
   if($('runwayExpectedPace'))$('runwayExpectedPace').textContent=r.beforeCycle?'0% used':`${Math.round(r.expectedUsedRatio*100)}% used`;
-  if($('runwayExpectedNote'))$('runwayExpectedNote').textContent=r.beforeCycle?'Pace starts on check date':r.afterCycle?'Full cycle completed':`Calendar pace through day ${r.elapsedDays} of ${r.cycleDays}`;
+  if($('runwayExpectedNote'))$('runwayExpectedNote').textContent=r.beforeCycle?'Pace starts on payday':r.afterCycle?'Payday reached':`Calendar pace through day ${r.elapsedDays} of ${r.cycleDays}`;
   if($('runwayPaceGap'))$('runwayPaceGap').textContent=r.beforeCycle?'$0.00':money(Math.abs(r.paceGap));
   if($('runwayPaceGapNote')){
     $('runwayPaceGapNote').textContent=r.beforeCycle?'No pace gap before payday':r.afterCycle?'Final difference from calendar pace':Math.abs(r.paceGap)<0.005?'Right on the pace budget':r.paceGap>=0?'Under the pace budget':'Over the pace budget';
@@ -2481,20 +2481,20 @@ function renderWeeklyRunway(c){
 
   if(r.beforeCycle){
     const until=Math.max(0,Math.ceil((r.payDate-r.today)/86400000));
-    $('runwayDaysNote').textContent=`Cycle starts ${dateText(r.payDate,{month:'short',day:'numeric'})}`;
-    $('runwayDailyNote').textContent=`Across ${r.cycleDays} cycle days`;
-    $('runwayPaceNote').textContent='Spending pace begins on check date';
-    $('runwayReadout').textContent=`Your approved cycle starts in ${until} day${until===1?'':'s'}. ${money(r.safe)} is protected as safe-to-spend for the ${r.cycleDays}-day runway to ${dateText(r.nextPay,{month:'short',day:'numeric'})}.`;
+    $('runwayDaysNote').textContent=`Paycheck starts ${dateText(r.payDate,{month:'short',day:'numeric'})}`;
+    $('runwayDailyNote').textContent=`Across ${r.cycleDays} days`;
+    $('runwayPaceNote').textContent='Spending pace begins on payday';
+    $('runwayReadout').textContent=`Your approved paycheck starts in ${until} day${until===1?'':'s'}. ${money(r.safe)} is safe to spend until ${dateText(r.nextPay,{month:'short',day:'numeric'})}.`;
   }else if(r.afterCycle){
     $('runwayDaysNote').textContent='Next payday reached';
-    $('runwayDailyNote').textContent='Start the next paycheck cycle';
-    $('runwayPaceNote').textContent=`${money(r.spent)} recorded this cycle`;
-    $('runwayReadout').textContent=`This paycheck runway has reached ${dateText(r.nextPay,{month:'short',day:'numeric'})}. Start the next paycheck cycle so Dexx can rebuild your daily runway from the new check.`;
+    $('runwayDailyNote').textContent='Start next paycheck';
+    $('runwayPaceNote').textContent=`${money(r.spent)} recorded this paycheck`;
+    $('runwayReadout').textContent=`This paycheck has reached ${dateText(r.nextPay,{month:'short',day:'numeric'})}. Start next paycheck so Dexx can rebuild your daily pace from the new paycheck.`;
   }else{
     $('runwayDaysNote').textContent=`Until ${dateText(r.nextPay,{month:'short',day:'numeric'})}`;
     $('runwayDailyNote').textContent='Average safe amount per day';
     $('runwayPaceNote').textContent=`${money(r.spent)} of ${money(r.startingSafe)} flexible money used`;
-    const paceText=r.status==='Ahead of pace'?'You are using flexible money slower than the calendar pace.':r.status==='Spending too fast'||r.status==='Watch spending'?'Spending is moving faster than the calendar pace.':'Your spending is tracking with the paycheck cycle.';
+    const paceText=r.status==='Ahead of pace'?'You are using flexible money slower than the calendar pace.':r.status==='Spending too fast'||r.status==='Watch spending'?'Spending is moving faster than the calendar pace.':'Your spending is tracking with this paycheck.';
     $('runwayReadout').textContent=`${money(r.safe)} remains for ${r.daysLeft} day${r.daysLeft===1?'':'s'} — about ${money(r.daily)} per day if spread evenly. ${paceText}`;
   }
 }
@@ -2508,7 +2508,7 @@ function renderPaydayCommandCenter(c){
   const countdownAnchor=checkDate||today;
   const days=nextPay&&countdownAnchor?Math.max(0,Math.round((nextPay-countdownAnchor)/86400000)):null;
   $('commandPaycheck').textContent=money(p.paycheck||0);
-  $('commandCheckDate').textContent=p.paycheck&&data.payDate?`Check ${dateText(data.payDate,{month:'short',day:'numeric'})}`:'No check entered';
+  $('commandCheckDate').textContent=p.paycheck&&data.payDate?`Paycheck ${dateText(data.payDate,{month:'short',day:'numeric'})}`:'No paycheck entered';
   $('commandProtected').textContent=money(protectedTotal);
   $('commandSafe').textContent=money(p.safeToSpend||0);
   $('commandSafeThrough').textContent=p.paycheck&&nextPay?`Through ${dateText(nextPay,{month:'short',day:'numeric'})}`:'Build your plan';
@@ -2519,34 +2519,34 @@ function renderPaydayCommandCenter(c){
   $('commandFund').textContent=money(p.fundRemaining||0);
   $('commandSpent').textContent=money(p.expenseTotal||0);
   $('commandNextPayday').textContent=nextPay?dateText(nextPay,{month:'short',day:'numeric'}):'—';
-  $('commandDaysToPayday').textContent=days===null?'Schedule not set':checkDate?(days===0?'Same-day payday':`${days} day${days===1?'':'s'} after this check`):(days===0?'Payday today':`${days} day${days===1?'':'s'} away`);
+  $('commandDaysToPayday').textContent=days===null?'Schedule not set':checkDate?(days===0?'Same-day payday':`${days} day${days===1?'':'s'} after this paycheck`):(days===0?'Payday today':`${days} day${days===1?'':'s'} away`);
   const funding=data.approvedPlan?planFundingStatus(data.approvedPlan):'none';
   const plannedFunding=funding==='planned';
-  const status=!p.paycheck?'Waiting for check':p.shortfall?'Needs attention':plannedFunding?'Plan scheduled':data.approvedPlan?'Execution mode':'Plan ready';
+  const status=!p.paycheck?'Waiting for paycheck':p.shortfall?'Needs attention':plannedFunding?'Plan scheduled':data.approvedPlan?'Plan live':'Plan ready';
   $('commandCenterStatus').textContent=status;
   $('commandCenterStatus').dataset.state=p.shortfall?'watch':data.approvedPlan?'approved':p.paycheck?'ready':'waiting';
-  if($('commandPaycheckLabel'))$('commandPaycheckLabel').textContent=plannedFunding?'PLANNED PAYCHECK':'PAYCHECK';if($('commandProtectedLabel'))$('commandProtectedLabel').textContent=plannedFunding?'PLANNED PROTECTED':'PROTECTED';if($('commandSafeLabel'))$('commandSafeLabel').textContent=plannedFunding?'PLANNED SAFE-TO-SPEND':'SAFE-TO-SPEND';
+  if($('commandPaycheckLabel'))$('commandPaycheckLabel').textContent=plannedFunding?'PLANNED PAYCHECK':'PAYCHECK';if($('commandProtectedLabel'))$('commandProtectedLabel').textContent=plannedFunding?'PLANNED PROTECTED':'PROTECTED';if($('commandSafeLabel'))$('commandSafeLabel').textContent=plannedFunding?'PLANNED SAFE TO SPEND':'SAFE TO SPEND';
   const action=$('commandPlanAction');
-  if(action)action.textContent=!p.paycheck?'ENTER CHECK':data.approvedPlan?'PAYDAY CHECKLIST':'REVIEW / APPROVE PLAN';
+  if(action)action.textContent=!p.paycheck?'ENTER PAYCHECK':data.approvedPlan?'PAYDAY CHECKLIST':'REVIEW PLAN';
   const readout=!p.paycheck
-    ?`Next scheduled check: ${dateText(suggestedNextPayCycle().payDate,{weekday:'short',month:'short',day:'numeric'})}. Enter the amount and Dexx will connect bills, reserves, savings, debt, and spending.`
+    ?`Next scheduled paycheck: ${dateText(suggestedNextPayCycle().payDate,{weekday:'short',month:'short',day:'numeric'})}. Enter the amount and Dexx will connect bills, later bills, savings, debt, and spending.`
     :p.shortfall>0
-      ?`This check is ${money(p.shortfall)} short on immediate priorities. Protect required bills first; safe-to-spend stays at ${money(p.safeToSpend)}.`
+      ?`This paycheck is ${money(p.shortfall)} short on immediate priorities. Protect required bills first; safe to spend stays at ${money(p.safeToSpend)}.`
       :plannedFunding
-        ?`${money(protectedTotal)} is planned to be protected when the ${money(p.paycheck)} paycheck lands. Nothing from this future check is counted as funded today; ${money(p.safeToSpend)} is the planned safe-to-spend for the upcoming cycle.`
+        ?`${money(protectedTotal)} is planned to be protected when the ${money(p.paycheck)} paycheck lands. Nothing from this future paycheck is counted as funded today; ${money(p.safeToSpend)} is the planned safe to spend for the next paycheck.`
         :data.approvedPlan
-          ?`Execution mode is active. ${money(protectedTotal)} stays assigned to the approved plan and ${money(p.safeToSpend)} is your current safe-to-spend after ${money(p.expenseTotal)} recorded spending.`
-          :`Plan ready. ${money(p.payNow)} goes to bills now, ${money(p.reserve)} protects future bills, ${money(p.savings)} goes to savings, and ${money(p.safeToSpend)} remains truly safe to spend.`;
+          ?`Your plan is live. ${money(protectedTotal)} stays assigned to the approved plan and ${money(p.safeToSpend)} is your current safe to spend after ${money(p.expenseTotal)} recorded spending.`
+          :`Plan ready. ${money(p.payNow)} goes to bills now, ${money(p.reserve)} is saved for later bills, ${money(p.savings)} goes to savings, and ${money(p.safeToSpend)} remains truly safe to spend.`;
   $('commandDexxReadout').textContent=readout;
   /* Task 4 (v4.5.0): plain guardrail while no recurring bills are in —
-     safe-to-spend is not final. Note only; no math change. */
+     safe to spend is not final. Note only; no math change. */
   const billsNote=$('commandBillsNote');if(billsNote)billsNote.hidden=billDefinitions().length>0;
   renderWeeklyRunway(p);
   renderPaydayExecution(p);
 }
-function allocationRows(p){const host=$('allocationList');if(!host)return;host.replaceChildren();const rows=[['Bills due before next payday',p.payNow,p.shortfall?`${money(p.shortfall)} still unfunded`:`${p.dueNowBills.length} covered`],['Held back for upcoming bills',p.reserve,p.reserveShortfall?`${money(p.reserveShortfall)} still needed`:`${p.upcomingBills.length} future bill${p.upcomingBills.length===1?'':'s'} protected`],['Savings',p.savings,`Target: ${money(p.desiredSavings)}${p.savingsGoalTarget?` · ${p.savingsGoalTarget.name}`:''}`],['Extra debt payment',p.debtPayment,p.desiredDebt?`Goal: ${money(p.desiredDebt)}${p.targetDebt?` · Target ${p.targetDebt.name}`:''}`:'Optional after priorities'],['Spent this cycle',p.expenseTotal,`${p.currentExpenses.length} expense${p.currentExpenses.length===1?'':'s'} recorded`],['Safe to spend',p.safeToSpend,`Through ${dateText(p.nextPay,{month:'short',day:'numeric'})}`]];if(p.setAside>0)rows.splice(4,0,['Emergency fund',p.setAside,p.fundRemaining>0?`${money(p.fundRemaining)} left to use`:'Fund fully used']);rows.forEach(([label,amount,note])=>{const row=document.createElement('div');row.className='allocation-row';row.innerHTML=`<div><strong>${label}</strong><small>${note}</small></div><b>${money(amount)}</b>`;host.append(row)})}
+function allocationRows(p){const host=$('allocationList');if(!host)return;host.replaceChildren();const rows=[['Bills due before next payday',p.payNow,p.shortfall?`${money(p.shortfall)} still unfunded`:`${p.dueNowBills.length} covered`],['Saved for later bills',p.reserve,p.reserveShortfall?`${money(p.reserveShortfall)} still needed`:`${p.upcomingBills.length} future bill${p.upcomingBills.length===1?'':'s'} protected`],['Savings',p.savings,`Target: ${money(p.desiredSavings)}${p.savingsGoalTarget?` · ${p.savingsGoalTarget.name}`:''}`],['Extra debt payment',p.debtPayment,p.desiredDebt?`Goal: ${money(p.desiredDebt)}${p.targetDebt?` · Target ${p.targetDebt.name}`:''}`:'Optional after priorities'],['Spent this paycheck',p.expenseTotal,`${p.currentExpenses.length} expense${p.currentExpenses.length===1?'':'s'} recorded`],['Safe to spend',p.safeToSpend,`Through ${dateText(p.nextPay,{month:'short',day:'numeric'})}`]];if(p.setAside>0)rows.splice(4,0,['Emergency fund',p.setAside,p.fundRemaining>0?`${money(p.fundRemaining)} left to use`:'Fund fully used']);rows.forEach(([label,amount,note])=>{const row=document.createElement('div');row.className='allocation-row';row.innerHTML=`<div><strong>${label}</strong><small>${note}</small></div><b>${money(amount)}</b>`;host.append(row)})}
 /* ============ Phase 3 — Intelligent Payday Plan (v4.1.21.0) ============
-   billCoverageDetails answers "which exact bills does this check cover?" in
+   billCoverageDetails answers "which exact bills does this paycheck cover?" in
    priority order, and names what stays short — shortfalls are never hidden.
    validatePaydayPlan checks the math invariants every plan must satisfy. */
 function billCoverageDetails(p){
@@ -2599,16 +2599,16 @@ function reserveExplanation(p){
   return p.upcomingBills.slice(0,4).map(b=>{
     const due=dateAtNoon(b.date)?.toLocaleDateString('en-US',{month:'short',day:'numeric'})||'soon';
     const memory=b.alreadyProtected>0?`${money(b.alreadyProtected)} is already protected. `:'';
-    return `${escapeHTML(b.name)}: ${memory}protect ${money(b.currentCheckReserve)} from this check toward ${money(b.amount)} due ${due} (${b.paychecksRemaining} paycheck${b.paychecksRemaining===1?'':'s'} including this one).`;
+    return `${escapeHTML(b.name)}: ${memory}protect ${money(b.currentCheckReserve)} from from this paycheck toward ${money(b.amount)} due ${due} (${b.paychecksRemaining} paycheck${b.paychecksRemaining===1?'':'s'} including this one).`;
   }).join(' ')
 }
 function recommendation(p){
-  if(!p.paycheck)return'Enter your check, next payday, and bills. I’ll prioritize the money automatically.';
+  if(!p.paycheck)return'Enter your paycheck, next payday, and bills. I’ll prioritize the money automatically.';
   if(p.shortfall>0){const essentials=p.dueNowBills.filter(b=>b.priority==='essential').map(b=>b.name).slice(0,3).join(', ');return`This payday is ${money(p.shortfall)} short before future reserves. Protect ${essentials||'housing, utilities, transportation, and insurance'} first. Pause savings and extra debt payments if needed, reduce flexible spending to $0.00, and contact lower-priority billers before the due date.`}
   const why=reserveExplanation(p);
-  if(p.reserveShortfall>0)return`Your immediate bills are covered, but this check cannot fully fund the ${money(p.reserveTarget)} future-bill reserve I recommend. Protect ${money(p.reserve)} now and keep flexible spending at ${money(p.safeToSpend)}. ${why} Savings and extra debt should stay behind this reserve until the gap is covered.`;
-  if(p.upcomingBills.length)return`Your immediate bills are covered. I recommend protecting ${money(p.reserve)} from this check for future bills before treating the rest as available. ${why} Then move ${money(p.savings)} to ${p.savingsGoalTarget?.name||'savings'}${p.debtPayment?`, send ${money(p.debtPayment)} to ${p.targetDebt?.name||'debt'}`:''}. You have already recorded ${money(p.expenseTotal)} in flexible expenses this cycle. Your safe-to-spend amount is ${money(p.safeToSpend)}.`;
-  return`Pay ${money(p.payNow)} now. No future-bill reserve is needed inside your current look-ahead window, so move ${money(p.savings)} to ${p.savingsGoalTarget?.name||'savings'}${p.debtPayment?`, send ${money(p.debtPayment)} to ${p.targetDebt?.name||'debt'}`:''}, and keep flexible spending at or below ${money(p.safeToSpend)} until payday.`
+  if(p.reserveShortfall>0)return`Your immediate bills are covered, but this paycheck cannot fully fund the ${money(p.reserveTarget)} money saved for later bills that I recommend. Protect ${money(p.reserve)} now and keep flexible spending at ${money(p.safeToSpend)}. ${why} Savings and extra debt should stay behind that until the gap is covered.`;
+  if(p.upcomingBills.length)return`Your immediate bills are covered. I recommend saving ${money(p.reserve)} from this paycheck for later bills before treating the rest as available. ${why} Then move ${money(p.savings)} to ${p.savingsGoalTarget?.name||'savings'}${p.debtPayment?`, send ${money(p.debtPayment)} to ${p.targetDebt?.name||'debt'}`:''}. You have already recorded ${money(p.expenseTotal)} in flexible expenses this paycheck. Your safe to spend amount is ${money(p.safeToSpend)}.`;
+  return`Pay ${money(p.payNow)} now. No money needs saving for later bills in the next few days, so move ${money(p.savings)} to ${p.savingsGoalTarget?.name||'savings'}${p.debtPayment?`, send ${money(p.debtPayment)} to ${p.targetDebt?.name||'debt'}`:''}, and keep flexible spending at or below ${money(p.safeToSpend)} until payday.`
 }
 function experiment(p){if(!p.paycheck)return{title:'Build your first payday plan',text:'Add a paycheck and approve Dexx’s recommendation.',progress:0};if(!data.approvedPlan)return{title:'Approve the plan',text:`Review the plan and protect ${money(p.savings)} for savings.`,progress:35};const target=Math.max(20,Math.min(p.safeToSpend*.2,75));return{title:`No-spend boost: save an extra ${money(target)}`,text:`Stay under ${money(p.safeToSpend)} in flexible spending and review your bills by Wednesday.`,progress:data.missions.spending&&data.missions.bills?100:data.missions.spending||data.missions.bills?70:50}}
 
@@ -2622,7 +2622,7 @@ function labReadinessIntelligence(){
   const next=missing[0]||(!areas.spending?'spending':'');
   let accuracy='Strong';
   let accuracyText='Your core money setup is complete.';
-  if(!areas.bills){accuracy='Limited';accuracyText='Bills are missing, so safe-to-spend and forecasts should be treated as estimates.';}
+  if(!areas.bills){accuracy='Limited';accuracyText='Bills are missing, so safe to spend and forecasts should be treated as estimates.';}
   else if(!areas.debt){accuracy='Partial';accuracyText='Debt is not confirmed, so minimum payments may be missing from your financial picture.';}
   else if(!areas.savings){accuracy='Partial';accuracyText='Savings setup is incomplete, so Dexx cannot fully connect your goals to the plan.';}
   return {...state,missing,labels,next,accuracy,accuracyText,skipped};
@@ -2658,34 +2658,34 @@ function moneyJourneyState(c){
   let landingState='locked',landingBadge='LOCKED',landingNote='Unlocks after a payday plan is approved.';
   if(plan&&(funded||partlyFunded)){landingState='done';landingBadge='COMPLETE';landingNote=partlyFunded?`First half ${money(actual)} confirmed as landed.`:`${money(actual)} paycheck confirmed as landed.`}
   else if(plan&&preview){landingState='done';landingBadge='COMPLETE';landingNote=`${money(paydayReconciliationPreview.actual)} entered as the actual deposit.`}
-  else if(plan&&beforePayday){landingNote=`Waiting for ${dateText(payDate,{month:'short',day:'numeric'})}. Planned money stays blocked until then.`;landingBadge=dateText(payDate,{month:'short',day:'numeric'}).toUpperCase()}
+  else if(plan&&beforePayday){landingNote=`Waiting for ${dateText(payDate,{month:'short',day:'numeric'})}. Planned money is not available yet.`;landingBadge=dateText(payDate,{month:'short',day:'numeric'}).toUpperCase()}
   else if(paydayReady){landingState='current';landingBadge='READY NOW';landingNote='Enter the amount that actually reached your account.'}
   add('landing','Paycheck lands',landingNote,landingState,landingBadge);
 
   /* 4.4.0.6 split paycheck: the second half lands on its own day. Only
-     added when a split check exists — single-earner journeys keep 7 steps. */
+     added when a split paycheck exists — single-earner journeys keep 7 steps. */
   if(splitMain){
-    let s2State='locked',s2Badge=splitDate?dateText(splitDate,{month:'short',day:'numeric'}).toUpperCase():'LOCKED',s2Note=splitDate?`Second half lands ${dateText(splitDate,{month:'short',day:'numeric'})}. The plan already counts it; funding follows when it lands.`:'Second half of your check.';
+    let s2State='locked',s2Badge=splitDate?dateText(splitDate,{month:'short',day:'numeric'}).toUpperCase():'LOCKED',s2Note=splitDate?`Second half lands ${dateText(splitDate,{month:'short',day:'numeric'})}. The plan already counts it; funding follows when it lands.`:'Second half of your paycheck.';
     if(splitReceived){s2State='done';s2Badge='COMPLETE';s2Note=`Second half ${money(splitReceived.amount)} confirmed as landed.`}
     else if(splitPartDue){s2State='current';s2Badge='READY NOW';s2Note=`Second half landed ${dateText(splitDate,{month:'short',day:'numeric'})}. Confirm it so Dexx funds the rest.`}
     add('landing2','Second half lands',s2Note,s2State,s2Badge);
   }
 
   let reconcileState='locked',reconcileBadge='LOCKED',reconcileNote='Unlocks after the actual paycheck amount is entered.';
-  if(funded){reconcileState='done';reconcileBadge='COMPLETE';reconcileNote=`Actual vs. planned paycheck was reconciled before funding${Number(plan?.paycheckVariance||0)?` · ${Number(plan.paycheckVariance)>0?'+':''}${money(Number(plan.paycheckVariance))} variance`:''}.`}
-  else if(splitPartDue){reconcileState='current';reconcileBadge='CURRENT';reconcileNote='First half reconciled. Confirm the second half when it lands to finish.'}
-  else if(preview){reconcileState='current';reconcileBadge='CURRENT';reconcileNote='Review Dexx’s recalculated protection and safe-to-spend before activation.'}
+  if(funded){reconcileState='done';reconcileBadge='COMPLETE';reconcileNote=`Actual and planned paycheck were checked before funding${Number(plan?.paycheckVariance||0)?` · ${Number(plan.paycheckVariance)>0?'+':''}${money(Number(plan.paycheckVariance))} difference`:''}.`}
+  else if(splitPartDue){reconcileState='current';reconcileBadge='CURRENT';reconcileNote='First half confirmed. Confirm the second half when it lands to finish.'}
+  else if(preview){reconcileState='current';reconcileBadge='CURRENT';reconcileNote='Review Dexx’s recalculated money saved for later bills and safe to spend before you activate it.'}
   add('reconcile','Confirm what actually landed',reconcileNote,reconcileState,reconcileBadge);
 
-  add('protect','Protect the money',funded?`${money(protectedTotal)} in approved protection is now funded.`:partlyFunded?`First half's protection is funded; the rest funds when the second half lands.`:'Reserve, savings, bills, and debt moves stay scheduled until reconciliation is approved.',funded?'done':partlyFunded?'current':'locked',funded?'COMPLETE':partlyFunded?'PARTLY FUNDED':'LOCKED');
-  add('runway','Safe-to-spend goes live',cycleEnded?'This paycheck runway is complete.':liveRunway?`${money(c.safeToSpend)} remains safe through ${nextPay?dateText(nextPay,{month:'short',day:'numeric'}):'next payday'}.`:'Unlocks only after the real paycheck is reconciled and protection is funded.',cycleEnded?'done':liveRunway?'current':'locked',cycleEnded?'COMPLETE':liveRunway?'ACTIVE':'LOCKED');
-  add('next','Next payday cycle',cycleEnded?'Review the finished cycle and build the next paycheck plan.':nextPay?`Upcoming ${dateText(nextPay,{month:'short',day:'numeric'})}. The next cycle stays blocked until this one reaches payday.`:'Dexx will schedule the next cycle after payday dates are known.',cycleEnded?'current':'locked',cycleEnded?'CURRENT':nextPay?dateText(nextPay,{month:'short',day:'numeric'}).toUpperCase():'LOCKED');
+  add('protect','Protect the money',funded?`${money(protectedTotal)} approved for bills is now set aside.`:partlyFunded?`First half's money for bills is set aside; the rest is set aside when the second half lands.`:'Money saved for later bills, savings, bills, and debt moves stay scheduled until you confirm your paycheck.',funded?'done':partlyFunded?'current':'locked',funded?'COMPLETE':partlyFunded?'PARTLY FUNDED':'LOCKED');
+  add('runway','Safe to spend goes live',cycleEnded?'This paycheck is complete.':liveRunway?`${money(c.safeToSpend)} remains safe through ${nextPay?dateText(nextPay,{month:'short',day:'numeric'}):'next payday'}.`:'Unlocks after you confirm your paycheck and money for bills is set aside.',cycleEnded?'done':liveRunway?'current':'locked',cycleEnded?'COMPLETE':liveRunway?'ACTIVE':'LOCKED');
+  add('next','Next paycheck',cycleEnded?'Review the finished paycheck and build the next paycheck plan.':nextPay?`Upcoming ${dateText(nextPay,{month:'short',day:'numeric'})}. The next paycheck starts after this one reaches payday.`:'Dexx will schedule the next paycheck after payday dates are known.',cycleEnded?'current':'locked',cycleEnded?'CURRENT':nextPay?dateText(nextPay,{month:'short',day:'numeric'}).toUpperCase():'LOCKED');
 
   const current=steps.find(x=>x.state==='current')||steps.find(x=>x.state==='locked')||steps[steps.length-1];
   return {steps,current,plan,payDate,nextPay,funded,partlyFunded,beforePayday,paydayReady,preview,cycleEnded,liveRunway,readiness};
 }
 function renderMoneyJourney(c){
-  /* Task 2 (v4.5.0): the WHAT'S NEXT journey card is off Home; this
+  /* Task 2 (v4.5.0): the next-step card is off Home; this
      renderer now only fills Your next step, so it must not bail when
      moneyJourneyCard/moneyJourneyList are absent. */
   const host=$('moneyJourneyList'),action=$('moneyJourneyAction');
@@ -2695,22 +2695,22 @@ function renderMoneyJourney(c){
   const completed=j.steps.filter(x=>x.state==='done').length;
   const set=(id,value)=>{if($(id))$(id).textContent=value};
   set('moneyJourneyStatus',j.current?.state==='locked'?`${completed} complete · waiting`:`Step ${Math.max(1,j.steps.indexOf(j.current)+1)} of ${j.steps.length}`);
-  set('moneyJourneyNextTitle',j.current?.title||'Money journey ready');
-  set('moneyJourneyNextText',j.current?.note||'Dexx will keep this journey updated as your money cycle changes.');
+  set('moneyJourneyNextTitle',j.current?.title||'Your payday plan');
+  set('moneyJourneyNextText',j.current?.note||'Dexx will keep this updated as your paycheck changes.');
   action.disabled=false;action.removeAttribute('data-go');action.removeAttribute('data-journey-scroll');
   if(!j.readiness.requiredReady){action.textContent='COMPLETE ESSENTIAL SETUP';action.dataset.go='start'}
-  /* 4.4 missing-check guidance: no approved plan AND no main paycheck means
+  /* 4.4 missing-paycheck guidance: no approved plan AND no main paycheck means
      the plan cannot build yet. Say so plainly and send the user straight to
-     the check-details form instead of the planner, where approval is blocked
-     with only "Enter your paycheck first." Read-only: no save, no state change. */
-  else if(!j.plan&&!c.paycheck){action.textContent='ENTER YOUR CHECK';action.dataset.go='budget';action.dataset.journeyScroll='check';set('moneyJourneyNextTitle','Your main check is missing');set('moneyJourneyNextText','Your bills and other incomes are saved, but Dexx cannot build a plan without your main paycheck amount. Enter it and the plan builds from what you already entered.')}
-  else if(!j.plan){action.textContent='BUILD PAYDAY PLAN';action.dataset.go='budget';action.dataset.journeyScroll='plan'}
+     the paycheck-details form instead of the planner, where approval is blocked
+     with only "Enter paycheck first." Read-only: no save, no state change. */
+  else if(!j.plan&&!c.paycheck){action.textContent='ENTER PAYCHECK';action.dataset.go='budget';action.dataset.journeyScroll='check';set('moneyJourneyNextTitle','Your main paycheck is missing');set('moneyJourneyNextText','Your bills and other paychecks are saved, but Dexx cannot build a plan without your main paycheck amount. Enter it and the plan builds from what you already entered.')}
+  else if(!j.plan){action.textContent='BUILD MY PLAN';action.dataset.go='budget';action.dataset.journeyScroll='plan'}
   else if(j.beforePayday){action.textContent=`PAYCHECK LANDS ${dateText(j.payDate,{month:'short',day:'numeric'}).toUpperCase()}`;action.disabled=true}
   else if(j.partlyFunded&&j.current?.id==='landing2'){action.textContent='CONFIRM SECOND HALF';action.dataset.go='budget';action.dataset.journeyScroll='incomes'}
-  else if(j.partlyFunded){action.textContent='OPEN PAYDAY';action.dataset.go='budget';action.dataset.journeyScroll='execution'}
-  else if(!j.funded){action.textContent=j.preview?'REVIEW RECONCILIATION':'CONFIRM ACTUAL PAYCHECK';action.dataset.go='budget';action.dataset.journeyScroll='execution'}
+  else if(j.partlyFunded){action.textContent='OPEN PLAN';action.dataset.go='budget';action.dataset.journeyScroll='execution'}
+  else if(!j.funded){action.textContent=j.preview?'REVIEW UPDATED PLAN':'CONFIRM ACTUAL PAYCHECK';action.dataset.go='budget';action.dataset.journeyScroll='execution'}
   else if(j.cycleEnded){action.textContent='START NEXT PAYCHECK';action.dataset.go='budget';action.dataset.journeyScroll='next'}
-  else{action.textContent='OPEN PAYDAY';action.dataset.go='budget';action.dataset.journeyScroll='execution'}
+  else{action.textContent='OPEN PLAN';action.dataset.go='budget';action.dataset.journeyScroll='execution'}
 }
 
 function renderLabReadinessIntelligence(){
@@ -2737,30 +2737,30 @@ function renderLabBriefing(c){
   const paycheck=Math.max(0,Number(plan?.paycheck??data.paycheck)||0),protectedTotal=plan?Math.max(0,Number(plan.protected||0)):Math.max(0,Number(c.payNow||0)+Number(c.reserve||0)+Number(c.savings||0)+Number(c.debtPayment||0)),plannedSafe=plan?Math.max(0,Number(plan.safeToSpend||0)):Math.max(0,Number(c.safeToSpend||0));
   const funded=!!plan&&planFundingStatus(plan)==='funded',beforeCycle=!!(plan&&payDate&&today<payDate),paydayWaiting=!!(plan&&!funded&&payDate&&today>=payDate),liveCycle=!!(plan&&funded&&payDate&&nextPay&&today>=payDate&&today<nextPay),endedCycle=!!(plan&&funded&&nextPay&&today>=nextPay);
   const set=(id,value)=>{if($(id))$(id).textContent=value};
-  set('labProtectedMoney',money(protectedTotal));set('labProtectedLabel',plan&&!funded?'PLANNED PROTECTED':'PROTECTED');set('labCheckMoney',money(paycheck));set('labCheckNote',paycheck&&payDate?`${funded?'Confirmed':'Planned'} ${dateText(payDate,{month:'short',day:'numeric'})}`:'No check planned');
+  set('labProtectedMoney',money(protectedTotal));set('labProtectedLabel',plan&&!funded?'PLANNED PROTECTED':'PROTECTED');set('labCheckMoney',money(paycheck));set('labCheckNote',paycheck&&payDate?`${funded?'Confirmed':'Planned'} ${dateText(payDate,{month:'short',day:'numeric'})}`:'No paycheck planned');
   if(beforeCycle){
     set('labBriefingStatus','Upcoming payday');set('labBriefingTitle',`${money(paycheck)} payday plan ready for ${dateText(payDate,{month:'short',day:'numeric'})}.`);set('labBriefingCopy','Planned money is not money available today. Payday will unlock check-in, not automatically create money.');
-    set('labTodayLabel','AVAILABLE TODAY');set('labTodayMoney',money(Math.max(0,Number(data.currentBalance)||0)));set('labTodayNote','Current available balance before payday');set('labCheckLabel','PLANNED CHECK');set('labSafeLabel','PLANNED SAFE TO SPEND');set('labSafeMoney',money(plannedSafe));set('labSafeNote',nextPay?`Planned for ${dateText(payDate,{month:'short',day:'numeric'})} → ${dateText(nextPay,{month:'short',day:'numeric'})}`:'Starts after confirmation');set('labNextMoveTitle','Wait for payday check-in');set('labNextMoveText',`${money(plannedSafe)} remains planned. Dexx will ask what actually landed before anything becomes live.`);
+    set('labTodayLabel','AVAILABLE TODAY');set('labTodayMoney',money(Math.max(0,Number(data.currentBalance)||0)));set('labTodayNote','Current available balance before payday');set('labCheckLabel','PLANNED PAYCHECK');set('labSafeLabel','PLANNED SAFE TO SPEND');set('labSafeMoney',money(plannedSafe));set('labSafeNote',nextPay?`Planned for ${dateText(payDate,{month:'short',day:'numeric'})} → ${dateText(nextPay,{month:'short',day:'numeric'})}`:'Starts after confirmation');set('labNextMoveTitle','Wait for payday check-in');set('labNextMoveText',`${money(plannedSafe)} remains planned. Dexx will ask what actually landed before anything becomes live.`);
   }else if(paydayWaiting){
     set('labBriefingStatus','Payday check-in');set('labBriefingTitle','Payday is here — confirm what actually landed.');set('labBriefingCopy',`The ${money(paycheck)} plan is still planned money. Dexx will not assume the deposit arrived just because the date did.`);
-    set('labTodayLabel','AVAILABLE TODAY');set('labTodayMoney',money(Math.max(0,Number(data.currentBalance)||0)));set('labTodayNote','Confirmed money available before this paycheck');set('labCheckLabel','PLANNED CHECK');set('labSafeLabel','PLANNED SAFE TO SPEND');set('labSafeMoney',money(plannedSafe));set('labSafeNote','Locked until actual paycheck reconciliation');set('labNextMoveTitle','Confirm the actual paycheck');set('labNextMoveText','Open Payday, enter the amount that actually reached your account, review the recalculated plan, then activate the live cycle.');
+    set('labTodayLabel','AVAILABLE TODAY');set('labTodayMoney',money(Math.max(0,Number(data.currentBalance)||0)));set('labTodayNote','Confirmed money available before this paycheck');set('labCheckLabel','PLANNED PAYCHECK');set('labSafeLabel','PLANNED SAFE TO SPEND');set('labSafeMoney',money(plannedSafe));set('labSafeNote','Locked until you confirm your paycheck');set('labNextMoveTitle','Confirm the actual paycheck');set('labNextMoveText','Open plan, enter the amount that actually reached your account, review the recalculated plan, then activate the live paycheck.');
   }else if(liveCycle){
-    const r=weeklyRunwayState(c);set('labBriefingStatus','Live paycheck cycle');set('labBriefingTitle',`Your ${dateText(payDate,{month:'short',day:'numeric'})} payday is confirmed and live.`);set('labBriefingCopy','This view reflects the confirmed paycheck cycle, recorded spending, and money still safe to use.');set('labTodayLabel','SAFE TO SPEND TODAY');set('labTodayMoney',money(Math.max(0,Number(c.safeToSpend)||0)));set('labTodayNote',nextPay?`Safe through ${dateText(nextPay,{month:'short',day:'numeric'})}`:'Current cycle');set('labCheckLabel','CONFIRMED CHECK');set('labSafeLabel','SPENT THIS CYCLE');set('labSafeMoney',money(Math.max(0,Number(c.expenseTotal)||0)));set('labSafeNote',r?`${r.status} · ${money(r.daily)}/day runway`:'Recorded flexible spending');set('labNextMoveTitle',r?.status==='Spending too fast'||r?.status==='Watch spending'?'Slow flexible spending':'Follow the live pace coach');set('labNextMoveText',r?.actionText||`Keep expenses inside the ${money(c.safeToSpend)} safe-to-spend amount until next payday.`);
+    const r=weeklyRunwayState(c);set('labBriefingStatus','Live paycheck');set('labBriefingTitle',`Your ${dateText(payDate,{month:'short',day:'numeric'})} payday is confirmed and live.`);set('labBriefingCopy','This view reflects the confirmed paycheck, recorded spending, and money still safe to use.');set('labTodayLabel','SAFE TO SPEND TODAY');set('labTodayMoney',money(Math.max(0,Number(c.safeToSpend)||0)));set('labTodayNote',nextPay?`Safe through ${dateText(nextPay,{month:'short',day:'numeric'})}`:'This paycheck');set('labCheckLabel','CONFIRMED PAYCHECK');set('labSafeLabel','SPENT THIS PAYCHECK');set('labSafeMoney',money(Math.max(0,Number(c.expenseTotal)||0)));set('labSafeNote',r?`${r.status} · ${money(r.daily)}/day pace`:'Recorded flexible spending');set('labNextMoveTitle',r?.status==='Spending too fast'||r?.status==='Watch spending'?'Slow flexible spending':'Follow the live pace coach');set('labNextMoveText',r?.actionText||`Keep expenses inside the ${money(c.safeToSpend)} safe to spend amount until next payday.`);
   }else if(endedCycle){
-    set('labBriefingStatus','Cycle complete');set('labBriefingTitle','This paycheck cycle has reached its next payday.');set('labBriefingCopy','The old confirmed plan stays in history, but Dexx needs the next real check to build a fresh runway.');set('labTodayLabel','AVAILABLE TODAY');set('labTodayMoney',money(Math.max(0,Number(data.currentBalance)||0)));set('labTodayNote','Enter the new check to refresh the Lab');set('labCheckLabel','LAST CONFIRMED CHECK');set('labSafeLabel','LAST SAFE TO SPEND');set('labSafeMoney',money(plannedSafe));set('labSafeNote','Previous confirmed cycle');set('labNextMoveTitle','Start the next paycheck cycle');set('labNextMoveText','Prepare the next plan. The next payday date can be expected, but the amount stays unknown until the real deposit is confirmed.');
+    set('labBriefingStatus','Paycheck complete');set('labBriefingTitle','This paycheck has reached its next payday.');set('labBriefingCopy','The old confirmed plan stays in history, but Dexx needs the next real paycheck to build a fresh plan.');set('labTodayLabel','AVAILABLE TODAY');set('labTodayMoney',money(Math.max(0,Number(data.currentBalance)||0)));set('labTodayNote','Enter the new paycheck to refresh your plan');set('labCheckLabel','LAST CONFIRMED PAYCHECK');set('labSafeLabel','LAST SAFE TO SPEND');set('labSafeMoney',money(plannedSafe));set('labSafeNote','Previous confirmed paycheck');set('labNextMoveTitle','Start next paycheck');set('labNextMoveText','Prepare the next plan. The next payday date can be expected, but the amount stays unknown until the real deposit is confirmed.');
   }else{
-    set('labBriefingStatus',paycheck?'Plan not approved':'Setup needed');set('labBriefingTitle',paycheck?'Your next check is entered — finish the plan.':'Set up your next payday.');set('labBriefingCopy','Dexx connects paycheck, bills, reserves, savings, debt, and spending only after the plan is built and reality is confirmed.');set('labTodayLabel','AVAILABLE TODAY');set('labTodayMoney',money(Math.max(0,Number(data.currentBalance)||0)));set('labTodayNote','Current available balance');set('labCheckLabel',paycheck?'ENTERED CHECK':'UPCOMING CHECK');set('labSafeLabel','ESTIMATED SAFE TO SPEND');set('labSafeMoney',paycheck?money(plannedSafe):'$0.00');set('labSafeNote','Not live money');set('labNextMoveTitle',paycheck?'Review and approve the payday plan':'Enter your next check');set('labNextMoveText',paycheck?'Review Dexx’s allocations before payday check-in.':'Start in Payday. Planned money stays separate from money available today.');
+    set('labBriefingStatus',paycheck?'Plan not approved':'Setup needed');set('labBriefingTitle',paycheck?'Your next paycheck is entered — finish the plan.':'Set up your next payday.');set('labBriefingCopy','Dexx connects your paycheck, bills, later bills, savings, debt, and spending only after the plan is built and reality is confirmed.');set('labTodayLabel','AVAILABLE TODAY');set('labTodayMoney',money(Math.max(0,Number(data.currentBalance)||0)));set('labTodayNote','Current available balance');set('labCheckLabel',paycheck?'ENTERED PAYCHECK':'UPCOMING PAYCHECK');set('labSafeLabel','ESTIMATED SAFE TO SPEND');set('labSafeMoney',paycheck?money(plannedSafe):'$0.00');set('labSafeNote','Not live money');set('labNextMoveTitle',paycheck?'Review and approve the payday plan':'Enter your next paycheck');set('labNextMoveText',paycheck?'Review Dexx’s amounts before payday check-in.':'Start in Payday. Planned money stays separate from money available today.');
   }
   const readiness=labReadinessIntelligence(),accuracy=$('labPlanAccuracy');if(accuracy){accuracy.classList.toggle('warning',readiness.accuracy!=='Strong');accuracy.querySelector('strong').textContent=`${readiness.accuracy.toUpperCase()} PLAN ACCURACY`;accuracy.querySelector('span').textContent=readiness.accuracyText;}
 }
 
-function confidence(p){let level='LOW',pct=25,text='Complete your profile and enter a paycheck.';if(p.paycheck&&p.shortfall===0){level='MEDIUM';pct=65;text='Immediate bills are covered, but review reserves and savings.'}if(p.paycheck&&p.shortfall===0&&p.reserveShortfall===0&&p.savings>0){level='HIGH';pct=100;text='Bills, upcoming reserves and savings are protected.'}return{level,pct,text}}
+function confidence(p){let level='LOW',pct=25,text='Complete your details and enter a paycheck.';if(p.paycheck&&p.shortfall===0){level='MEDIUM';pct=65;text='Immediate bills are covered, but review reserves and savings.'}if(p.paycheck&&p.shortfall===0&&p.reserveShortfall===0&&p.savings>0){level='HIGH';pct=100;text='Bills, upcoming reserves and savings are protected.'}return{level,pct,text}}
 function renderTimeline(c){
   const host=$('financialTimeline');if(!host)return;host.replaceChildren();const events=[];
   const plan=data.approvedPlan,funded=!!plan&&planFundingStatus(plan)==='funded';
   if(c.paycheck){const d=dateAtNoon(plan?.payDate||data.payDate)||c.today;events.push({date:d,label:funded?'Paycheck confirmed':'Planned paycheck',amount:c.paycheck,type:funded?'income':'planned'});}
   if(c.savings&&funded)events.push({date:c.today,label:'Savings',amount:-c.savings,type:'saving'});
-  c.currentExpenses.forEach(x=>events.push({date:dateAtNoon(x.date)||c.today,label:x.name,amount:-x.amount,type:'expense'}));c.dueNowBills.forEach(b=>events.push({date:dateAtNoon(b.date)||c.today,label:b.name,amount:-Number(b.amount||0),type:'bill'}));c.upcomingBills.forEach(b=>events.push({date:dateAtNoon(b.date),label:`${funded?'Protected for':'Plan reserve for'} ${escapeHTML(b.name)}`,amount:-Number(b.currentCheckReserve||0),type:'reserve'}));events.push({date:c.nextPay,label:'Next payday date',amount:0,type:'payday'});
+  c.currentExpenses.forEach(x=>events.push({date:dateAtNoon(x.date)||c.today,label:x.name,amount:-x.amount,type:'expense'}));c.dueNowBills.forEach(b=>events.push({date:dateAtNoon(b.date)||c.today,label:b.name,amount:-Number(b.amount||0),type:'bill'}));c.upcomingBills.forEach(b=>events.push({date:dateAtNoon(b.date),label:`${funded?'Protected for':'Saved for'} ${escapeHTML(b.name)}`,amount:-Number(b.currentCheckReserve||0),type:'reserve'}));events.push({date:c.nextPay,label:'Next payday date',amount:0,type:'payday'});
   events.filter(e=>dateAtNoon(e.date)).sort((a,b)=>dateAtNoon(a.date)-dateAtNoon(b.date)).slice(0,8).forEach(e=>{const row=document.createElement('div');row.className='timeline-row';row.innerHTML=`<div><strong>${dateText(e.date,{weekday:'short',month:'short',day:'numeric'})}</strong><span>${escapeHTML(e.label)}</span></div><b>${e.amount?money(e.amount):'Coming up'}</b>`;host.append(row)});if(!events.length)host.innerHTML='<div class="empty-copy">Add your paycheck and bills to build the week ahead.</div>';
 }
 
@@ -2793,7 +2793,7 @@ function renderGuidedSetup(){
   if($('setupNextPayday'))$('setupNextPayday').value=setup.nextPayday||data.payDate||'';
   /* Task 4 (v4.5.0): the Start Here meter counts only the 2 essentials,
      so optional bills/debt/savings/spending never read as incomplete-
-     required. state.percent (all 6 areas) still drives LAB DETAILS. */
+     required. state.percent (all 6 areas) still drives YOUR NUMBERS. */
   const essentialsDone=2-state.requiredRemaining;
   if($('setupReadinessBar'))$('setupReadinessBar').style.width=`${essentialsDone/2*100}%`;
   set('setupReadinessPercent',`${essentialsDone} of 2 essentials done`);
@@ -2816,7 +2816,7 @@ function renderGuidedSetup(){
   });
   const rows=[
     ['Money available today',areas.money,'Required',areas.money?money(data.currentBalance):'Confirm even if the balance is $0.00'],
-    ['Income & next payday',areas.income,'Required',areas.income?`${money(setup.expectedPaycheck||data.paycheck)} expected · ${dateText(setup.nextPayday||data.payDate,{month:'short',day:'numeric'})}`:'Add pay frequency, expected check, and next payday'],
+    ['Income & next payday',areas.income,'Required',areas.income?`${money(setup.expectedPaycheck||data.paycheck)} expected · ${dateText(setup.nextPayday||data.payDate,{month:'short',day:'numeric'})}`:'Add pay frequency, expected paycheck, and next payday'],
     ['Recurring bills',areas.bills,'Recommended',areas.bills?`${billDefinitions().length} bill${billDefinitions().length===1?'':'s'} saved`:(skipped.bills?'Skipped for now':'Makes bill protection and forecasts more accurate')],
     ['Debt',areas.debt,'Recommended',areas.debt?(data.confirmedNoDebt===true?'Confirmed no debt to track':`${debtDefinitions().length} account${debtDefinitions().length===1?'':'s'} saved`):(skipped.debt?'Skipped for now':'Helps Dexx plan minimums and extra payoff')],
     ['Savings',areas.savings,'Recommended',areas.savings?`${savingsGoalDefinitions().length} goal${savingsGoalDefinitions().length===1?'':'s'} saved`:(skipped.savings?'Skipped for now':'Helps Dexx protect progress before spending')],
@@ -2827,13 +2827,13 @@ function renderGuidedSetup(){
   const next=missingRecommended[0];
   const guidance=!state.requiredReady?'Start with money available today and your income/payday. Those two essentials unlock the Lab.':next==='bills'?'Your essentials are ready. Add recurring bills next so Dexx knows what must be protected.':next==='debt'?'Bills are in. Add debt next so Dexx can account for minimums and payoff progress.':next==='savings'?'Add savings goals next so Dexx can protect progress before flexible spending.':'Your core setup is strong. Spending history is optional and can be added as you use the Lab.';
   set('setupDexxRecommendation',guidance);
-  const enter=$('setupEnterLab');if(enter){enter.disabled=!state.requiredReady;enter.textContent=state.requiredReady?'ENTER MY LAB — FINISH LATER':'COMPLETE ESSENTIALS FIRST';enter.classList.toggle('primary',state.requiredReady)}
+  const enter=$('setupEnterLab');if(enter){enter.disabled=!state.requiredReady;enter.textContent=state.requiredReady?'OPEN MY LAB — FINISH LATER':'COMPLETE ESSENTIALS FIRST';enter.classList.toggle('primary',state.requiredReady)}
   const cont=$('setupContinueRecommended');if(cont){cont.textContent=!state.requiredReady?'FINISH REQUIRED SETUP':next?`ADD ${next.toUpperCase()} NEXT`:'SETUP LOOKS GOOD';cont.disabled=state.requiredReady&&!next;cont.classList.toggle('primary',!state.requiredReady)}
   set('setupFinalStatus',state.requiredReady?'Your Lab can open now. Recommended information can still be added before or after you enter.':'Complete the two required steps to enter your Lab. Bills, debt, savings, and spending can be added now or later.');
 }
-function renderProfile(){const p=data.profile||DEFAULTS.profile;const map={profileName:data.researcherName||'',payFrequency:p.payFrequency,paydayDay:String(p.paydayDay??5),incomePattern:p.incomePattern,recurringBillCount:p.recurringBillCount,financialStrategy:p.financialStrategy,profileSavingsRate:data.savingsRate||10,reserveDays:String(p.reserveDays||14)};Object.entries(map).forEach(([id,v])=>{if($(id))$(id).value=v});const fields=[data.researcherName,p.payFrequency,p.incomePattern,p.recurringBillCount,p.financialStrategy,data.savingsRate,p.reserveDays],pct=Math.round(fields.filter(v=>v!==''&&v!==null&&v!==undefined).length/fields.length*100);if($('profileCompletion'))$('profileCompletion').textContent=`${pct}% complete`;if($('profileReady'))$('profileReady').textContent=pct===100?'Ready for Payday':'Needs setup';if($('profileSummary'))$('profileSummary').innerHTML=`<div><span>PAY SCHEDULE</span><strong>${p.payFrequency||'weekly'}</strong></div><div><span>CHECK AMOUNT</span><strong>${p.incomePattern==='variable'?'Variable':'Steady'}</strong></div><div><span>BILLS SAVED</span><strong>${billDefinitions().length} saved</strong></div><div><span>STRATEGY</span><strong>${p.financialStrategy||'balanced'}</strong></div>`;renderBillManager()}
+function renderProfile(){const p=data.profile||DEFAULTS.profile;const map={profileName:data.researcherName||'',payFrequency:p.payFrequency,paydayDay:String(p.paydayDay??5),incomePattern:p.incomePattern,recurringBillCount:p.recurringBillCount,financialStrategy:p.financialStrategy,profileSavingsRate:data.savingsRate||10,reserveDays:String(p.reserveDays||14)};Object.entries(map).forEach(([id,v])=>{if($(id))$(id).value=v});const fields=[data.researcherName,p.payFrequency,p.incomePattern,p.recurringBillCount,p.financialStrategy,data.savingsRate,p.reserveDays],pct=Math.round(fields.filter(v=>v!==''&&v!==null&&v!==undefined).length/fields.length*100);if($('profileCompletion'))$('profileCompletion').textContent=`${pct}% complete`;if($('profileReady'))$('profileReady').textContent=pct===100?'Ready for Payday':'Needs setup';if($('profileSummary'))$('profileSummary').innerHTML=`<div><span>PAY SCHEDULE</span><strong>${p.payFrequency||'weekly'}</strong></div><div><span>PAYCHECK AMOUNT</span><strong>${p.incomePattern==='variable'?'Variable':'Steady'}</strong></div><div><span>BILLS SAVED</span><strong>${billDefinitions().length} saved</strong></div><div><span>STRATEGY</span><strong>${p.financialStrategy||'balanced'}</strong></div>`;renderBillManager()}
 function resetBillManagerForm(){if(!$('billManagerForm'))return;$('managerBillId').value='';$('managerBillName').value='';$('managerBillAmount').value='';$('managerBillDate').value='';$('managerBillFrequency').value='monthly';$('managerBillPriority').value='essential';$('managerBillAutopay').checked=false;$('saveManagedBill').textContent='SAVE RECURRING BILL';$('cancelBillEdit').hidden=true}
-function renderBillManager(){const host=$('managedBills');if(!host)return;const defs=billDefinitions(),estimate=Number(data.profile?.recurringBillCount)||0;if($('billManagerProgress'))$('billManagerProgress').textContent=`${defs.length} bill${defs.length===1?'':'s'} saved`;if($('billManagerEstimate'))$('billManagerEstimate').textContent=estimate?`Profile estimate: ${estimate} bill${estimate===1?'':'s'} — not a limit.`:'No bill limit.';host.replaceChildren();if(!defs.length){host.innerHTML='<div class="empty-copy">No recurring bills saved yet. Add your first bill above.</div>';return}defs.sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999')).forEach(b=>{const card=document.createElement('article');card.className='managed-bill';const freq={monthly:'Monthly',weekly:'Weekly',biweekly:'Every 2 weeks',once:'One time'}[b.frequency]||b.frequency;card.innerHTML=`<div class="managed-bill-main"><div><strong>${escapeHTML(b.name)}</strong><span>${freq} · ${b.priority}${b.autopay?' · Autopay':''}</span></div><b>${money(b.amount)}</b></div><div class="managed-bill-meta"><span>Next due ${b.dueDate?dateText(b.dueDate,{month:'short',day:'numeric',year:'numeric'}):'TBD'}</span><div><button type="button" data-edit-bill="${b.id}">Edit</button><button type="button" class="danger-link" data-delete-bill="${b.id}">Delete</button></div></div>`;host.append(card)})}
+function renderBillManager(){const host=$('managedBills');if(!host)return;const defs=billDefinitions(),estimate=Number(data.profile?.recurringBillCount)||0;if($('billManagerProgress'))$('billManagerProgress').textContent=`${defs.length} bill${defs.length===1?'':'s'} saved`;if($('billManagerEstimate'))$('billManagerEstimate').textContent=estimate?`Estimate in your details: ${estimate} bill${estimate===1?'':'s'} — not a limit.`:'No bill limit.';host.replaceChildren();if(!defs.length){host.innerHTML='<div class="empty-copy">No recurring bills saved yet. Add your first bill above.</div>';return}defs.sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999')).forEach(b=>{const card=document.createElement('article');card.className='managed-bill';const freq={monthly:'Monthly',weekly:'Weekly',biweekly:'Every 2 weeks',once:'One time'}[b.frequency]||b.frequency;card.innerHTML=`<div class="managed-bill-main"><div><strong>${escapeHTML(b.name)}</strong><span>${freq} · ${b.priority}${b.autopay?' · Autopay':''}</span></div><b>${money(b.amount)}</b></div><div class="managed-bill-meta"><span>Next due ${b.dueDate?dateText(b.dueDate,{month:'short',day:'numeric',year:'numeric'}):'TBD'}</span><div><button type="button" data-edit-bill="${b.id}">Edit</button><button type="button" class="danger-link" data-delete-bill="${b.id}">Delete</button></div></div>`;host.append(card)})}
 
 function resetDebtManagerForm(){if(!$('debtManagerForm'))return;$('managerDebtId').value='';$('managerDebtName').value='';$('managerDebtBalance').value='';$('managerDebtMinimum').value='';$('managerDebtDate').value='';$('managerDebtApr').value='';$('managerDebtLimit').value='';$('managerDebtStarting').value='';$('managerDebtType').value='credit-card';const debtMore=$('debtMoreOptions');if(debtMore)debtMore.open=false;$('saveManagedDebt').textContent='SAVE DEBT ACCOUNT';$('cancelDebtEdit').hidden=true}
 
@@ -2879,7 +2879,7 @@ function renderDebtManager(){
 }
 
 function renderHistory(){const host=$('planHistory');if(!host)return;host.replaceChildren();const list=[...approvedHistory()].reverse().slice(0,12);if(!list.length){host.innerHTML='<div class="empty-copy">Approved plans will appear here.</div>';return}list.forEach(h=>{const row=document.createElement('article');row.className='history-row';if(h.late){row.innerHTML=`<div><strong>${money(h.actualPaycheck)} confirmed late</strong><small>${dateText(historyDisplayDate(h),{month:'short',day:'numeric',year:'numeric'})}</small></div><span>Late check-in · counts toward Dexx income learning · nothing funded retroactively</span><button class="danger-link history-delete" type="button" data-delete-plan="${h.id||''}">Delete</button>`}else{row.innerHTML=`<div><strong>${money(h.paycheck)} payday</strong><small>${dateText(historyDisplayDate(h),{month:'short',day:'numeric',year:'numeric'})}</small></div><span>Spent ${money(h.spent)} · Saved ${money(h.savings)}${h.savingsContributions?.[0]?.name?` to ${escapeHTML(h.savingsContributions[0].name)}`:''} · Safe ${money(h.safeToSpend)}</span><button class="danger-link history-delete" type="button" data-delete-plan="${h.id||''}">Delete</button>`}host.append(row)})}
-/* 4.4 multi-main: the plan lists every main income by name so a two-earner
+/* 4.4 multi-main: the plan lists every other paycheck by name so a two-earner
    household sees both checks, not one paycheck plus "other income".
    Read-only: never marks anything received or funded. A non-anchor main
    shows as Expected until its receipt lands inside the current window,
@@ -2889,28 +2889,28 @@ function renderPlanMainIncomes(c){
   const today=dateAtNoon(new Date()),nextPay=c.nextPay||dateAtNoon(data.nextPayday);
   const inWindow=d=>{const x=dateAtNoon(d);return !!(x&&today&&nextPay&&x>=today&&x<nextPay)};
   const rows=[];
-  if(Number(data.paycheck||0)>0)rows.push(`<div class="plan-main-row"><div><strong>Main paycheck (anchor)</strong><small>${dateText(data.payDate,{month:'short',day:'numeric'})}</small></div><b>${money(data.paycheck)}</b></div>`);
+  if(Number(data.paycheck||0)>0)rows.push(`<div class="plan-main-row"><div><strong>Main paycheck</strong><small>${dateText(data.payDate,{month:'short',day:'numeric'})}</small></div><b>${money(data.paycheck)}</b></div>`);
   (Array.isArray(data.mainIncomes)?data.mainIncomes:[]).forEach(m=>{
     const received=(Array.isArray(m.received)?m.received:[]).find(r=>inWindow(r.date));
     if(m.splitOf==='anchor'){
-      if(received)rows.push(`<div class="plan-main-row received"><div><strong>${escapeHTML(m.name)}</strong><small>Second half of your check · received ${dateText(received.date,{month:'short',day:'numeric'})} · counts in this plan</small></div><b>${money(m.amount)}</b></div>`);
-      else rows.push(`<div class="plan-main-row"><div><strong>${escapeHTML(m.name)}</strong><small>Second half of your check · lands ${dateText(m.nextDate,{month:'short',day:'numeric'})} · counts in this plan</small></div><b>${money(m.amount)}</b></div>`);
+      if(received)rows.push(`<div class="plan-main-row received"><div><strong>${escapeHTML(m.name)}</strong><small>Second half of your paycheck · received ${dateText(received.date,{month:'short',day:'numeric'})} · counts in this plan</small></div><b>${money(m.amount)}</b></div>`);
+      else rows.push(`<div class="plan-main-row"><div><strong>${escapeHTML(m.name)}</strong><small>Second half of your paycheck · lands ${dateText(m.nextDate,{month:'short',day:'numeric'})} · counts in this plan</small></div><b>${money(m.amount)}</b></div>`);
       return;
     }
-    if(received)rows.push(`<div class="plan-main-row received"><div><strong>${escapeHTML(m.name)}</strong><small>Received ${dateText(received.date,{month:'short',day:'numeric'})} · pooled into this plan</small></div><b>${money(m.amount)}</b></div>`);
+    if(received)rows.push(`<div class="plan-main-row received"><div><strong>${escapeHTML(m.name)}</strong><small>Received ${dateText(received.date,{month:'short',day:'numeric'})} · added to this plan</small></div><b>${money(m.amount)}</b></div>`);
     else rows.push(`<div class="plan-main-row"><div><strong>${escapeHTML(m.name)}</strong><small>Expected ${dateText(m.nextDate,{month:'short',day:'numeric'})} · not funded yet</small></div><b>${money(m.amount)}</b></div>`);
   });
-  /* 4.4.0.6 split paycheck: show the full check (both parts) so the plan
+  /* 4.4.0.6 split paycheck: show the full paycheck (both parts) so the plan
      reads as one paycheck, not two incomes. */
-  if(c&&Number(c.splitPart||0)>0)rows.push(`<div class="plan-main-row"><div><strong>Full check (both parts)</strong><small>Part 1 + second half · planned together</small></div><b>${money(Number(c.combinedPaycheck||0))}</b></div>`);
-  host.innerHTML=rows.length?`<div class="section-head"><span>MAIN INCOMES</span></div>`+rows.join(''):'';
+  if(c&&Number(c.splitPart||0)>0)rows.push(`<div class="plan-main-row"><div><strong>Full paycheck (both parts)</strong><small>Part 1 + second half · planned together</small></div><b>${money(Number(c.combinedPaycheck||0))}</b></div>`);
+  host.innerHTML=rows.length?`<div class="section-head"><span>OTHER PAYCHECKS</span></div>`+rows.join(''):'';
 }
 var slHomeDayMap={};
 function rbReveal(el){if(!el||!el.closest)return el;let d=el.closest('details');while(d){d.open=true;const p=d.parentElement;d=p&&p.closest?p.closest('details'):null}return el}
 /* Overdue ask — Dexx asks "did this get paid?" when a bill's date has passed
    and it is still unpaid. Paid marks that occurrence paid (the plan
    recalculates and the money is freed). Not yet snoozes the ask for 7 days;
-   the bill stays overdue and stays in the next check's plan. */
+   the bill stays overdue and stays in the next paycheck's plan. */
 function overdueAskKey(occ){return `${occ.parentId||occ.id}|${occ.occurrenceDate||occ.date}`;}
 function renderOverdueAsk(c){
   var card=$('slOverdueAskCard'),host=$('slOverdueAskList');
@@ -2971,9 +2971,9 @@ function homeApprovalItems(c){
     const key=`savings:${goal.id}:${data.payDate||'none'}`;
     const st=state[key];
     const amount=Math.min(setAside,goal.target-goal.saved);
-    items.push({key,kind:'savings',title:`Set aside ${money(amount)} toward ${goal.name}`,amount,date:'',detail:`${money(goal.saved)} of ${money(goal.target)} saved so far. Dexx lined this up from this check.`,status:st?.status||'pending'});
+    items.push({key,kind:'savings',title:`Set aside ${money(amount)} toward ${goal.name}`,amount,date:'',detail:`${money(goal.saved)} of ${money(goal.target)} saved so far. Dexx lined this up from this paycheck.`,status:st?.status||'pending'});
   }else if(goal){
-    items.push({key:`savings-info:${goal.id}`,kind:'savings-info',title:`${goal.name}: ${money(goal.saved)} of ${money(goal.target)} saved`,amount:0,date:'',detail:'Dexx will calculate each set-aside once your check is in.',status:'info'});
+    items.push({key:`savings-info:${goal.id}`,kind:'savings-info',title:`${goal.name}: ${money(goal.saved)} of ${money(goal.target)} saved`,amount:0,date:'',detail:'Dexx will calculate each set-aside once your paycheck is in.',status:'info'});
   }
   /* Task 8 (v4.7.0): no plan item here — approving the plan is step 2's
      main button on Home, with the plan numbers shown above it. A second
@@ -3004,8 +3004,8 @@ function renderHomeDexxBriefing(c){
   if(next)lines.push(`Next up: ${next.name||'A bill'} — ${money(next.amount||0)} on ${next.date?dateText(next.date,{month:'short',day:'numeric'}):'TBD'}.`);
   lines.push(pending?`${pending} item${pending===1?' is':'s are'} waiting on your yes below.`:'Nothing waiting on your yes.');
   const safe=Math.max(0,Number(p.safeToSpend||0)),nextPay=p.nextPay||dateAtNoon(data.nextPayday);
-  lines.push(Number(p.paycheck||0)>0?`Safe-to-spend is ${money(safe)}${nextPay?` until ${dateText(nextPay,{month:'short',day:'numeric'})}`:''}.`:'Your check amount isn’t entered yet, so safe-to-spend is unknown.');
-  if(!billDefinitions().length&&!debtDefinitions().length&&!savingsGoalDefinitions().length)lines.push('Nothing entered yet — add your check in Payday and Dexx will build this briefing.');
+  lines.push(Number(p.paycheck||0)>0?`Safe to spend is ${money(safe)}${nextPay?` until ${dateText(nextPay,{month:'short',day:'numeric'})}`:''}.`:'Your paycheck amount isn’t entered yet, so safe to spend is unknown.');
+  if(!billDefinitions().length&&!debtDefinitions().length&&!savingsGoalDefinitions().length)lines.push('Nothing entered yet — add your paycheck in Payday and Dexx will build this briefing.');
   host.replaceChildren();
   lines.forEach(text=>{const row=document.createElement('div');row.className='home-dexx-line';row.textContent=text;host.append(row)});
 }
@@ -3107,8 +3107,8 @@ function renderHomeSavings(c){
   const next=goals.find(g=>g.target>0&&g.saved<g.target);
   const setAside=Math.max(0,Number(c.savings)||0);
   if(note){
-    if(next&&setAside>0)note.textContent=`Next set-aside Dexx lined up: ${money(Math.min(setAside,next.target-next.saved))} toward ${next.name} from this check. The money stays in your own bank savings account.`;
-    else if(next)note.textContent=`${next.name} still needs ${money(next.target-next.saved)}. Dexx will calculate each set-aside once your check is in. The money stays in your own bank savings account.`;
+    if(next&&setAside>0)note.textContent=`Next set-aside Dexx lined up: ${money(Math.min(setAside,next.target-next.saved))} toward ${next.name} from this paycheck. The money stays in your own bank savings account.`;
+    else if(next)note.textContent=`${next.name} still needs ${money(next.target-next.saved)}. Dexx will calculate each set-aside once your paycheck is in. The money stays in your own bank savings account.`;
     else note.textContent='Every goal is fully saved. The money stays in your own bank savings account.';
   }
   goals.forEach(g=>{
@@ -3169,18 +3169,18 @@ function renderRbHome(c){
   const planned=funding==='planned';
   const paycheck=Math.max(0,Number(p.paycheck||0));
   amount.textContent=money(p.safeToSpend||0);
-  $('rbHeroLabel').textContent=planned?'PLANNED SAFE-TO-SPEND':plan?'SAFE-TO-SPEND':paycheck?'ESTIMATED SAFE-TO-SPEND':'SAFE-TO-SPEND';
+  $('rbHeroLabel').textContent=planned?'PLANNED SAFE TO SPEND':plan?'SAFE TO SPEND':paycheck?'ESTIMATED SAFE TO SPEND':'SAFE TO SPEND';
   const nextPay=p.nextPay||dateAtNoon(data.nextPayday);
-  $('rbHeroUntil').textContent=paycheck&&nextPay?`Safe-to-spend until ${dateText(nextPay,{month:'short',day:'numeric'})}`:paycheck?'Safe-to-spend until your next payday':'Enter your next check to see your number.';
+  $('rbHeroUntil').textContent=paycheck&&nextPay?`Safe to spend until ${dateText(nextPay,{month:'short',day:'numeric'})}`:paycheck?'Safe to spend until your next payday':'Enter your next paycheck to see your number.';
   const ri=labReadinessIntelligence();
   const note=$('rbHeroNote');
-  if(!ri.areas.bills){note.textContent="Add your bills so this number is right — safe-to-spend isn't final until your bills are in.";note.classList.add('watch')}
-  else if(p.shortfall>0){note.textContent=`This check is ${money(p.shortfall)} short on immediate priorities.`;note.classList.add('watch')}
-  else if(plan&&planned){note.textContent='Planned — nothing is funded until the check lands.';note.classList.remove('watch')}
-  else{note.textContent='';note.classList.remove('watch')}
+  if(!ri.areas.bills){note.textContent="Add your bills so this number is right — safe to spend isn't final until your bills are in.";note.classList.add('watch')}
+  else if(p.shortfall>0){note.textContent=`This paycheck is ${money(p.shortfall)} short on immediate priorities.`;note.classList.add('watch')}
+  else if(plan&&planned){note.textContent='Planned — nothing is funded until the paycheck lands.';note.classList.remove('watch')}
+  else{note.textContent='Money you can spend until payday.';note.classList.remove('watch')}
 }
 /* Task 8 (v4.7.0) — Home is one 3-step loop:
-   1) Enter paycheck  2) Approve plan  3) Safe-to-spend.
+   1) Enter paycheck  2) Approve plan  3) Safe to spend.
    Only the current step is open; finished steps are checked and folded,
    later steps are folded. Folded steps can be tapped open (that is how
    a waiting approval or an overdue ask stays reachable while step 3 is
@@ -3191,7 +3191,7 @@ function renderRbHome(c){
    shown here — same snapshot, same save, no new money math.
    Debt extra payment + savings goals live in the folded "Grow my
    money" card under the loop; their screens and edit fields are
-   unchanged. Coming up folds into step 3 (it is what safe-to-spend
+   unchanged. Coming up folds into step 3 (it is what safe to spend
    must last through); bill rows render exactly as before.
    Missed check-ins fold into step 1 (they are paychecks); the full
    confirm/skip card stays on Payday and step 1 links to it. */
@@ -3206,7 +3206,7 @@ function homeLoopState(c){
   const j=moneyJourneyState(c);
   /* Next payday reached on a funded cycle: the loop starts over. A
      paycheck entered for a cycle that already ended (no plan approved)
-     also starts over — approving it would plan a finished cycle. */
+     also starts over — approving it would plan a finished paycheck. */
   const cycleEnded=!!(today&&nextPay&&today>=nextPay&&paycheck>0&&(funding==='funded'||(!plan&&payDate&&payDate<today)));
   const step=cycleEnded||!paycheck?1:!plan?2:3;
   return {step,plan,today,payDate,nextPay,funding,paycheck,cycleEnded,j,
@@ -3225,11 +3225,11 @@ function renderHomeLayout(c){
   const waiting=items.filter(i=>i.kind!=='savings-info'&&(i.status==='pending'||i.status==='approved')).length;
   const overdueWaiting=!!($('slOverdueAskCard')&&!$('slOverdueAskCard').hidden);
   const summaries={
-    1:s.step>1?`${money(s.paycheck)} check${s.payDate?` · ${dateText(s.payDate,{month:'short',day:'numeric'})}`:''}`
+    1:s.step>1?`${money(s.paycheck)} paycheck${s.payDate?` · ${dateText(s.payDate,{month:'short',day:'numeric'})}`:''}`
       :s.cycleEnded?'Next payday is here — enter your next paycheck':'Not entered yet',
     2:s.step>2?'Plan approved':s.step===2?'Waiting on your yes':'After you enter your paycheck',
-    3:s.step===3?(s.funding==='funded'?`Safe-to-spend ${money(p.safeToSpend||0)}${s.nextPay?` until ${dateText(s.nextPay,{month:'short',day:'numeric'})}`:''}`
-      :s.beforePayday?`Planned safe-to-spend ${money(p.safeToSpend||0)}`:'Confirm what landed to make it live')
+    3:s.step===3?(s.funding==='funded'?`Safe to spend ${money(p.safeToSpend||0)}${s.nextPay?` until ${dateText(s.nextPay,{month:'short',day:'numeric'})}`:''}`
+      :s.beforePayday?`Planned safe to spend ${money(p.safeToSpend||0)}`:'Confirm what landed to make it live')
       :'After you approve your plan'};
   if(missed.length)summaries[1]+=` · ${missed.length} missed check-in${missed.length===1?'':'s'}`;
   if(s.step===3&&(waiting||overdueWaiting))summaries[2]+=` · ${waiting||''}${waiting?' waiting on your yes':'overdue bills to answer'}`;
@@ -3244,9 +3244,9 @@ function renderHomeLayout(c){
   });
   /* Step 1 body */
   set('homeLoopStep1Text',s.cycleEnded
-    ?'Your next payday is here. Enter your next paycheck and Dexx builds a fresh plan. Your bills, debts, savings goals, and past plans stay saved.'
-    :s.step>1?'Your paycheck is in. Dexx built your plan from this check.'
-    :'Add your paycheck to get started. Dexx builds your plan from your check — bills, savings, and safe-to-spend.');
+    ?'Your next payday is here. Enter next paycheck and Dexx builds a fresh plan. Your bills, debts, savings goals, and past plans stay saved.'
+    :s.step>1?'Your paycheck is in. Dexx built your plan from this paycheck.'
+    :'Add your paycheck to get started. Dexx builds your plan from your paycheck — bills, savings, and safe to spend.');
   const missedBox=$('homeLoopMissed');
   if(missedBox){missedBox.hidden=!missed.length;
     if(missed.length)set('homeLoopMissedText',`${missed.length} missed check-in${missed.length===1?'':'s'} — confirm what landed, or skip. Nothing is counted until you say so.`)}
@@ -3258,17 +3258,17 @@ function renderHomeLayout(c){
   const planHost=$('homeLoopPlanSummary');
   if(planHost){
     if(s.step===2){
-      const rows=[['PAYCHECK',c.paycheck],['BILLS DUE NOW',c.payNow],['RESERVED FOR BILLS DUE AFTER PAYDAY',c.reserve],['SAVINGS',c.savings],['EXTRA DEBT PAYMENT',c.debtPayment],['EMERGENCY FUND',c.setAside],['SAFE-TO-SPEND',c.safeToSpend]];
-      planHost.innerHTML=rows.map(([label,v])=>`<div class="home-loop-plan-row${label==='SAFE-TO-SPEND'?' safe':''}"><span>${label}</span><b>${money(v||0)}</b></div>`).join('')
-        +(c.shortfall>0?`<p class="home-loop-warn">This check is ${money(c.shortfall)} short on immediate priorities.</p>`:'')
-        +(!billDefinitions().length?'<p class="home-loop-warn">Add your bills so this number is right — safe-to-spend isn\'t final until your bills are in.</p>':'');
+      const rows=[['PAYCHECK',c.paycheck],['BILLS DUE NOW',c.payNow],['SAVED FOR LATER BILLS',c.reserve],['SAVINGS',c.savings],['EXTRA DEBT PAYMENT',c.debtPayment],['EMERGENCY FUND',c.setAside],['SAFE TO SPEND',c.safeToSpend]];
+      planHost.innerHTML=rows.map(([label,v])=>`<div class="home-loop-plan-row${label==='SAFE TO SPEND'?' safe':''}"><span>${label}</span><b>${money(v||0)}</b></div>`).join('')
+        +(c.shortfall>0?`<p class="home-loop-warn">This paycheck is ${money(c.shortfall)} short on immediate priorities.</p>`:'')
+        +(!billDefinitions().length?'<p class="home-loop-warn">Add your bills so this number is right — safe to spend isn\'t final until your bills are in.</p>':'');
     }else planHost.replaceChildren();
   }
   /* Step 3 body */
-  set('homeLoopStep3Text',s.step<3?'Your safe-to-spend shows here after you approve your plan.'
-    :s.beforePayday?`Your plan is approved for ${dateText(s.payDate,{month:'short',day:'numeric'})}. Safe-to-spend goes live when the check lands and you confirm it.`
-    :s.checkinDue?'Payday is here. Confirm the amount that actually landed so safe-to-spend goes live.'
-    :s.funding==='partly-funded'?'First half confirmed. Safe-to-spend updates when the second half lands.'
+  set('homeLoopStep3Text',s.step<3?'Your safe to spend shows here after you approve your plan.'
+    :s.beforePayday?`Your plan is approved for ${dateText(s.payDate,{month:'short',day:'numeric'})}. Safe to spend goes live when the paycheck lands and you confirm it.`
+    :s.checkinDue?'Payday is here. Confirm the amount that actually landed so safe to spend goes live.'
+    :s.funding==='partly-funded'?'First half confirmed. Safe to spend updates when the second half lands.'
     :'This is what you can spend and still cover your bills, savings, and debt plan.');
   /* Grow my money summaries (screens/fields unchanged) */
   const goals=savingsGoalDefinitions();
@@ -3286,12 +3286,12 @@ function renderHomeLayout(c){
     action.disabled=false;
     ['data-go','data-journey-scroll','data-command','data-loop-action'].forEach(a=>action.removeAttribute(a));
     if(s.step===1){
-      if(s.cycleEnded){action.textContent='Enter your next paycheck';action.dataset.go='budget';action.dataset.journeyScroll='next'}
-      else{action.textContent='Enter your paycheck';action.dataset.command='enter-check'}
+      if(s.cycleEnded){action.textContent='Enter next paycheck';action.dataset.go='budget';action.dataset.journeyScroll='next'}
+      else{action.textContent='Enter paycheck';action.dataset.command='enter-check'}
     }else if(s.step===2){
       action.textContent='Approve plan';action.dataset.loopAction='approve-plan';
     }else if(s.j.preview){
-      action.textContent='Review reconciliation';action.dataset.go='budget';action.dataset.journeyScroll='execution';
+      action.textContent='Review updated plan';action.dataset.go='budget';action.dataset.journeyScroll='execution';
     }else if(s.beforePayday){
       action.textContent=`Paycheck lands ${dateText(s.payDate,{month:'short',day:'numeric'})}`;action.disabled=true;
     }else if(s.checkinDue){
@@ -3299,7 +3299,7 @@ function renderHomeLayout(c){
     }else if(s.funding==='partly-funded'&&s.j.current?.id==='landing2'){
       action.textContent='Confirm second half';action.dataset.go='budget';action.dataset.journeyScroll='incomes';
     }else if(s.funding==='partly-funded'){
-      action.textContent='Open Payday';action.dataset.go='budget';action.dataset.journeyScroll='execution';
+      action.textContent='Open plan';action.dataset.go='budget';action.dataset.journeyScroll='execution';
     }else{
       action.textContent='Add spending';action.dataset.go='expense';
     }
@@ -3327,16 +3327,16 @@ document.addEventListener('click',e=>{
     const approve=$('approvePlan');if(approve)approve.click();
   }
 });
-function render(){reconcileExecutionState();const c=calc(),hour=new Date().getHours();renderNextPaycheckLaunchpad();renderPaydayCommandCenter(c);renderPaydayCatchup();renderLabBriefing(c);renderRbHome(c);renderHomeDexxBriefing(c);renderHomeApprovals(c);renderHomeDebts(c);renderHomeSavings(c);renderOverdueAsk(c);renderLabReadinessIntelligence();renderMoneyJourney(c);renderJourneyBar(c);renderHomeLayout(c);$('greeting').textContent=`GOOD ${hour<12?'MORNING':hour<17?'AFTERNOON':'EVENING'}, ${(data.researcherName||'RESEARCHER').toUpperCase()} 👋`;if($('healthScore'))$('healthScore').textContent=c.score;if($('scoreRing'))$('scoreRing').style.setProperty('--score',c.score);if($('healthMessage'))$('healthMessage').textContent=c.score>=80?'Your payday plan is fully protected.':c.score>=60?'Your plan is gaining strength.':'Complete Payday to improve your score.';const activeFunded=!!data.approvedPlan&&planFundingStatus(data.approvedPlan)==='funded';$('cashAvailable').textContent=money(activeFunded?c.safeToSpend:Math.max(0,Number(data.currentBalance)||0));$('billsWeek').textContent=money(c.payNow);$('savingsTotal').textContent=money(savingsGoalDefinitions().length?totalGoalSavings():c.savings);$('debtRemaining').textContent=money(totalDebtBalance());$('missionCount').textContent=`${c.missionDone} / 4`;$('progressText').textContent=`${c.progress}%`;$('progressBar').style.width=`${c.progress}%`;$('dexxObservation').textContent=recommendation(c);const conf=confidence(c);if($('confidenceLabel'))$('confidenceLabel').textContent=conf.level;if($('confidenceText'))$('confidenceText').textContent=conf.text;if($('confidenceBar'))$('confidenceBar').style.width=`${conf.pct}%`;renderTimeline(c);renderProfile();renderGuidedSetup();renderDebtManager();renderDebtOutlook();renderSavingsManager();renderSavingsOutlook();renderExpenseManager(c);renderReports(c);renderCalendar(c);renderHomeCalendar(c);renderSavingsFund(c);renderMemoryGuard();renderSafetyRecovery();renderHealthScore(c);renderDebtStatusControl();renderActionCenter(c);if(debtDefinitions().length&&$('debtAmount')){$('debtAmount').value=totalDebtBalance();$('debtAmount').readOnly=true;$('debtAmount').title='Managed automatically from Debt';}else if($('debtAmount')){$('debtAmount').readOnly=false;}document.querySelectorAll('[data-mission]').forEach(x=>x.checked=!!data.missions[x.dataset.mission]);billRows($('billList'),c.bills.filter(b=>!b.paid).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).slice(0,6));billRows($('allBills'),c.dueNowBills);prepareRows($('prepareBills'),c.upcomingBills);if($('reserveMemorySummary'))$('reserveMemorySummary').innerHTML=`<strong>${money(c.rememberedReserve)}</strong><span>already held back from approved payday plans</span>`;
+function render(){reconcileExecutionState();const c=calc(),hour=new Date().getHours();renderNextPaycheckLaunchpad();renderPaydayCommandCenter(c);renderPaydayCatchup();renderLabBriefing(c);renderRbHome(c);renderHomeDexxBriefing(c);renderHomeApprovals(c);renderHomeDebts(c);renderHomeSavings(c);renderOverdueAsk(c);renderLabReadinessIntelligence();renderMoneyJourney(c);renderJourneyBar(c);renderHomeLayout(c);$('greeting').textContent=`GOOD ${hour<12?'MORNING':hour<17?'AFTERNOON':'EVENING'}, ${(data.researcherName||'THERE').toUpperCase()} 👋`;if($('healthScore'))$('healthScore').textContent=c.score;if($('scoreRing'))$('scoreRing').style.setProperty('--score',c.score);if($('healthMessage'))$('healthMessage').textContent=c.score>=80?'Your payday plan is fully protected.':c.score>=60?'Your plan is gaining strength.':'Complete Payday to improve your score.';const activeFunded=!!data.approvedPlan&&planFundingStatus(data.approvedPlan)==='funded';$('cashAvailable').textContent=money(activeFunded?c.safeToSpend:Math.max(0,Number(data.currentBalance)||0));$('billsWeek').textContent=money(c.payNow);$('savingsTotal').textContent=money(savingsGoalDefinitions().length?totalGoalSavings():c.savings);$('debtRemaining').textContent=money(totalDebtBalance());$('missionCount').textContent=`${c.missionDone} / 4`;$('progressText').textContent=`${c.progress}%`;$('progressBar').style.width=`${c.progress}%`;$('dexxObservation').textContent=recommendation(c);const conf=confidence(c);if($('confidenceLabel'))$('confidenceLabel').textContent=conf.level;if($('confidenceText'))$('confidenceText').textContent=conf.text;if($('confidenceBar'))$('confidenceBar').style.width=`${conf.pct}%`;renderTimeline(c);renderProfile();renderGuidedSetup();renderDebtManager();renderDebtOutlook();renderSavingsManager();renderSavingsOutlook();renderExpenseManager(c);renderReports(c);renderCalendar(c);renderHomeCalendar(c);renderSavingsFund(c);renderMemoryGuard();renderSafetyRecovery();renderHealthScore(c);renderDebtStatusControl();renderActionCenter(c);if(debtDefinitions().length&&$('debtAmount')){$('debtAmount').value=totalDebtBalance();$('debtAmount').readOnly=true;$('debtAmount').title='Managed automatically from Debt';}else if($('debtAmount')){$('debtAmount').readOnly=false;}document.querySelectorAll('[data-mission]').forEach(x=>x.checked=!!data.missions[x.dataset.mission]);billRows($('billList'),c.bills.filter(b=>!b.paid).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).slice(0,6));billRows($('allBills'),c.dueNowBills);prepareRows($('prepareBills'),c.upcomingBills);if($('reserveMemorySummary'))$('reserveMemorySummary').innerHTML=`<strong>${money(c.rememberedReserve)}</strong><span>already saved for later bills from approved payday plans</span>`;
   ['paycheck','currentBalance','saveAmount','debtAmount','debtGoal','savingsRate'].forEach(id=>{if($(id))$(id).value=data[id]||(id==='savingsRate'?10:'')});if($('payDate'))$('payDate').value=iso(dateAtNoon(data.payDate)||new Date());if($('nextPayday'))$('nextPayday').value=iso(dateAtNoon(data.nextPayday))||'';
   /* Task 3 (v4.5.0): Plan breakdown + Payday steps removed from Payday.
      This block used to be gated on planPayNow (inside the breakdown) and
      also wrote workflowStatus/workflowCopy/step-track; it now gates on
      planStatus (kept) so plan status, allocation bar, bill coverage,
-     adjust-amount values, experiment, main incomes, and history still
+     adjust-amount values, experiment, other paychecks, and history still
      render. allocationRows() stays called and no-ops on its missing
      allocationList host. Money math unchanged. */
-  if($('planStatus')){const d=commandCenterPlan(c);$('planStatus').textContent=d.shortfall?'Needs attention':data.approvedPlan?'Approved · executing':d.paycheck?'Plan ready':'Ready';$('dexxPlanText').textContent=recommendation(d);const total=d.paycheck||d.available||1;[['allocBills',d.payNow],['allocReserve',d.reserve],['allocSavings',d.savings],['allocDebt',d.debtPayment],['allocFund',d.setAside],['allocSpend',d.safeToSpend]].forEach(([id,val])=>$(id).style.width=`${Math.max(0,val/total*100)}%`);allocationRows(d);renderBillCoverage(d);$('customSavings').value=data.customSavings??'';$('customDebt').value=data.customDebt??'';$('unexpectedFund').value=data.unexpectedFund||'';const ex=experiment(c);$('experimentTitle').textContent=ex.title;$('experimentText').textContent=ex.text;$('experimentBar').style.width=`${ex.progress}%`;$('experimentProgress').textContent=`${ex.progress}% complete`;renderPlanMainIncomes(c);renderHistory()}}
+  if($('planStatus')){const d=commandCenterPlan(c);$('planStatus').textContent=d.shortfall?'Needs attention':data.approvedPlan?'Approved · live':d.paycheck?'Plan ready':'Ready';$('dexxPlanText').textContent=recommendation(d);const total=d.paycheck||d.available||1;[['allocBills',d.payNow],['allocReserve',d.reserve],['allocSavings',d.savings],['allocDebt',d.debtPayment],['allocFund',d.setAside],['allocSpend',d.safeToSpend]].forEach(([id,val])=>$(id).style.width=`${Math.max(0,val/total*100)}%`);allocationRows(d);renderBillCoverage(d);$('customSavings').value=data.customSavings??'';$('customDebt').value=data.customDebt??'';$('unexpectedFund').value=data.unexpectedFund||'';const ex=experiment(c);$('experimentTitle').textContent=ex.title;$('experimentText').textContent=ex.text;$('experimentBar').style.width=`${ex.progress}%`;$('experimentProgress').textContent=`${ex.progress}% complete`;renderPlanMainIncomes(c);renderHistory()}}
 /* Task 6a (v4.5.0): bottom menu is Home / Plan / Money / More. Active
    highlighting follows the nav group, not the raw view id: Payday (budget)
    lights Plan, Debt (credit) / Savings / the Money hub light Money,
@@ -3345,7 +3345,7 @@ function render(){reconcileExecutionState();const c=calc(),hour=new Date().getHo
    Here, Dexx, More itself) lights More. data-nav is stable even though
    Business mode rewrites the first button's data-go/label. */
 function show(id){/* Task 6b: the old grid on More is gone (bottom menu + More rows replace it); any old link or call targeting it lands on More. */if(['quick','quick-actions','quickactions','actions'].includes(id))id='more';document.body.dataset.view=id;document.body.classList.remove('front-door-active');document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));const navKey={laboratory:'home',business:'home',budget:'plan',money:'money',credit:'money',savings:'money'}[id]||'more';document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===navKey));history.replaceState(null,'','#'+id);scrollTo({top:0,behavior:'smooth'})}
-document.addEventListener('click',e=>{const go=e.target.closest('[data-go]');if(document.body.classList.contains('front-door-active'))return;if(go){e.preventDefault();show(go.dataset.go);const target=go.dataset.journeyScroll;if(target)setTimeout(()=>{const el=target==='execution'?$('paydayExecutionMode'):target==='next'?document.querySelector('.next-paycheck-launchpad'):target==='check'?$('budgetForm'):target==='incomes'?$('incomeCycleCard'):target==='catchup'?$('paydayCatchup'):document.querySelector('.paycheck-planner');rbReveal(el);el?.scrollIntoView({behavior:'smooth',block:'start'});if(target==='check')$('paycheck')?.focus()},120)}const q=e.target.closest('[data-question]');if(q){const c=calc(),answers={score:`Your score is ${c.score}. Cover immediate bills, protect ${money(c.savings)} in savings, and stay within ${money(c.safeToSpend)}.`,spending:`Your safe-to-spend amount is ${money(c.safeToSpend)} through ${dateText(c.nextPay,{month:'short',day:'numeric'})}.`,challenge:experiment(c).text,saving:`I recommend ${money(c.savings)} this payday${c.savingsGoalTarget?` toward ${c.savingsGoalTarget.name}`:''}. Increase it only after immediate and upcoming bills are protected.`};dexxAsk(q.firstChild.textContent.trim(),answers[q.dataset.question])}});
+document.addEventListener('click',e=>{const go=e.target.closest('[data-go]');if(document.body.classList.contains('front-door-active'))return;if(go){e.preventDefault();show(go.dataset.go);const target=go.dataset.journeyScroll;if(target)setTimeout(()=>{const el=target==='execution'?$('paydayExecutionMode'):target==='next'?document.querySelector('.next-paycheck-launchpad'):target==='check'?$('budgetForm'):target==='incomes'?$('incomeCycleCard'):target==='catchup'?$('paydayCatchup'):document.querySelector('.paycheck-planner');rbReveal(el);el?.scrollIntoView({behavior:'smooth',block:'start'});if(target==='check')$('paycheck')?.focus()},120)}const q=e.target.closest('[data-question]');if(q){const c=calc(),answers={score:`Your score is ${c.score}. Cover immediate bills, protect ${money(c.savings)} in savings, and stay within ${money(c.safeToSpend)}.`,spending:`Your safe to spend amount is ${money(c.safeToSpend)} through ${dateText(c.nextPay,{month:'short',day:'numeric'})}.`,challenge:experiment(c).text,saving:`I recommend ${money(c.savings)} this payday${c.savingsGoalTarget?` toward ${c.savingsGoalTarget.name}`:''}. Increase it only after immediate and upcoming bills are protected.`};dexxAsk(q.firstChild.textContent.trim(),answers[q.dataset.question])}});
 document.addEventListener('click',e=>{
   const command=e.target.closest('[data-command]');
   if(!command)return;
@@ -3399,11 +3399,11 @@ $('checkPaycheckDifference')?.addEventListener('click',()=>{
   if($('reconcileBadge'))$('reconcileBadge').textContent='Step 2 of 2';
   const msg=$('reconcileMessage'),activate=$('activateReconciledPayday');
   if(preview.shortfall>0){
-    if(msg){msg.textContent=`The actual check leaves ${money(preview.shortfall)} of immediate bills unfunded. Dexx will not activate this plan until you review the recalculated numbers.`;msg.classList.add('watch')}
+    if(msg){msg.textContent=`The actual paycheck leaves ${money(preview.shortfall)} of immediate bills unfunded. Dexx will not activate this plan until you review the recalculated numbers.`;msg.classList.add('watch')}
     if(activate){activate.textContent='REVIEW UPDATED PLAN';activate.dataset.mode='review'}
   }else{
-    if(msg){msg.textContent=Math.abs(variance)<.005?'The deposit matches the plan. Dexx is ready to activate the paycheck and fund the scheduled protection.':`Dexx recalculated the plan using ${money(actual)}. Review the updated protection and safe-to-spend above before activation.`;msg.classList.remove('watch')}
-    if(activate){activate.textContent='ACTIVATE RECONCILED PAYDAY';activate.dataset.mode='activate'}
+    if(msg){msg.textContent=Math.abs(variance)<.005?'The deposit matches the plan. Dexx is ready to activate the paycheck and fund the scheduled protection.':`Dexx recalculated the plan using ${money(actual)}. Review the updated protection and safe to spend above before activation.`;msg.classList.remove('watch')}
+    if(activate){activate.textContent='ACTIVATE UPDATED PLAN';activate.dataset.mode='activate'}
   }
   if(box)box.hidden=false;
   renderMoneyJourney(calc());
@@ -3413,7 +3413,7 @@ $('activateReconciledPayday')?.addEventListener('click',()=>{
   const r=paydayReconciliationPreview,plan=data.approvedPlan;if(!r||!plan||r.planId!==plan.id)return;
   if($('activateReconciledPayday')?.dataset.mode==='review'){sendReconciledPlanBackForReview(r.actual);return}
   if(activateReconciledPayday(r.actual,r.preview)){
-    if($('approvalStatus'))$('approvalStatus').textContent=`Paycheck confirmed at ${money(r.actual)}. Dexx reconciled the amount before Reserve Memory and savings funding went live.`;
+    if($('approvalStatus'))$('approvalStatus').textContent=`Paycheck confirmed at ${money(r.actual)}. Dexx reconciled the amount before money saved for later bills and savings went live.`;
   }
 });
 
@@ -3424,18 +3424,18 @@ $('expenseForm')?.addEventListener('submit',e=>{
   const id=$('expenseId').value,name=$('expenseName').value.trim(),amount=clamp($('expenseAmount').value,0,1e9),category=$('expenseCategory').value,date=$('expenseDate').value,note=$('expenseNote').value.trim();
   if(!name||amount<=0||!date){$('expenseStatus').textContent='Add the expense name, amount, and date.';return}
   const existing=id?data.expenseRecords.find(x=>x.id===id):null;
-  // Bind only to a paycheck cycle that actually contains the expense date.
-  // This prevents pre-payday spending from reducing a future check's runway.
+  // Bind only to a paycheck that actually contains the expense date.
+  // This prevents pre-payday spending from reducing a future paycheck's runway.
   const cycleId=cycleIdForExpenseDate(date,existing?.cycleId||'');
   const fromFund=!!($('expenseFundToggle')?.checked)&&calc().setAside>0;
   const record={id:id||(crypto.randomUUID?crypto.randomUUID():`expense-${Date.now()}`),name,amount,category,date,note,cycleId,source:fromFund?'unexpected':''};
   if(existing)Object.assign(existing,record);else data.expenseRecords.push(record);
-  setRecoveryContext(existing?`Update expense: ${name}`:`Add expense: ${name}`,`${money(amount)} ${category||'other'} expense ${existing?'updated':'recorded'} for ${dateText(date,{month:'short',day:'numeric'})}.`,'expense');
+  setRecoveryContext(existing?`Update expense: ${name}`:`Add spending: ${name}`,`${money(amount)} ${category||'other'} expense ${existing?'updated':'recorded'} for ${dateText(date,{month:'short',day:'numeric'})}.`,'expense');
   save();
   const hasActiveCycle=!!activeExpenseCycleId();
   $('expenseStatus').textContent=existing
-    ?(hasActiveCycle?'Expense updated. Dexx recalculated safe-to-spend.':'Expense updated. It will attach to the next paycheck plan you build.')
-    :(hasActiveCycle?'Expense recorded. Dexx updated your remaining safe-to-spend.':'Expense saved as pending spending. Build your payday plan and Dexx will attach it to that paycheck cycle.');
+    ?(hasActiveCycle?'Expense updated. Dexx recalculated safe to spend.':'Expense updated. It will attach to the next paycheck plan you build.')
+    :(hasActiveCycle?'Expense recorded. Dexx updated your remaining safe to spend.':'Expense saved as pending spending. Build your payday plan and Dexx will attach it to that paycheck.');
   resetExpenseForm();
 });
 $('cancelExpenseEdit')?.addEventListener('click',()=>{resetExpenseForm();$('expenseStatus').textContent='Edit canceled.'});
@@ -3443,7 +3443,7 @@ document.addEventListener('click',e=>{
   const edit=e.target.closest('[data-edit-expense]');
   if(edit){const x=data.expenseRecords.find(v=>v.id===edit.dataset.editExpense);if(!x)return;$('expenseId').value=x.id;$('expenseName').value=x.name;$('expenseAmount').value=x.amount;$('expenseCategory').value=x.category||'other';$('expenseDate').value=x.date;$('expenseNote').value=x.note||'';$('expenseFundToggle').checked=x.source==='unexpected';$('saveExpense').textContent='UPDATE EXPENSE';$('cancelExpenseEdit').hidden=false;$('expenseStatus').textContent=`Editing ${escapeHTML(x.name)}.`;show('expense')}
   const del=e.target.closest('[data-delete-expense]');
-  if(del){const x=data.expenseRecords.find(v=>v.id===del.dataset.deleteExpense);if(x&&confirm(`Delete ${escapeHTML(x.name)} expense?`)){data.expenseRecords=data.expenseRecords.filter(v=>v.id!==x.id);setRecoveryContext(`Delete expense: ${escapeHTML(x.name)}`,`${money(x.amount)} expense removed.`,'delete');save();$('expenseStatus').textContent=`${escapeHTML(x.name)} deleted. Safe-to-spend was recalculated.`}}
+  if(del){const x=data.expenseRecords.find(v=>v.id===del.dataset.deleteExpense);if(x&&confirm(`Delete ${escapeHTML(x.name)} expense?`)){data.expenseRecords=data.expenseRecords.filter(v=>v.id!==x.id);setRecoveryContext(`Delete expense: ${escapeHTML(x.name)}`,`${money(x.amount)} expense removed.`,'delete');save();$('expenseStatus').textContent=`${escapeHTML(x.name)} deleted. Safe to spend was recalculated.`}}
 });
 
 
@@ -3459,12 +3459,12 @@ window.FinancialLabBuildPaydayPlan=function(){
     const nextPayday=$('nextPayday')?.value||'';
 
     if(paycheck<=0){say('Enter your paycheck amount first.');return false}
-    if(!payDate){say('Enter your check date.');return false}
+    if(!payDate){say('Enter your paycheck date.');return false}
     if(!nextPayday){say('Enter your next payday.');return false}
 
     const pd=dateAtNoon(payDate),np=dateAtNoon(nextPayday);
     if(!pd||!np){say('One of the payday dates is invalid.');return false}
-    if(np<=pd){say('Next payday must be after the check date.');return false}
+    if(np<=pd){say('Next payday must be after the paycheck date.');return false}
 
     data.paycheck=paycheck;
     data.currentBalance=currentBalance;
@@ -3629,7 +3629,7 @@ document.addEventListener('click',e=>{
 
 $('customSavings').addEventListener('change',()=>{data.customSavings=$('customSavings').value===''?null:clamp($('customSavings').value,0,1e9);data.approvedPlan=null;save()});$('customDebt').addEventListener('change',()=>{data.customDebt=$('customDebt').value===''?null:clamp($('customDebt').value,0,1e9);data.approvedPlan=null;save()});$('unexpectedFund').addEventListener('change',()=>{data.unexpectedFund=clamp($('unexpectedFund').value,0,1e9);data.approvedPlan=null;save()});
 $('approvePlan').onclick=()=>{
-  if(!clamp(data.paycheck,0,1e9)){$('approvalStatus').textContent='Enter your paycheck first.';return}
+  if(!clamp(data.paycheck,0,1e9)){$('approvalStatus').textContent='Enter paycheck first.';return}
   const sameIndex=data.paycheckHistory.findIndex(h=>h.payDate===data.payDate&&h.nextPayday===data.nextPayday);
   if(sameIndex>=0){rollbackReserveContributions(data.paycheckHistory[sameIndex]);data.paycheckHistory.splice(sameIndex,1)}
   data.approvedPlan=null;
@@ -3641,22 +3641,22 @@ $('approvePlan').onclick=()=>{
   const snapshot={id:`plan-${Date.now()}`,approvedAt:new Date().toISOString(),fundingStatus:'planned',fundedAt:'',healthScore:calculateHealthScore(c).total,paycheck:c.paycheck,balance:c.balance,payDate:data.payDate,nextPayday:data.nextPayday,cycleId:paycheckCycleId(data.payDate,data.nextPayday),splitCheck:(typeof splitCheckSnapshot==='function')?splitCheckSnapshot():null,payNow:c.payNow,reserve:c.reserve,reserveTarget:c.reserveTarget,reserveContributions,savingsContributions,reserveDetails:c.upcomingBills.map(b=>({parentId:b.parentId||b.id,name:b.name,amount:b.amount,date:b.date,alreadyProtected:b.alreadyProtected,currentCheckReserve:b.currentCheckReserve,paychecksRemaining:b.paychecksRemaining})),savings:c.savings,debtPayment:c.debtPayment,setAside:c.setAside,fundRemaining:c.fundRemaining,debtTarget:c.targetDebt?{id:c.targetDebt.id,name:c.targetDebt.name}:null,spent:c.expenseTotal||0,protected:(c.payNow||0)+(c.reserve||0)+(c.savings||0)+(c.debtPayment||0)+(c.setAside||0),expenses:(c.currentExpenses||[]).map(x=>({name:x.name||'Expense',category:historyExpenseCategory(x),amount:Number(x.amount)||0,date:x.date||'',source:x.source||''})),safeToSpend:c.safeToSpend,shortfall:c.shortfall,bills:c.dueNowBills.map(b=>({parentId:b.parentId||b.id,occurrenceDate:b.occurrenceDate||b.date,name:b.name,amount:b.amount,date:b.date,priority:b.priority,alreadyProtected:b.alreadyProtected,currentCheckDue:b.currentCheckDue}))};
   data.approvedPlan=snapshot;data.paycheckHistory.push(snapshot);data.missions.friday=true;data.missions.saving=c.savings>0;data.missions.bills=c.bills.length>0;
   executionState={planId:snapshot.id,done:{},updatedAt:new Date().toISOString()};saveExecutionState();
-  setRecoveryContext('Approve payday plan',`${money(c.paycheck)} paycheck plan approved for ${dateText(data.payDate,{month:'short',day:'numeric'})}. Funding waits for actual-paycheck reconciliation.`,'approval');
-  save();$('approvalStatus').textContent=beforePayday?`Payday plan approved for ${dateText(data.payDate,{month:'short',day:'numeric'})}. Nothing is funded yet — payday will unlock actual-paycheck check-in.`:`Payday plan approved. Enter the actual deposit and reconcile it before Dexx funds reserves, savings, or safe-to-spend.`;
+  setRecoveryContext('Approve payday plan',`${money(c.paycheck)} paycheck plan approved for ${dateText(data.payDate,{month:'short',day:'numeric'})}. Funding waits until you confirm your paycheck.`,'approval');
+  save();$('approvalStatus').textContent=beforePayday?`Payday plan approved for ${dateText(data.payDate,{month:'short',day:'numeric'})}. Nothing is funded yet — payday will unlock payday check-in.`:`Payday plan approved. Enter the actual deposit and reconcile it before Dexx funds reserves, savings, or safe to spend.`;
 };
 $('slEditAmounts')?.addEventListener('click',()=>{const el=$('customSavings');rbReveal(el);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus({preventScroll:true});}});
 $('clearBills').onclick=()=>resetFinancialArea('bills');
 function clearActiveCheck(){
   data.paycheck=0;data.currentBalance=0;data.payDate='';data.nextPayday='';data.customSavings=null;data.customDebt=null;data.approvedPlan=null;clearExecutionState();
-  setRecoveryContext('Clear active paycheck','Active check fields cleared; other Financial Lab data was preserved.','reset');
+  setRecoveryContext('Clear active paycheck','Active paycheck fields cleared; other saved data was preserved.','reset');
   save();
-  if($('approvalStatus'))$('approvalStatus').textContent='Active check cleared. Bills, debts, savings goals, expenses, and approved history were kept.';
+  if($('approvalStatus'))$('approvalStatus').textContent='Active paycheck cleared. Bills, debts, savings goals, expenses, and approved history were kept.';
 }
-$('clearActivePlan')?.addEventListener('click',()=>{if(confirm('Clear only the active check? Your approved paycheck history and other financial data will stay saved.'))clearActiveCheck()});
+$('clearActivePlan')?.addEventListener('click',()=>{if(confirm('Clear only the active paycheck? Your approved paycheck history and other financial data will stay saved.'))clearActiveCheck()});
 document.addEventListener('click',e=>{
   const btn=e.target.closest('[data-delete-plan]');if(!btn)return;
   const snapshot=(Array.isArray(data.paycheckHistory)?data.paycheckHistory:[]).find(h=>h.id===btn.dataset.deletePlan);if(!snapshot)return;
-  if(!confirm(`Delete the ${money(snapshot.paycheck||0)} paycheck from ${dateText(historyDisplayDate(snapshot),{month:'short',day:'numeric',year:'numeric'})}? Other Financial Lab data will stay saved.`))return;
+  if(!confirm(`Delete the ${money(snapshot.paycheck||0)} paycheck from ${dateText(historyDisplayDate(snapshot),{month:'short',day:'numeric',year:'numeric'})}? Other saved data will stay saved.`))return;
   const deletingActive=data.approvedPlan?.id===snapshot.id;
   const sameActive=data.payDate===snapshot.payDate&&data.nextPayday===snapshot.nextPayday&&Math.abs(Number(data.paycheck||0)-Number(snapshot.paycheck||0))<0.005;
   rollbackReserveContributions(snapshot);
@@ -3664,9 +3664,9 @@ document.addEventListener('click',e=>{
   if(deletingActive)data.approvedPlan=null;
   if(deletingActive||executionState.planId===snapshot.id)clearExecutionState();
   if(sameActive){data.paycheck=0;data.currentBalance=0;data.payDate='';data.nextPayday='';data.customSavings=null;data.customDebt=null;data.missions.friday=false;data.missions.saving=false;}
-  setRecoveryContext('Delete approved paycheck',`${money(snapshot.paycheck||0)} approved paycheck removed. Active execution state was rolled back when linked to this plan.`,'delete');
+  setRecoveryContext('Delete approved paycheck',`${money(snapshot.paycheck||0)} approved paycheck removed. The plan checklist was rolled back when linked to this plan.`,'delete');
   save();
-  if($('approvalStatus'))$('approvalStatus').textContent='Paycheck deleted. Reserve/savings contributions and linked Execution Mode were rolled back; other Financial Lab data was kept.';
+  if($('approvalStatus'))$('approvalStatus').textContent='Paycheck deleted. Money saved for later bills, savings, and the plan checklist were rolled back; other saved data was kept.';
 });
 $('startNextPaycheck')?.addEventListener('click',startNextPaycheckCycle);
 $('undoLastChange')?.addEventListener('click',undoLastFinancialChange);
@@ -3693,16 +3693,16 @@ function dexxSnapshotText(c){
   /* 4.4.0.6 split paycheck: the second half is the same check, not a second
      job — Dexx must describe it that way, or it will plan around half a
      paycheck. */
-  const mainsLine=(()=>{if(!Array.isArray(data.mainIncomes)||!data.mainIncomes.length)return '';const sp=data.mainIncomes.filter(i=>i&&i.splitOf==='anchor'),om=data.mainIncomes.filter(i=>i&&i.splitOf!=='anchor');const parts=[];if(sp.length)parts.push(`Split paycheck — second half of the anchor check: ${sp.map(i=>`${i.name} ${money(i.amount)} ${i.frequency}, lands ${i.nextDate}`).join('; ')}. It is the same paycheck, so the plan counts the full check and funds each half as it lands.`);if(om.length)parts.push(`Main incomes besides the anchor paycheck: ${om.map(i=>`${i.name} ${money(i.amount)} ${i.frequency}, next ${i.nextDate}`).join('; ')}. These are first-class household incomes, not side income; their paydays count in reserves.`);return parts.join(' ')})();
+  const mainsLine=(()=>{if(!Array.isArray(data.mainIncomes)||!data.mainIncomes.length)return '';const sp=data.mainIncomes.filter(i=>i&&i.splitOf==='anchor'),om=data.mainIncomes.filter(i=>i&&i.splitOf!=='anchor');const parts=[];if(sp.length)parts.push(`Split paycheck — second half of the main paycheck: ${sp.map(i=>`${i.name} ${money(i.amount)} ${i.frequency}, lands ${i.nextDate}`).join('; ')}. It is the same paycheck, so the plan counts the full paycheck and funds each half as it lands.`);if(om.length)parts.push(`Other paychecks besides the main paycheck: ${om.map(i=>`${i.name} ${money(i.amount)} ${i.frequency}, next ${i.nextDate}`).join('; ')}. These are first-class household paychecks, not side income; their paydays count when saving for later bills.`);return parts.join(' ')})();
   return [
-    `Journey step ${idx+1} of ${j?j.steps.length:7}: ${step}.`,
-    `Safe-to-spend: ${money(c.safeToSpend)}${confirmed?' (live — paycheck confirmed)':' (planned — paycheck not confirmed yet)'}.`,
-    `This check: ${money(c.paycheck||0)} expected${c.nextPay?'; next payday '+dateText(c.nextPay,{month:'short',day:'numeric'}):''}.`,
-    `Cover now: ${money(c.payNow)}; protect for upcoming bills: ${money(c.reserve)}${c.reserveShortfall>0?` (shortfall ${money(c.reserveShortfall)})`:''}; savings this check: ${money(c.savings)}${c.savingsGoalTarget?` toward ${c.savingsGoalTarget.name}`:''}; debt payment: ${money(c.debtPayment)}${c.targetDebt?` toward ${c.targetDebt.name}`:''}.`,
+    `Next step: ${step}.`,
+    `Safe to spend: ${money(c.safeToSpend)}${confirmed?' (live — paycheck confirmed)':' (planned — paycheck not confirmed yet)'}.`,
+    `This paycheck: ${money(c.paycheck||0)} expected${c.nextPay?'; next payday '+dateText(c.nextPay,{month:'short',day:'numeric'}):''}.`,
+    `Cover now: ${money(c.payNow)}; saved for later bills: ${money(c.reserve)}${c.reserveShortfall>0?` (shortfall ${money(c.reserveShortfall)})`:''}; savings this paycheck: ${money(c.savings)}${c.savingsGoalTarget?` toward ${c.savingsGoalTarget.name}`:''}; debt payment: ${money(c.debtPayment)}${c.targetDebt?` toward ${c.targetDebt.name}`:''}.`,
     bills.length?`Bills before next payday (${bills.length}):\n${billLines.join('\n')}`:'No bills recorded before next payday.',
-    `Flexible spending recorded this cycle: ${money(c.expenseTotal)}${c.overspent?' (over the safe amount)':''}.`,
+    `Flexible spending recorded this paycheck: ${money(c.expenseTotal)}${c.overspent?' (over the safe amount)':''}.`,
     `Health score: ${c.score}.`,
-    (Array.isArray(data.incomes)&&data.incomes.length)?`Other incomes (pool into the primary journey once received): ${data.incomes.map(i=>`${i.name} ${money(i.amount)} ${i.frequency}`).join('; ')}. Received this cycle: ${money(c.pooledIncome||0)}.`:'',
+    (Array.isArray(data.incomes)&&data.incomes.length)?`Other income (added to your plan once received): ${data.incomes.map(i=>`${i.name} ${money(i.amount)} ${i.frequency}`).join('; ')}. Received this paycheck: ${money(c.pooledIncome||0)}.`:'',
     mainsLine,
     (data.business&&data.business.mode==='business'&&typeof flxBizState==='function')?(()=>{const s=flxBizState();return `Business Lab mode: business cash ${money(s.cash)}, tax set aside ${money(s.taxReserve)} at ${s.b.taxRate}%, open invoices ${money(s.openTotal)} (${s.overdue.length} overdue), next ${s.nextQ.label} estimated tax due ${s.nextQ.due}.`})():'',
     (Array.isArray(data.bills)&&data.bills.length)?`All tracked bills: ${data.bills.slice(0,25).map(b=>`${b.name} ${money(b.amount)} ${b.frequency||'monthly'} next due ${b.dueDate||b.date||'?'}`).join('; ')}.`:'',
@@ -3735,7 +3735,7 @@ function dexxAddBubble(text,who){
   b.textContent=text; /* textContent by design: user/AI text can never inject markup */
   host.appendChild(b);b.scrollIntoView({block:'end'});return b;
 }
-function dexxScriptedAnswer(){const c=calc();return `Based on this payday, cover ${money(c.payNow)} now, protect ${money(c.reserve)} for upcoming bills, save ${money(c.savings)}${c.savingsGoalTarget?` toward ${c.savingsGoalTarget.name}`:''}, pay ${money(c.debtPayment)} toward ${c.targetDebt?.name||'debt'}, and limit flexible spending to ${money(c.safeToSpend)}. You have recorded ${money(c.expenseTotal)} of flexible expenses this cycle.`}
+function dexxScriptedAnswer(){const c=calc();return `Based on this payday, cover ${money(c.payNow)} now, save ${money(c.reserve)} for later bills, save ${money(c.savings)}${c.savingsGoalTarget?` toward ${c.savingsGoalTarget.name}`:''}, pay ${money(c.debtPayment)} toward ${c.targetDebt?.name||'debt'}, and limit flexible spending to ${money(c.safeToSpend)}. You have recorded ${money(c.expenseTotal)} of flexible expenses this paycheck.`}
 /* One entry point for every Dexx question. `scripted` is the built-in answer
    (used for quick questions, or when AI is unavailable). Free text goes to
    the AI when the keys are stamped. */
@@ -3877,17 +3877,17 @@ applyAppearance();render();initializePersistentMemory();
 
 $('calendarPrev')?.addEventListener('click',()=>{const base=calendarCursor||new Date();calendarCursor=new Date(base.getFullYear(),base.getMonth()-1,1,12);renderCalendar(calc())});
 $('calendarNext')?.addEventListener('click',()=>{const base=calendarCursor||new Date();calendarCursor=new Date(base.getFullYear(),base.getMonth()+1,1,12);renderCalendar(calc())});
-$('profileForm')?.addEventListener('submit',e=>{e.preventDefault();data.researcherName=$('profileName').value.trim();data.profile={payFrequency:$('payFrequency').value,paydayDay:Number($('paydayDay').value),incomePattern:$('incomePattern').value,recurringBillCount:clamp($('recurringBillCount').value,0,99),financialStrategy:$('financialStrategy').value,reserveDays:clamp($('reserveDays').value,7,31)};data.savingsRate=clamp($('profileSavingsRate').value,0,100);save();$('profileStatus').textContent='Financial Profile saved. Dexx will use it for every payday plan.'});
+$('profileForm')?.addEventListener('submit',e=>{e.preventDefault();data.researcherName=$('profileName').value.trim();data.profile={payFrequency:$('payFrequency').value,paydayDay:Number($('paydayDay').value),incomePattern:$('incomePattern').value,recurringBillCount:clamp($('recurringBillCount').value,0,99),financialStrategy:$('financialStrategy').value,reserveDays:clamp($('reserveDays').value,7,31)};data.savingsRate=clamp($('profileSavingsRate').value,0,100);save();$('profileStatus').textContent='Your details saved. Dexx will use it for every payday plan.'});
 
 /* 4.1.21.6 — Flow: journey spine bar mirrors the Money Journey state.
    The bar button proxies the real journey action, so all gate logic,
    navigation, and scroll behavior stay in exactly one place. */
 function renderJourneyBar(c){
   const bar=$('journeyBar');if(!bar)return;
-  const j=moneyJourneyState(c);const idx=j.steps.indexOf(j.current);
+  const j=moneyJourneyState(c);
   const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
-  set('journeyBarStep',j.current?`STEP ${idx+1} OF ${j.steps.length} · WHAT’S NEXT`:'WHAT’S NEXT');
-  set('journeyBarTitle',j.current?j.current.title:'Journey ready');
+  set('journeyBarStep','NEXT STEP');
+  set('journeyBarTitle',j.current?j.current.title:'Your payday plan');
   const src=$('moneyJourneyAction'),btn=$('journeyBarAction');
   if(src&&btn){btn.textContent=src.textContent;btn.disabled=!!src.disabled;btn.style.display=src.disabled?'none':''}
 }
@@ -3954,19 +3954,19 @@ function renderSavingsFund(c){
   if(st)st.textContent=(p.fundRemaining||0)>0?'Funded':'Not set yet';
 }
 var slSheetData={
-  bills:{title:'Bills',body:'<p>Your recurring bills live here. Add a bill once, with the amount and the day it is due, and Dexx holds back money from each paycheck so the bill is covered when it comes due.</p><p>Tap a bill to change its amount or due date, or to mark it paid.</p>',action:'OPEN BILLS',go:'profile'},
-  income:{title:'Income',body:'<p>Your paycheck and any other money coming in. Dexx uses your paycheck date to build the plan for that cycle, and learns from the checks you confirm.</p><p>If your pay changes, update the amount here so the plan stays honest.</p>',action:'OPEN INCOME',go:'profile'},
-  spending:{title:'Spending history',body:'<p>A record of money spent this paycheck cycle, in one place.</p><p>Expenses come off your safe-to-spend, not out of money already held back for bills, savings, or debt.</p>',action:'OPEN SPENDING',go:'expense'},
+  bills:{title:'Bills',body:'<p>Your recurring bills live here. Add a bill once, with the amount and the day it is due, and Dexx saves money from each paycheck so the bill is covered when it comes due.</p><p>Tap a bill to change its amount or due date, or to mark it paid.</p>',action:'OPEN BILLS',go:'profile'},
+  income:{title:'Income',body:'<p>Your paycheck and any other money coming in. Dexx uses your paycheck date to build the plan for that paycheck, and learns from the paychecks you confirm.</p><p>If your pay changes, update the amount here so the plan stays honest.</p>',action:'OPEN YOUR DETAILS',go:'profile'},
+  spending:{title:'Spending history',body:'<p>A record of money spent this paycheck, in one place.</p><p>Expenses come off your safe to spend, not out of money already saved for later bills, savings, or debt.</p>',action:'OPEN SPENDING',go:'expense'},
   dexx:{title:'Ask Dexx',body:'<p>You may submit questions in your own words — for example, “Can I afford new tires?” — and Dexx will respond using your account information. If Dexx prepares an entry on your behalf, the details are presented for your review and approval before anything is saved.</p>',action:'ASK DEXX',go:'dexx'},
   scan:{title:'Scan a bill document',body:'<p>Take a photo of a bill, statement, or receipt and Dexx reads it for you.</p><p>Dexx shows what it found before anything is saved, so you can check the numbers first.</p>',action:'OPEN CAMERA',fn:function(){var el=$("dexxPhotoInput");if(el)el.click();}},
   reminders:{title:'Reminders',body:'<p>Notifications are provided two days before a bill is due, on the morning of payday, and once if a weekly check-in is missed. No more than one notification is sent per day, and amounts are never displayed on the lock screen.</p><p>Turn alerts on below. They work best once you sign in to a cloud account.</p>',action:'DONE',nodes:['notifySettings']},
   business:{title:'Business Lab',body:'<p>Business Lab provides the same planning structure for business finances: client income, tax amounts reserved from each payment received, business expenses, and invoice tracking. Business and personal finances remain separate.</p><p>Switch modes below. Business Lab turns the whole app blue and keeps business money apart from personal money.</p>',action:'DONE',nodes:['slModeCard']},
-  account:{title:'Account and backup',body:'<p>Your cloud account keeps your Lab on this device and lets it move to a new phone.</p><p>Your plan and your numbers stay on your device. The cloud account only stores the sign-in and the backup.</p><p>Back up this device to a file below, or restore from one, so your Lab survives a lost or replaced phone.</p>',action:'DONE',nodes:['cloudCard','slBackupRestore']},
+  account:{title:'Account and backup',body:'<p>Your cloud account keeps your data on this device and lets it move to a new phone.</p><p>Your plan and your numbers stay on your device. The cloud account only stores the sign-in and the backup.</p><p>Back up this device to a file below, or restore from one, so your data survives a lost or replaced phone.</p>',action:'DONE',nodes:['cloudCard','slBackupRestore']},
   appearance:{title:'Appearance',body:'<p>Choose how the app looks. Light and Dark set it here; System follows your phone setting.</p><p>Your choice is saved on this device.</p>',action:'DONE',nodes:['slAppearanceCard']},
-  restore:{title:'Restore data',body:'<p>If your data is ever missing, or you move to a new phone, you can bring your Lab back from a backup or from the cloud.</p><p>To restore from a JSON backup file or the cloud, use Account and backup. Here you can undo the last change or restore a previous safe state saved on this device.</p>',action:'DONE',nodes:['slSafetyCard']},
-  how:{title:'How it works',body:'<p>One paycheck, one plan.</p><ul><li><strong>Enter your paycheck.</strong> Amount and payday.</li><li><strong>Add your bills.</strong> Dexx holds back what each bill needs.</li><li><strong>Approve the plan.</strong> Check the numbers, then approve.</li><li><strong>Spend only your safe-to-spend.</strong> Everything else is already spoken for.</li></ul><p>Your next paycheck starts a new cycle. The plan, the checklist, and the money held back all follow the same steps.</p>',action:'DONE',nodes:['slMemoryGuardCard','slDebtStatusCard']},
+  restore:{title:'Restore data',body:'<p>If your data is ever missing, or you move to a new phone, you can bring your data back from a backup or from the cloud.</p><p>To restore from a JSON backup file or the cloud, use Account and backup. Here you can undo the last change or restore a previous safe state saved on this device.</p>',action:'DONE',nodes:['slSafetyCard']},
+  how:{title:'How it works',body:'<p>One paycheck, one plan.</p><ul><li><strong>Enter paycheck.</strong> Amount and payday.</li><li><strong>Add your bills.</strong> Dexx saves what each bill needs.</li><li><strong>Approve the plan.</strong> Check the numbers, then approve.</li><li><strong>Spend only your safe to spend.</strong> Everything else is already spoken for.</li></ul><p>Your next paycheck starts a new paycheck. The plan, the checklist, and the money saved for later bills all follow the same steps.</p>',action:'DONE',nodes:['slMemoryGuardCard','slDebtStatusCard']},
   checklist:{title:"Today's checklist",body:'<p>Four small habits that keep the plan alive: stay under your spending goal, save a little, review upcoming bills, and complete the payday plan.</p><p>Tick them off as you go. Dexx counts them toward your weekly progress.</p>',action:'DONE',nodes:['slChecklistCard']},
-  labdetails:{title:'Lab details',body:'<p>Your Lab at a glance: the stats, the plan briefing, your health score, and the timeline.</p><p>Nothing here changes your money — it is a summary of where the plan stands.</p>',action:'DONE',nodes:['slLabDetails']}
+  labdetails:{title:'Your numbers',body:'<p>Your numbers at a glance: the stats, the plan briefing, your health score, and the timeline.</p><p>Nothing here changes your money — it is a summary of where the plan stands.</p>',action:'DONE',nodes:['slLabDetails']}
 };
 var slSheetOpenNodes=[];
 function slSheetParkNodes(){
@@ -4005,12 +4005,12 @@ function openSlDaySheet(key){
   var rows='';
   if(info.payday){
     var f=forecastWindow(30);
-    var amt=f.incomePerCheck?('Dexx expects about '+money(f.incomePerCheck)+' based on your confirmed checks.'):'Your paycheck amount is confirmed when the check lands.';
+    var amt=f.incomePerCheck?('Dexx expects about '+money(f.incomePerCheck)+' based on your confirmed paychecks.'):'Your paycheck amount is confirmed when the paycheck lands.';
     rows+='<p><strong>Payday.</strong> '+amt+'</p>';
   }
   info.bills.forEach(function(b){
     var held=protectedFor(b);
-    rows+='<p><strong>'+escapeHTML(b.name||'Bill')+'</strong> — '+money(b.amount||0)+' due. '+(b.paid?'Marked paid.':(held>0?money(held)+' already held back.':'Not held back yet.'))+'</p>';
+    rows+='<p><strong>'+escapeHTML(b.name||'Bill')+'</strong> — '+money(b.amount||0)+' due. '+(b.paid?'Marked paid.':(held>0?money(held)+' already saved for later bills.':'Nothing saved for it yet.'))+'</p>';
   });
   $('slSheetBody').innerHTML=rows;
   var act=$('slSheetAction');

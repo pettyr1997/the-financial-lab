@@ -5,7 +5,7 @@
    • Repeat (monthly) invoices, contractor payments with 1099 tracking,
      year-end tax packet CSV for your accountant
    • Cloud accounts (email code sign-in) + sync across devices + server push
-     alerts so reminders arrive even when the Lab is closed.
+     alerts so reminders arrive even when the app is closed.
    Loaded after lab-next.js. */
 
 /* ───────────── shared helpers ───────────── */
@@ -155,7 +155,7 @@ function flpSnapshotHTML(d){
   +`<div class="stat"><small>Income (year to date)</small><b>${money(d.income)}</b></div>`
   +`<div class="stat"><small>Profit (year to date)</small><b>${money(d.profit)}</b></div>`
   +`<div class="stat"><small>Business cash now</small><b>${money(d.cash)}</b></div>`
-  +`<div class="stat"><small>Tax reserve</small><b>${money(d.taxReserve)}</b></div></div>`
+  +`<div class="stat"><small>Tax set aside</small><b>${money(d.taxReserve)}</b></div></div>`
   +`<h2>Year to date</h2><table>`
   +row('Income (paid invoices)',money(d.income))
   +row('Expenses',money(d.expenses))
@@ -475,7 +475,7 @@ function flpRenderCloud(){
   if(signed){
     $('cloudEmail').textContent=flpSession.user.email||'Signed in';
     $('cloudLast').textContent=flpMeta.lastSyncedAt?`Last synced ${new Date(flpMeta.lastSyncedAt).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:'Not synced yet';
-    $('cloudPush').textContent=flpMeta.pushActive?'Reliable alerts: on — reminders arrive even when the Lab is closed.':FL_PUSH_VAPID_PUBLIC_KEY?'Reliable alerts: turn on Dexx Alerts below to connect them.':'Reliable alerts: waiting for server setup (see README).';
+    $('cloudPush').textContent=flpMeta.pushActive?'Reliable alerts: on — reminders arrive even when the app is closed.':FL_PUSH_VAPID_PUBLIC_KEY?'Reliable alerts: turn on Dexx Alerts below to connect them.':'Reliable alerts: waiting for server setup (see README).';
   }
   $('cloudStatus').textContent=flpMeta.status||'';
 }

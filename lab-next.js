@@ -1,7 +1,7 @@
 /* Financial Lab 4.2.0.0 — Next-phase modules
    1. Notifications (bill alerts, payday check-ins, missed nudges, quarterly tax)
       — one alert a day max, never a dollar amount on the lock screen.
-   2. Multiple incomes — primary income drives the journey, the rest pool in
+   2. Multiple incomes — main paycheck drives the plan, the rest adds in
       once you mark them received.
    3. Dexx Actions — tell Dexx a bill, expense, payment or invoice; a
       confirmation card shows the numbers and nothing saves until you tap.
@@ -21,7 +21,7 @@ const flxTitle=s=>String(s||'').trim().replace(/\s+/g,' ').replace(/\b\w/g,c=>c.
 function flxEnsureData(){
   if(!Array.isArray(data.incomes))data.incomes=[];
   data.incomes.forEach(i=>{i.amount=Math.max(0,Number(i.amount)||0);if(!Array.isArray(i.received))i.received=[]});
-  /* 4.4 multi-main: non-anchor main incomes share the additional-income
+  /* 4.4 multi-main: non-anchor other paychecks share the additional-income
      shape (id, name, amount, frequency, nextDate, received) so pooling and
      occurrence math work unchanged. */
   if(!Array.isArray(data.mainIncomes))data.mainIncomes=[];
@@ -67,7 +67,7 @@ function pooledIncomeForCycle(start,end){
 }
 /* ── 4.4.0.6 SPLIT PAYCHECK ──────────────────────────────────────────────
    One check in two parts: Part 1 is the anchor (data.paycheck); Part 2 is a
-   main income flagged splitOf:'anchor'. It is the rest of the SAME check,
+   other paycheck flagged splitOf:'anchor'. It is the rest of the SAME paycheck,
    not a second job. Its expected amount counts toward the cycle income, its
    payday shows on calendars, and it is confirmed like any income — the plan
    funds its share only once it lands. */
@@ -116,14 +116,14 @@ function splitCheckSnapshot(){
 }
 function splitAdvanceNextDate(newPayDate){
   /* Keep the second half in step with the anchor cycle: advance its nextDate
-     to the first occurrence on/after the new cycle start. */
+     to the first occurrence on/after the new paycheck start. */
   const m=splitPartMain();if(!m)return;
   const from=dateAtNoon(newPayDate);if(!from)return;
   const occ=flxIncomeOccurrences(m,from,flxAddDays(from,62));
   if(occ.length)m.nextDate=occ[0];
 }
 function confirmSplitPartReceived(){
-  /* Mark the second half received for its occurrence in this cycle, then let
+  /* Mark the second half received for its occurrence in this paycheck, then let
      the plan fund the rest (splitPartConfirmed, app.js). */
   const m=splitPartMain();if(!m)return false;
   const w=flxCycleWindow();
@@ -134,7 +134,7 @@ function confirmSplitPartReceived(){
   m.received=(m.received||[]).filter(r=>r.date!==date);
   m.received.push({date,amount:amt});
   if(typeof splitPartConfirmed==='function')splitPartConfirmed();
-  setRecoveryContext(`Second half received: ${m.name}`,`${money(amt)} confirmed — the rest of this check is now funded.`,'change');
+  setRecoveryContext(`Second half received: ${m.name}`,`${money(amt)} confirmed — the rest of this paycheck is now funded.`,'change');
   save();
   return true;
 }
@@ -152,69 +152,69 @@ function flxIncomeFormHTML(scope){
 function flxRenderIncomeLists(){
   document.querySelectorAll('[data-income-list]').forEach(host=>{
     const list=data.incomes||[];
-    host.innerHTML=list.length?list.map(i=>`<div class="managed-bill flx-income-row" data-testid="income-row"><div class="managed-bill-main"><div><strong>${escapeHTML(i.name)}</strong><span>${FLX_FREQ[i.frequency]||'Monthly'} · next ${dateText(i.nextDate,{month:'short',day:'numeric'})}</span></div><b>${money(i.amount)}</b></div><div class="managed-bill-meta"><span>Pools into the primary journey when received</span><div><button type="button" data-income-edit="${i.id}">Edit</button><button type="button" data-income-promote="${i.id}">Make main</button><button type="button" data-income-delete="${i.id}" class="danger-link">Delete</button></div></div></div>`).join(''):'<p class="empty-copy">No additional incomes yet. Your primary paycheck drives the journey.</p>';
+    host.innerHTML=list.length?list.map(i=>`<div class="managed-bill flx-income-row" data-testid="income-row"><div class="managed-bill-main"><div><strong>${escapeHTML(i.name)}</strong><span>${FLX_FREQ[i.frequency]||'Monthly'} · next ${dateText(i.nextDate,{month:'short',day:'numeric'})}</span></div><b>${money(i.amount)}</b></div><div class="managed-bill-meta"><span>Added to your plan when received</span><div><button type="button" data-income-edit="${i.id}">Edit</button><button type="button" data-income-promote="${i.id}">Make main paycheck</button><button type="button" data-income-delete="${i.id}" class="danger-link">Delete</button></div></div></div>`).join(''):'<p class="empty-copy">No other income yet. Your main paycheck drives the plan.</p>';
   });
   const setupBox=$('flxSetupIncomeBox');
   if(setupBox){const m=data.setup?.multipleIncomes;setupBox.hidden=m!==true;document.querySelectorAll('[data-multi-income]').forEach(b=>b.classList.toggle('active',String(m)===b.dataset.multiIncome))}
 }
 function flxRenderIncomeCycle(){
   const host=$('incomeCycleCard');if(!host)return;
-  /* 4.4.0.6 split paycheck + mains receive path: main incomes (including the
-     second half of a split check) get the same RECEIVED control as additional
+  /* 4.4.0.6 split paycheck + mains receive path: other paychecks (including the
+     second half of a split paycheck) get the same RECEIVED control as additional
      incomes — a main could never be marked received before, so it could never
      pool. */
   const list=[...(data.incomes||[]),...(Array.isArray(data.mainIncomes)?data.mainIncomes:[])];
-  if(!list.length){host.innerHTML=`<div class="section-head"><span>OTHER INCOME THIS CYCLE</span><button type="button" data-go="profile" data-flx-scroll="incomes">Add</button></div><p class="manager-copy help-line">More than one income? Add it in Financial Profile. <button type="button" class="help-btn" aria-label="More about other income" data-help-title="other income" data-help-text="Have more than one income? Add it in your Financial Profile and Dexx will pool it into this journey when it lands.">?</button></p>`;return}
+  if(!list.length){host.innerHTML=`<div class="section-head"><span>OTHER INCOME THIS PAYCHECK</span><button type="button" data-go="profile" data-flx-scroll="incomes">Add</button></div><p class="manager-copy help-line">More than one income? Add it in Your details. <button type="button" class="help-btn" aria-label="More about other income" data-help-title="other income" data-help-text="Have more than one income? Add it in Your details and Dexx will add it to your plan when it lands.">?</button></p>`;return}
   const {start,end}=flxCycleWindow();
   const rows=[];list.forEach(inc=>flxIncomeOccurrences(inc,start,end).forEach(date=>{const r=(inc.received||[]).find(x=>x.date===date);rows.push({inc,date,r})}));
   rows.sort((a,b)=>a.date.localeCompare(b.date));
   const pooled=pooledIncomeForCycle(start,end);
   const hasSplit=list.some(i=>i.splitOf==='anchor');
-  host.innerHTML=`<div class="section-head"><span>OTHER INCOME THIS CYCLE</span><b data-testid="pooled-income-total">${money(pooled)} pooled</b></div>
-  <p class="manager-copy help-line">Mark other income received when it lands. <button type="button" class="help-btn" aria-label="More about other income" data-help-title="other income" data-help-text="Your primary paycheck drives the journey. Mark other income received when it actually lands — only then does Dexx pool it into the plan.">?</button></p>${hasSplit?'<p class="manager-copy help-line">The second half already counts in the plan. <button type="button" class="help-btn" aria-label="More about the second half of your check" data-help-title="the second half of your check" data-help-text="The second half of your check already counts in the plan — confirm it here when it lands so Dexx funds the rest.">?</button></p>':''}
-  ${rows.length?rows.map(x=>`<div class="flx-cycle-income ${x.r?'received':''}" data-testid="cycle-income-row"><div><strong>${escapeHTML(x.inc.name)}</strong><small>${x.inc.splitOf==='anchor'?'Second half of your check · ':''}${x.r?'Received':'Expected'} ${dateText(x.date,{month:'short',day:'numeric'})}</small></div>${x.r?`<b>${money(x.r.amount)}</b><button type="button" class="secondary" data-income-unreceive="${x.inc.id}" data-date="${x.date}">Undo</button>`:`<input type="number" inputmode="decimal" min="0" step="0.01" value="${Number(x.inc.amount).toFixed(2)}" data-receive-amount aria-label="Amount received"/><button type="button" class="primary" data-income-receive="${x.inc.id}" data-date="${x.date}" data-testid="income-mark-received">RECEIVED</button>`}</div>`).join(''):'<p class="empty-copy">No other income expected before your next payday.</p>'}`;
+  host.innerHTML=`<div class="section-head"><span>OTHER INCOME THIS PAYCHECK</span><b data-testid="pooled-income-total">${money(pooled)} added</b></div>
+  <p class="manager-copy help-line">Mark other income received when it lands. <button type="button" class="help-btn" aria-label="More about other income" data-help-title="other income" data-help-text="Your main paycheck drives the plan. Mark other income received when it actually lands — only then does Dexx add it to your plan.">?</button></p>${hasSplit?'<p class="manager-copy help-line">The second half already counts in the plan. <button type="button" class="help-btn" aria-label="More about the second half of your paycheck" data-help-title="the second half of your paycheck" data-help-text="The second half of your paycheck already counts in the plan — confirm it here when it lands so Dexx funds the rest.">?</button></p>':''}
+  ${rows.length?rows.map(x=>`<div class="flx-cycle-income ${x.r?'received':''}" data-testid="cycle-income-row"><div><strong>${escapeHTML(x.inc.name)}</strong><small>${x.inc.splitOf==='anchor'?'Second half of your paycheck · ':''}${x.r?'Received':'Expected'} ${dateText(x.date,{month:'short',day:'numeric'})}</small></div>${x.r?`<b>${money(x.r.amount)}</b><button type="button" class="secondary" data-income-unreceive="${x.inc.id}" data-date="${x.date}">Undo</button>`:`<input type="number" inputmode="decimal" min="0" step="0.01" value="${Number(x.inc.amount).toFixed(2)}" data-receive-amount aria-label="Amount received"/><button type="button" class="primary" data-income-receive="${x.inc.id}" data-date="${x.date}" data-testid="income-mark-received">RECEIVED</button>`}</div>`).join(''):'<p class="empty-copy">No other income expected before your next payday.</p>'}`;
 }
-/* 4.4 multi-main: the mains manager. The anchor check is edited in Check
-   Details; this form adds further main incomes only. The form carries no
+/* 4.4 multi-main: the mains manager. The main paycheck is edited in Check
+   Details; this form adds further other paychecks only. The form carries no
    list element of its own: flxRenderIncomeLists fills every
-   [data-income-list] host with additional incomes, so the mains list is
+   [data-income-list] host with other income, so the mains list is
    rendered separately into #flxMainIncomeList. */
 function flxMainFormHTML(){
   return `<form class="flx-income-form" data-main-form="main">
     <input type="hidden" data-f="id"/>
-    <div class="form-grid"><label>Main income name<input data-f="name" placeholder="Second job, spouse's check…" maxlength="40" data-testid="main-income-name"/></label>
+    <div class="form-grid"><label>Other paycheck name<input data-f="name" placeholder="Second job, spouse's paycheck…" maxlength="40" data-testid="main-income-name"/></label>
     <label>Amount each time<input data-f="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="$0.00" data-testid="main-income-amount"/></label></div>
     <div class="form-grid"><label>How often<select data-f="frequency" data-testid="main-income-frequency"><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly" selected>Monthly</option><option value="once">One time</option></select></label>
     <label>Next date<input data-f="nextDate" type="date" data-testid="main-income-date"/></label></div>
-    <label class="toggle-label"><input type="checkbox" data-f="splitPart" data-testid="main-income-split"/> Second half of my anchor check</label>
-    <button class="primary" type="submit" data-testid="main-income-save">SAVE MAIN INCOME</button>
+    <label class="toggle-label"><input type="checkbox" data-f="splitPart" data-testid="main-income-split"/> Second half of my main paycheck</label>
+    <button class="primary" type="submit" data-testid="main-income-save">SAVE OTHER PAYCHECK</button>
     <p class="status" data-main-status></p></form>`;
 }
 function flxRenderMainIncomes(){
   const formHost=$('flxMainIncomeForm');
   if(formHost&&!formHost.dataset.ready){formHost.innerHTML=flxMainFormHTML();formHost.dataset.ready='1'}
   const listHost=$('flxMainIncomeList');if(!listHost)return;
-  const anchorRow=Number(data.paycheck||0)>0?`<div class="managed-bill flx-income-row"><div class="managed-bill-main"><div><strong>Main paycheck (anchor)</strong><span>Drives the journey · ${dateText(data.payDate,{month:'short',day:'numeric'})}</span></div><b>${money(data.paycheck)}</b></div><div class="managed-bill-meta"><span>Edited in Check Details</span></div></div>`:'';
+  const anchorRow=Number(data.paycheck||0)>0?`<div class="managed-bill flx-income-row"><div class="managed-bill-main"><div><strong>Main paycheck</strong><span>Drives the plan · ${dateText(data.payDate,{month:'short',day:'numeric'})}</span></div><b>${money(data.paycheck)}</b></div><div class="managed-bill-meta"><span>Edited in Paycheck details</span></div></div>`:'';
   const mains=Array.isArray(data.mainIncomes)?data.mainIncomes:[];
-  const rows=mains.map(i=>`<div class="managed-bill flx-income-row" data-testid="main-income-row"><div class="managed-bill-main"><div><strong>${escapeHTML(i.name)}</strong><span>${FLX_FREQ[i.frequency]||'Monthly'} · next ${dateText(i.nextDate,{month:'short',day:'numeric'})}</span></div><b>${money(i.amount)}</b></div><div class="managed-bill-meta"><span>${i.splitOf==='anchor'?'Second half of your anchor check · counts in this plan':'Paydays count in reserves'}</span><div><button type="button" data-main-edit="${i.id}">Edit</button><button type="button" data-main-delete="${i.id}" class="danger-link">Delete</button></div></div></div>`).join('');
-  listHost.innerHTML=(anchorRow+rows)||'<p class="empty-copy">No main incomes yet. Your anchor check lives in Check Details; add other mains here.</p>';
+  const rows=mains.map(i=>`<div class="managed-bill flx-income-row" data-testid="main-income-row"><div class="managed-bill-main"><div><strong>${escapeHTML(i.name)}</strong><span>${FLX_FREQ[i.frequency]||'Monthly'} · next ${dateText(i.nextDate,{month:'short',day:'numeric'})}</span></div><b>${money(i.amount)}</b></div><div class="managed-bill-meta"><span>${i.splitOf==='anchor'?'Second half of your main paycheck · counts in this plan':'Paydays count when saving for later bills'}</span><div><button type="button" data-main-edit="${i.id}">Edit</button><button type="button" data-main-delete="${i.id}" class="danger-link">Delete</button></div></div></div>`).join('');
+  listHost.innerHTML=(anchorRow+rows)||'<p class="empty-copy">No other paychecks yet. Your main paycheck lives in Paycheck details; add other paychecks here.</p>';
 }
 document.addEventListener('submit',e=>{
   const form=e.target.closest('[data-main-form]');if(!form)return;e.preventDefault();
   const f=k=>form.querySelector(`[data-f="${k}"]`);const st=form.querySelector('[data-main-status]');
   const name=f('name').value.trim(),amount=clamp(f('amount').value,0,1e9),nextDate=f('nextDate').value,frequency=f('frequency').value,id=f('id').value;
-  if(!name||amount<=0||!nextDate){st.textContent='Add the main income name, amount, and next date.';return}
+  if(!name||amount<=0||!nextDate){st.textContent='Add the other paycheck name, amount, and next date.';return}
   flxEnsureData();const existing=id?data.mainIncomes.find(i=>i.id===id):null;
   const isSplit=!!(f('splitPart')&&f('splitPart').checked);
   let entry=existing;
   if(existing)Object.assign(existing,{name,amount,nextDate,frequency});else{entry={id:flxId('main'),name,amount,frequency,nextDate,received:[]};data.mainIncomes.push(entry)}
-  /* 4.4.0.6 split paycheck: one second half per anchor check. Flagging it
-     here is what makes the plan count the full check and fund each half as
+  /* 4.4.0.6 split paycheck: one second half per main paycheck. Flagging it
+     here is what makes the plan count the full paycheck and fund each half as
      it lands. Unchecking clears the flag. */
   if(isSplit){data.mainIncomes.forEach(m=>{if(m!==entry)delete m.splitOf});entry.splitOf='anchor'}else delete entry.splitOf;
   data.approvedPlan=null;
-  setRecoveryContext(existing?`Update main income: ${name}`:`Add main income: ${name}`,isSplit?`${money(amount)} second half of the anchor check; lands ${dateText(nextDate,{month:'short',day:'numeric'})}. Dexx plans the full check.`:`${money(amount)} ${FLX_FREQ[frequency]||''} main income; next ${dateText(nextDate,{month:'short',day:'numeric'})}.`,'change');
-  save();form.reset();f('id').value='';st.textContent=existing?'Main income updated.':isSplit?`${name} saved as the second half of your anchor check. Dexx plans the full check and funds each half as it lands.`:`${name} saved as a main income. Dexx counts its paydays in your reserves.`;
+  setRecoveryContext(existing?`Update other paycheck: ${name}`:`Add other paycheck: ${name}`,isSplit?`${money(amount)} second half of the main paycheck; lands ${dateText(nextDate,{month:'short',day:'numeric'})}. Dexx plans the full paycheck.`:`${money(amount)} ${FLX_FREQ[frequency]||''} other paycheck; next ${dateText(nextDate,{month:'short',day:'numeric'})}.`,'change');
+  save();form.reset();f('id').value='';st.textContent=existing?'Other paycheck updated.':isSplit?`${name} saved as the second half of your main paycheck. Dexx plans the full paycheck and funds each half as it lands.`:`${name} saved as a other paycheck. Dexx counts its paydays when saving for later bills.`;
 });
 document.addEventListener('submit',e=>{
   const form=e.target.closest('[data-income-form]');if(!form)return;e.preventDefault();
@@ -232,14 +232,14 @@ document.addEventListener('click',e=>{
   const multi=t.closest('[data-multi-income]');
   if(multi){data.setup={...(data.setup||{}),multipleIncomes:multi.dataset.multiIncome==='true'};save({skipRecovery:true,skipActivity:true});return}
   const del=t.closest('[data-income-delete]');
-  if(del){const inc=data.incomes.find(i=>i.id===del.dataset.incomeDelete);if(!inc)return;if(!confirm(`Delete ${inc.name}?`))return;data.incomes=data.incomes.filter(i=>i!==inc);setRecoveryContext(`Delete income: ${inc.name}`,'Additional income removed.','change');save();return}
+  if(del){const inc=data.incomes.find(i=>i.id===del.dataset.incomeDelete);if(!inc)return;if(!confirm(`Delete ${inc.name}?`))return;data.incomes=data.incomes.filter(i=>i!==inc);setRecoveryContext(`Delete income: ${inc.name}`,'Other income removed.','change');save();return}
   /* 4.4 multi-main: promote moves the entry (it does not copy it), so its
      received marks keep pooling through the mains path and never count
      twice. Reserve math changes, so any approved plan is rebuilt. */
   const prom=t.closest('[data-income-promote]');
-  if(prom){const inc=data.incomes.find(i=>i.id===prom.dataset.incomePromote);if(!inc)return;data.incomes=data.incomes.filter(i=>i!==inc);flxEnsureData();data.mainIncomes.push(inc);data.approvedPlan=null;setRecoveryContext(`Main income: ${inc.name}`,'Promoted from additional income; its paydays now count in reserves.','change');save();return}
+  if(prom){const inc=data.incomes.find(i=>i.id===prom.dataset.incomePromote);if(!inc)return;data.incomes=data.incomes.filter(i=>i!==inc);flxEnsureData();data.mainIncomes.push(inc);data.approvedPlan=null;setRecoveryContext(`Other paycheck: ${inc.name}`,'Promoted from other income; its paydays now count when saving for later bills.','change');save();return}
   const mdel=t.closest('[data-main-delete]');
-  if(mdel){const inc=(data.mainIncomes||[]).find(i=>i.id===mdel.dataset.mainDelete);if(!inc)return;if(!confirm(`Delete ${inc.name}?`))return;data.mainIncomes=data.mainIncomes.filter(i=>i!==inc);data.approvedPlan=null;setRecoveryContext(`Delete main income: ${inc.name}`,'Main income removed.','change');save();return}
+  if(mdel){const inc=(data.mainIncomes||[]).find(i=>i.id===mdel.dataset.mainDelete);if(!inc)return;if(!confirm(`Delete ${inc.name}?`))return;data.mainIncomes=data.mainIncomes.filter(i=>i!==inc);data.approvedPlan=null;setRecoveryContext(`Delete other paycheck: ${inc.name}`,'Other paycheck removed.','change');save();return}
   const med=t.closest('[data-main-edit]');
   if(med){const inc=(data.mainIncomes||[]).find(i=>i.id===med.dataset.mainEdit);const form=med.closest('.card')?.querySelector('[data-main-form]');if(!inc||!form)return;const f=k=>form.querySelector(`[data-f="${k}"]`);f('id').value=inc.id;f('name').value=inc.name;f('amount').value=inc.amount;f('frequency').value=inc.frequency;f('nextDate').value=inc.nextDate;if(f('splitPart'))f('splitPart').checked=!!inc.splitOf;form.scrollIntoView({behavior:'smooth',block:'center'});return}
   const ed=t.closest('[data-income-edit]');
@@ -248,8 +248,8 @@ document.addEventListener('click',e=>{
   if(rec){const inc=(data.incomes||[]).find(i=>i.id===rec.dataset.incomeReceive)||(data.mainIncomes||[]).find(i=>i.id===rec.dataset.incomeReceive);if(!inc)return;const amt=clamp(rec.parentElement.querySelector('[data-receive-amount]')?.value,0,1e9);if(amt<=0)return;inc.received=(inc.received||[]).filter(r=>r.date!==rec.dataset.date);inc.received.push({date:rec.dataset.date,amount:amt});
   /* 4.4.0.6 split paycheck: the second half is already counted in the plan,
      so confirming it must NOT rebuild the plan — it funds the rest instead. */
-  if(inc.splitOf==='anchor'){if(typeof splitPartConfirmed==='function')splitPartConfirmed();setRecoveryContext(`Second half received: ${inc.name}`,`${money(amt)} confirmed — the rest of this check is now funded.`,'change');save();return}
-  data.approvedPlan=null;setRecoveryContext(`Income received: ${inc.name}`,`${money(amt)} pooled into this payday journey.`,'change');save();return}
+  if(inc.splitOf==='anchor'){if(typeof splitPartConfirmed==='function')splitPartConfirmed();setRecoveryContext(`Second half received: ${inc.name}`,`${money(amt)} confirmed — the rest of this paycheck is now funded.`,'change');save();return}
+  data.approvedPlan=null;setRecoveryContext(`Income received: ${inc.name}`,`${money(amt)} added to this payday.`,'change');save();return}
   const un=t.closest('[data-income-unreceive]');
   if(un){const inc=(data.incomes||[]).find(i=>i.id===un.dataset.incomeUnreceive)||(data.mainIncomes||[]).find(i=>i.id===un.dataset.incomeUnreceive);if(!inc)return;inc.received=(inc.received||[]).filter(r=>r.date!==un.dataset.date);
   /* 4.4.0.6 split paycheck: un-marking the second half rolls funding back
@@ -294,11 +294,11 @@ function flxApplyMode(){
   const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=biz?'#04070d':'#050807';
   /* Business Dexx: suit + shades everywhere he appears (FAB, chat header, hero, observation). */
   document.querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src')||'';if(/dexx-character-(clean|business)\.jpg/.test(src)){const want=biz?'dexx-character-business.jpg':'dexx-character-clean.jpg';if(src!==want)img.setAttribute('src',want)}});
-  const sub=document.querySelector('.dexx-header p');if(sub)sub.textContent=biz?'Your Business Partner':'Your Financial Scientist';
+  const sub=document.querySelector('.dexx-header p');if(sub)sub.textContent=biz?'Your Business Partner':'Your money coach';
   const fab=$('dexxFab');if(fab)fab.setAttribute('aria-label',biz?'Ask Business Dexx':'Ask Dexx');
   const ci=$('chatInput');if(ci)ci.placeholder=biz?'Ask Dexx or tell him an invoice, expense…':'Ask Dexx or tell him a bill, expense…';
   const hint=document.querySelector('.flx-chat-hint');if(hint)hint.textContent=biz?'Tip: tell Dexx “invoice Acme $2000 due Nov 30” or “spent $60 on printer ink” — or snap a receipt or invoice.':'Tip: tell Dexx “Netflix bill $15.99 due the 20th” or “spent $42 on groceries” — or snap a pay stub, statement, receipt, or late notice.';
-  if(flxApplyMode._last!==undefined&&flxApplyMode._last!==biz&&$('dexxHistory'))dexxAddBubble(biz?'Suit on, shades on. 😎 Business Dexx here — let’s talk invoices, cash flow, and what to set aside for taxes.':'Lab coat back on. 🧪 Back to your personal paycheck plan.','ai');
+  if(flxApplyMode._last!==undefined&&flxApplyMode._last!==biz&&$('dexxHistory'))dexxAddBubble(biz?'Suit on, shades on. 😎 Business Dexx here — let’s talk invoices, cash flow, and what to set aside for taxes.':'Back to your personal paycheck plan.','ai');
   flxApplyMode._last=biz;
 }
 /* Business-mode fallback answer when the AI is unreachable. */
@@ -306,7 +306,7 @@ const flxBaseScripted=dexxScriptedAnswer;
 dexxScriptedAnswer=function(){
   if(data.business?.mode!=='business')return flxBaseScripted();
   const s=flxBizState();
-  return `Business check: ${money(s.cash)} in business cash after taxes, expenses and owner pay. You have ${money(s.taxReserve)} set aside for taxes, and ${s.nextQ.label} estimated tax is due ${dateText(s.nextQ.due,{month:'short',day:'numeric'})}. ${s.open.length?`${s.open.length} invoice${s.open.length===1?'':'s'} open for ${money(s.openTotal)}${s.overdue.length?` — ${s.overdue.length} overdue, follow up today`:''}.`:'No open invoices — time to bill your next client.'}`;
+  return `Business update: ${money(s.cash)} in business cash after taxes, expenses and owner pay. You have ${money(s.taxReserve)} set aside for taxes, and ${s.nextQ.label} estimated tax is due ${dateText(s.nextQ.due,{month:'short',day:'numeric'})}. ${s.open.length?`${s.open.length} invoice${s.open.length===1?'':'s'} open for ${money(s.openTotal)}${s.overdue.length?` — ${s.overdue.length} overdue, follow up today`:''}.`:'No open invoices — time to bill your next client.'}`;
 };
 function flxSetMode(mode){flxEnsureData();data.business.mode=mode;save({skipRecovery:true,skipActivity:true});flxApplyMode();show(mode==='business'?'business':'laboratory')}
 function flxRenderBusiness(){
@@ -329,7 +329,7 @@ function flxRenderBusiness(){
   $('bizExpenseList').innerHTML=ex.length?ex.map(x=>`<div class="managed-bill" data-testid="biz-expense-row"><div class="managed-bill-main"><div><strong>${escapeHTML(x.name)}</strong><span>${FLX_BIZ_CATS[x.category]||'Other'} · ${dateText(x.date,{month:'short',day:'numeric'})}</span></div><b>${money(x.amount)}</b></div><div class="managed-bill-meta"><span>Business — not in your personal spending</span><div><button type="button" class="danger-link" data-bizexp-delete="${x.id}">Delete</button></div></div></div>`).join(''):'<p class="empty-copy">No business expenses yet. Snap a receipt with Dexx or add one above.</p>';
   set('bizExpenseYTD',`${money(s.expensesYTD)} this year`);
   const dr=[...b.draws].sort((a,c)=>String(c.date).localeCompare(String(a.date))).slice(0,10);
-  $('bizDrawList').innerHTML=dr.length?dr.map(x=>`<div class="flx-cycle-income received"><div><strong>Owner pay</strong><small>${dateText(x.date,{month:'short',day:'numeric'})}${x.pooled?' · pooled into personal':''}</small></div><b>${money(x.amount)}</b></div>`).join(''):'';
+  $('bizDrawList').innerHTML=dr.length?dr.map(x=>`<div class="flx-cycle-income received"><div><strong>Owner pay</strong><small>${dateText(x.date,{month:'short',day:'numeric'})}${x.pooled?' · added to personal':''}</small></div><b>${money(x.amount)}</b></div>`).join(''):'';
 }
 function flxAddInvoice({client,amount,dueDate,issued,note}){
   flxEnsureData();const rec={id:flxId('invoice'),client:client||'Client',amount:clamp(amount,0,1e9),issued:issued||flxTodayIso(),dueDate:dueDate||iso(flxAddDays(new Date(),30)),status:'open',note:note||''};
@@ -348,7 +348,7 @@ document.addEventListener('submit',e=>{
   const id=e.target.id;
   if(id==='bizInvoiceForm'){e.preventDefault();const client=$('bizInvClient').value.trim(),amount=clamp($('bizInvAmount').value,0,1e9),dueDate=$('bizInvDue').value;if(!client||amount<=0||!dueDate){$('bizInvStatus').textContent='Add the client, amount, and due date.';return}flxAddInvoice({client,amount,dueDate,note:$('bizInvNote').value.trim(),repeat:!!$('bizInvRepeat')?.checked,email:($('bizInvEmail')?.value||'').trim()});e.target.reset();$('bizInvStatus').textContent='Invoice saved. Mark it paid when the money lands.'}
   if(id==='bizExpenseForm'){e.preventDefault();const name=$('bizExpName').value.trim(),amount=clamp($('bizExpAmount').value,0,1e9),date=$('bizExpDate').value||flxTodayIso();if(!name||amount<=0){$('bizExpStatus').textContent='Add the expense name, amount, and date.';return}flxAddBizExpense({name,amount,date,category:$('bizExpCategory').value});e.target.reset();$('bizExpStatus').textContent='Business expense saved — kept separate from personal spending.'}
-  if(id==='bizDrawForm'){e.preventDefault();const amount=clamp($('bizDrawAmount').value,0,1e9),date=$('bizDrawDate').value||flxTodayIso();if(amount<=0){$('bizDrawStatus').textContent='Enter how much you paid yourself.';return}const pool=$('bizDrawPool').checked;flxEnsureData();const avail=flxBizState().cash;if(amount>avail&&!e.target.dataset.confirmOver){e.target.dataset.confirmOver='1';$('bizDrawStatus').textContent=`Heads up: that's more than the ${money(Math.max(0,avail))} of business cash left after taxes. Tap RECORD again to confirm.`;return}delete e.target.dataset.confirmOver;data.business.draws.push({id:flxId('draw'),amount,date,pooled:pool});if(pool){data.incomes.push({id:flxId('income'),name:`Owner pay${data.business.name?' — '+data.business.name:''}`,amount,frequency:'once',nextDate:date,received:[{date,amount}]});data.approvedPlan=null}setRecoveryContext('Owner pay',`${money(amount)} moved from business to personal${pool?' and pooled into this payday':''}.`,'change');save();e.target.reset();$('bizDrawStatus').textContent=pool?'Owner pay recorded and pooled into your personal payday.':'Owner pay recorded.'}
+  if(id==='bizDrawForm'){e.preventDefault();const amount=clamp($('bizDrawAmount').value,0,1e9),date=$('bizDrawDate').value||flxTodayIso();if(amount<=0){$('bizDrawStatus').textContent='Enter how much you paid yourself.';return}const pool=$('bizDrawPool').checked;flxEnsureData();const avail=flxBizState().cash;if(amount>avail&&!e.target.dataset.confirmOver){e.target.dataset.confirmOver='1';$('bizDrawStatus').textContent=`Heads up: that's more than the ${money(Math.max(0,avail))} of business cash left after taxes. Tap RECORD again to confirm.`;return}delete e.target.dataset.confirmOver;data.business.draws.push({id:flxId('draw'),amount,date,pooled:pool});if(pool){data.incomes.push({id:flxId('income'),name:`Owner pay${data.business.name?' — '+data.business.name:''}`,amount,frequency:'once',nextDate:date,received:[{date,amount}]});data.approvedPlan=null}setRecoveryContext('Owner pay',`${money(amount)} moved from business to personal${pool?' and added to your plan':''}.`,'change');save();e.target.reset();$('bizDrawStatus').textContent=pool?'Owner pay recorded and added to your personal plan.':'Owner pay recorded.'}
   if(id==='bizSettingsForm'){e.preventDefault();flxEnsureData();data.business.name=$('bizName').value.trim();data.business.taxRate=clamp($('bizTaxRate').value,0,60);setRecoveryContext('Business settings',`Tax set-aside rate ${data.business.taxRate}%.`,'change');save();$('bizSettingsStatus').textContent=`Saved. Dexx sets aside ${data.business.taxRate}% of every payment.`}
 });
 document.addEventListener('click',e=>{
@@ -457,7 +457,7 @@ function flxCardFields(a){
   if(a.type==='bill-payment')return flxSelect('Bill','targetId',a.targetId,Object.fromEntries((data.bills||[]).map(b=>[b.id,b.name])))+flxField('Amount paid','amount',amt,'number')+flxField('Date paid','date',a.date,'date')+'<p class="flx-note">Marks the closest unpaid due date for this bill as paid.</p>';
   if(a.type==='debt-payment')return flxSelect('Debt','targetId',a.targetId,Object.fromEntries((data.debts||[]).map(d=>[d.id,`${d.name} · ${money(d.balance)}`])))+flxField('Amount paid','amount',amt,'number')+flxField('Date paid','date',a.date,'date')+'<p class="flx-note">Lowers the balance Dexx tracks for this debt.</p>';
   if(a.type==='invoice')return flxField('Client','client',a.client)+flxField('Amount','amount',amt,'number')+flxField('Due date','dueDate',a.dueDate,'date');
-  if(a.type==='paycheck')return flxField('Take-home pay','amount',amt,'number')+flxField('Pay date','date',a.date,'date')+(a.note?`<p class="flx-note">${escapeHTML(a.note)}</p>`:'')+'<p class="flx-note">Fills your Payday check — you still review and build the plan.</p>';
+  if(a.type==='paycheck')return flxField('Take-home pay','amount',amt,'number')+flxField('Pay date','date',a.date,'date')+(a.note?`<p class="flx-note">${escapeHTML(a.note)}</p>`:'')+'<p class="flx-note">Fills in your paycheck — you still review and build the plan.</p>';
   return '';
 }
 function flxTypeOptions(a){
@@ -487,7 +487,7 @@ function flxExecuteAction(a){
     if(!a.name||!a.date)return 'Add what it was and the date.';
     data.expenseRecords.push({id:flxId('expense'),name:a.name,amount:a.amount,category:a.category||'other',date:a.date,note:'Added by Dexx',cycleId:cycleIdForExpenseDate(a.date,'')});
     setRecoveryContext(`Dexx added expense: ${a.name}`,`${money(a.amount)} ${a.category} expense on ${dateText(a.date,{month:'short',day:'numeric'})}.`,'expense');save();
-    return `Saved. ${money(a.amount)} for ${a.name}. Safe-to-spend is now ${money(calc().safeToSpend)}.`;
+    return `Saved. ${money(a.amount)} for ${a.name}. Safe to spend is now ${money(calc().safeToSpend)}.`;
   }
   if(a.type==='biz-expense'){if(!a.name)return 'Add what it was.';flxAddBizExpense(a);return `Saved as a business expense: ${a.name}, ${money(a.amount)}. It stays out of your personal spending.`}
   if(a.type==='invoice'){if(!a.client||!a.dueDate)return 'Add the client and due date.';flxAddInvoice(a);return `Invoice saved: ${a.client}, ${money(a.amount)}, due ${dateText(a.dueDate,{month:'short',day:'numeric'})}.`}
@@ -507,7 +507,7 @@ function flxExecuteAction(a){
   }
   if(a.type==='paycheck'){
     show('budget');setTimeout(()=>{if($('paycheck')){$('paycheck').value=a.amount.toFixed(2);$('paycheck').dispatchEvent(new Event('input',{bubbles:true}))}if(a.date&&$('payDate'))$('payDate').value=a.date;$('budgetForm')?.scrollIntoView({behavior:'smooth',block:'start'})},150);
-    return `Filled your Payday check with ${money(a.amount)}. Review it and build your plan.`;
+    return `Filled in your paycheck with ${money(a.amount)}. Review it and build your plan.`;
   }
   return 'Unknown action.';
 }
@@ -610,7 +610,7 @@ function flxAlertsFor(dayIso,{includeOverdue=true}={}){
     const occ=billOccurrences(flxAddDays(day,-30),flxAddDays(day,1)).filter(o=>!o.paid&&!o.autopay);
     const d=o=>o.occurrenceDate||o.date;
     const overdue=includeOverdue?occ.filter(o=>d(o)<dayIso):[],dueToday=occ.filter(o=>d(o)===dayIso),dueTom=occ.filter(o=>d(o)===tomorrow);
-    if(overdue.length)out.push({kind:'bill-overdue',rank:0,view:'calendar',title:'A bill is past due',body:`${overdue.length===1?'One bill is':overdue.length+' bills are'} past due. Open the Lab to see your plan.`,inapp:overdue.map(o=>`${o.name} · ${money(o.amount)} · was due ${dateText(d(o))}`).join('\n')});
+    if(overdue.length)out.push({kind:'bill-overdue',rank:0,view:'calendar',title:'A bill is past due',body:`${overdue.length===1?'One bill is':overdue.length+' bills are'} past due. Open the app to see your plan.`,inapp:overdue.map(o=>`${o.name} · ${money(o.amount)} · was due ${dateText(d(o))}`).join('\n')});
     if(dueToday.length)out.push({kind:'bill-today',rank:2,view:'calendar',title:'Bill due today',body:`${dueToday.length===1?'A bill is':dueToday.length+' bills are'} due today. Tap to check it off.`,inapp:dueToday.map(o=>`${o.name} · ${money(o.amount)} · due today`).join('\n')});
     if(dueTom.length)out.push({kind:'bill-tomorrow',rank:3,view:'calendar',title:'Bill due tomorrow',body:`${dueTom.length===1?'A bill is':dueTom.length+' bills are'} due tomorrow. Dexx has your plan ready.`,inapp:dueTom.map(o=>`${o.name} · ${money(o.amount)} · due tomorrow`).join('\n')});
   }
@@ -659,7 +659,7 @@ function flxRenderNotifySettings(){
   const label={granted:st.enabled?'On':'Allowed · off',denied:'Blocked',default:'Off','needs-home-screen':'Add to Home Screen first',unsupported:'Not supported here'}[sup]||'Off';
   const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
   set('notifyStatusBadge',label);
-  set('notifyHelp',sup==='needs-home-screen'?'On iPhone, alerts only work from the installed app: tap Share → Add to Home Screen, open Financial Lab from your Home Screen, then turn alerts on here.':sup==='denied'?'Alerts are blocked for this app. Turn them on in your phone Settings → Notifications → Financial Lab, then come back.':sup==='unsupported'?'This browser can’t show alerts. Install the Lab to your Home Screen or use Safari/Chrome.':'One alert a day at most. The lock screen never shows dollar amounts — open the Lab to see the numbers.');
+  set('notifyHelp',sup==='needs-home-screen'?'On iPhone, alerts only work from the installed app: tap Share → Add to Home Screen, open Financial Lab from your Home Screen, then turn alerts on here.':sup==='denied'?'Alerts are blocked for this app. Turn them on in your phone Settings → Notifications → Financial Lab, then come back.':sup==='unsupported'?'This browser can’t show alerts. Install the app to your Home Screen or use Safari/Chrome.':'One alert a day at most. The lock screen never shows dollar amounts — open the app to see the numbers.');
   const btn=$('notifyEnableBtn');if(btn){btn.textContent=st.enabled&&sup==='granted'?'TURN ALERTS OFF':'TURN ON ALERTS';btn.disabled=sup==='unsupported'||sup==='needs-home-screen'||sup==='denied'}
   const test=$('notifyTestBtn');if(test)test.disabled=!(st.enabled&&sup==='granted');
   ['bills','payday','missed','tax'].forEach(k=>{const el=$(`notify-${k}`);if(el)el.checked=!!st[k]});
