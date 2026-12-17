@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=4.6.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.6.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="4.6.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=4.7.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.6.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="4.7.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
 <body class="front-door-active">
 <div class="front-door" id="frontDoor">
   <div class="front-door-glow"></div>
@@ -54,39 +54,73 @@
 <section class="view active" id="laboratory">
 <div class="hero"><div><p class="eyebrow" id="greeting">GOOD MORNING, ROB 👋</p><h1>Home.</h1></div><img alt="" aria-hidden="true" class="dexx-hero-image" onerror="this.onerror=null;this.style.display='none'" src="dexx-character-clean.jpg"/></div>
 
-<section class="card rb-hero" id="rbHeroCard">
-  <div class="section-head"><span id="rbHeroLabel">SAFE-TO-SPEND</span><b id="rbHeroUntil">Until your next payday</b></div>
-  <div class="rb-hero-amount" id="rbHeroAmount">$0.00</div>
-  <p class="rb-hero-note" id="rbHeroNote">Loading your numbers</p>
+<section class="card home-loop-card" id="homeLoopCard">
+  <div class="section-head"><span>YOUR PAYDAY, STEP BY STEP</span><b id="homeLoopStatus">Step 1 of 3</b></div>
+  <div class="home-loop-step" id="homeLoopStep1">
+    <button class="home-loop-head" id="homeLoopStep1Toggle" type="button" data-home-loop-toggle="1" aria-expanded="true" aria-controls="homeLoopStep1Body">
+      <span class="home-loop-mark" id="homeLoopStep1Mark">1</span>
+      <span class="home-loop-head-main"><strong>1. Enter paycheck</strong><small id="homeLoopStep1Summary">Not entered yet</small></span>
+      <span class="home-loop-chev" aria-hidden="true">›</span>
+    </button>
+    <div class="home-loop-body" id="homeLoopStep1Body">
+      <p class="home-loop-text" id="homeLoopStep1Text">Add your paycheck to get started. Dexx builds your plan from your check — bills, savings, and safe-to-spend.</p>
+      <div class="home-loop-missed" id="homeLoopMissed" hidden>
+        <p class="home-loop-text" id="homeLoopMissedText"></p>
+        <button class="secondary" id="homeLoopMissedBtn" type="button" data-go="budget" data-journey-scroll="catchup">Review missed check-ins</button>
+      </div>
+      <button class="primary home-loop-main" id="moneyJourneyAction" type="button">Enter your paycheck</button>
+    </div>
+  </div>
+  <div class="home-loop-step" id="homeLoopStep2">
+    <button class="home-loop-head" id="homeLoopStep2Toggle" type="button" data-home-loop-toggle="2" aria-expanded="false" aria-controls="homeLoopStep2Body">
+      <span class="home-loop-mark" id="homeLoopStep2Mark">2</span>
+      <span class="home-loop-head-main"><strong>2. Approve plan</strong><small id="homeLoopStep2Summary">After you enter your paycheck</small></span>
+      <span class="home-loop-chev" aria-hidden="true">›</span>
+    </button>
+    <div class="home-loop-body" id="homeLoopStep2Body" hidden>
+      <p class="home-loop-text" id="homeLoopStep2Text">Dexx builds your plan from your paycheck. Check the numbers, then approve.</p>
+      <div class="home-loop-plan" id="homeLoopPlanSummary"></div>
+      <section class="home-approval-card" id="homeApprovalsCard" hidden>
+        <div class="section-head"><span>NEEDS YOUR APPROVAL</span><b id="homeApprovalCount">Nothing waiting</b></div>
+        <div class="home-approval-list" id="homeApprovalList"></div>
+        <p class="empty-copy" id="homeApprovalEmpty" hidden>Nothing waiting on your yes right now.</p>
+        <div class="sl-overdue-ask-card" id="slOverdueAskCard" hidden>
+          <div class="section-head"><span>DEXX IS ASKING</span><b>Overdue bills</b></div>
+          <div id="slOverdueAskList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="home-loop-step" id="homeLoopStep3">
+    <button class="home-loop-head" id="homeLoopStep3Toggle" type="button" data-home-loop-toggle="3" aria-expanded="false" aria-controls="homeLoopStep3Body">
+      <span class="home-loop-mark" id="homeLoopStep3Mark">3</span>
+      <span class="home-loop-head-main"><strong>3. Safe-to-spend</strong><small id="homeLoopStep3Summary">After you approve your plan</small></span>
+      <span class="home-loop-chev" aria-hidden="true">›</span>
+    </button>
+    <div class="home-loop-body" id="homeLoopStep3Body" hidden>
+      <p class="home-loop-text" id="homeLoopStep3Text"></p>
+      <section class="rb-hero" id="rbHeroCard">
+        <div class="section-head"><span id="rbHeroLabel">SAFE-TO-SPEND</span><b id="rbHeroUntil">Until your next payday</b></div>
+        <div class="rb-hero-amount" id="rbHeroAmount">$0.00</div>
+        <p class="rb-hero-note" id="rbHeroNote">Loading your numbers</p>
+      </section>
+      <section class="home-coming-up" id="homeComingUpCard"><div class="section-head"><span>COMING UP</span><button class="secondary" data-go="budget" type="button">See All</button></div><div class="bill-list" id="billList"></div></section>
+    </div>
+  </div>
+  <p class="home-safety-line">Dexx plans only. No money moves.</p>
 </section>
 
-<button class="card home-start-card" id="homeStartCard" type="button" data-command="enter-check" hidden>
-  <strong>Add your paycheck to get started</strong>
-  <span>Dexx builds your plan from your check — bills, savings, and safe-to-spend.</span>
-</button>
-
-<section class="card home-approval-card" id="homeApprovalsCard" hidden>
-  <div class="section-head"><span>NEEDS YOUR APPROVAL</span><b id="homeApprovalCount">Nothing waiting</b></div>
-  <p class="manager-copy help-line">Approving means “yes, that’s right” — no money moves. <button type="button" class="help-btn" aria-label="More about approvals" data-help-title="approvals" data-help-text="Approving only means “yes, that’s right.” No money moves — you pay your usual way, then mark it paid. Every approval can be undone.">?</button></p>
-  <div class="home-approval-list" id="homeApprovalList"></div>
-  <p class="empty-copy" id="homeApprovalEmpty" hidden>Nothing waiting on your yes right now.</p>
-  <div class="sl-overdue-ask-card" id="slOverdueAskCard" hidden>
-    <div class="section-head"><span>DEXX IS ASKING</span><b>Overdue bills</b></div>
-    <p class="manager-copy help-line">A bill’s date passed — did you pay it? <button type="button" class="help-btn" aria-label="More about overdue bills" data-help-title="overdue bills" data-help-text="A bill&#x27;s date passed and it&#x27;s still marked unpaid. Tell Dexx if you paid it, so the plan uses the right number.">?</button></p>
-    <div id="slOverdueAskList"></div>
+<section class="card home-grow-card" id="homeGrowCard">
+  <button class="home-loop-head" id="homeGrowToggle" type="button" aria-expanded="false" aria-controls="homeGrowBody">
+    <span class="home-loop-head-main"><strong>Grow my money</strong><small>Optional — extra debt payment and savings goals</small></span>
+    <span class="home-loop-chev" aria-hidden="true">›</span>
+  </button>
+  <div class="home-grow-body" id="homeGrowBody" hidden>
+    <button class="home-grow-row" type="button" data-go="credit"><span><strong>Extra debt payment</strong><small id="homeGrowDebtText">No extra debt payment in this plan yet.</small></span><i aria-hidden="true">›</i></button>
+    <button class="home-grow-row" type="button" data-go="savings"><span><strong>Savings goals</strong><small id="homeGrowSavingsText">No savings goals yet.</small></span><i aria-hidden="true">›</i></button>
+    <p class="home-safety-line">Dexx plans only. No money moves.</p>
   </div>
 </section>
-
-<section class="card rb-next-step" id="homeNextStepCard">
-    <div class="money-journey-next" id="moneyJourneyNext">
-      <span>YOUR NEXT STEP</span>
-      <strong id="moneyJourneyNextTitle"></strong>
-      <p id="moneyJourneyNextText">Dexx is finding the next step in your money cycle.</p>
-    </div>
-    <button class="primary" id="moneyJourneyAction" type="button"></button>
-</section>
-
-<section class="card" id="homeComingUpCard"><div class="section-head"><span>COMING UP</span><button data-go="budget">See All</button></div><div class="bill-list" id="billList"></div></section>
 
 </section>
 <section class="view" id="budget">
@@ -894,7 +928,7 @@
 <div class="journey-bar" id="journeyBar"><div class="jb-text"><span id="journeyBarStep">WHAT'S NEXT</span><strong id="journeyBarTitle"></strong></div><button id="journeyBarAction" type="button">OPEN</button></div>
 <button class="dexx-fab" id="dexxFab" type="button" data-go="dexx" aria-label="Ask Dexx"><img src="dexx-character-clean.jpg" alt=""></button>
 <nav class="bottom-nav" aria-label="Main"><button class="active" data-go="laboratory" data-nav="home"><b>⚗</b><span>Home</span></button><button data-go="budget" data-nav="plan"><b>▣</b><span>Plan</span></button><button data-go="money" data-nav="money"><b>$</b><span>Money</span></button><button data-go="more" data-nav="more"><b>•••</b><span>More</span></button></nav>
-</div><script src="app.js?v=4.5.0"></script><script src="lab-next.js?v=4.5.0"></script><script src="lab-pro.js?v=4.4.0.0"></script><script src="lab-plus.js?v=4.4.0.8"></script><script src="lab-first-run.js?v=4.5.1"></script>
+</div><script src="app.js?v=4.7.0"></script><script src="lab-next.js?v=4.5.0"></script><script src="lab-pro.js?v=4.4.0.0"></script><script src="lab-plus.js?v=4.4.0.8"></script><script src="lab-first-run.js?v=4.5.1"></script>
 <script>
 (function(){
   function wireBuildButton(){

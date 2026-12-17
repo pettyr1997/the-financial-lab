@@ -2975,9 +2975,9 @@ function homeApprovalItems(c){
   }else if(goal){
     items.push({key:`savings-info:${goal.id}`,kind:'savings-info',title:`${goal.name}: ${money(goal.saved)} of ${money(goal.target)} saved`,amount:0,date:'',detail:'Dexx will calculate each set-aside once your check is in.',status:'info'});
   }
-  if(Number(data.paycheck||0)>0&&!data.approvedPlan){
-    items.push({key:`plan:${data.payDate||'none'}`,kind:'plan',title:'Review the payday plan',amount:0,date:'',detail:`Dexx built a plan for your ${money(data.paycheck)} check. Look it over in Payday and approve it there.`,status:'info'});
-  }
+  /* Task 8 (v4.7.0): no plan item here — approving the plan is step 2's
+     main button on Home, with the plan numbers shown above it. A second
+     "review the plan" row would duplicate that one action. */
   return items;
 }
 function renderHomeDexxBriefing(c){
@@ -3013,10 +3013,11 @@ function renderHomeApprovals(c){
   const host=$('homeApprovalList');if(!host)return;
   const items=homeApprovalItems(c);
   const pending=homePendingCount(items);
-  /* Task 2 (v4.5.0): the card shows only when something is waiting.
-     Actionable = any bill (pending, approved awaiting mark-paid, or paid
-     with Undo), a savings set-aside, or the plan review. A savings-info
-     row alone is not waiting on a yes, so it does not keep the card up. */
+  /* Task 2 (v4.5.0), kept in Task 8: the card shows only when something
+     is waiting. Actionable = any bill (pending, approved awaiting
+     mark-paid, or paid with Undo) or a savings set-aside. A savings-info
+     row alone is not waiting on a yes, so it does not keep the card up.
+     The plan itself is approved with step 2's main button, not here. */
   const approvalsCard=$('homeApprovalsCard');
   if(approvalsCard)approvalsCard.hidden=!items.some(i=>i.kind!=='savings-info');
   const count=$('homeApprovalCount');
@@ -3035,12 +3036,11 @@ function renderHomeApprovals(c){
     main.append(t,d);
     const amt=document.createElement('b');amt.textContent=it.amount?money(it.amount):'';
     const actions=document.createElement('div');actions.className='home-approval-actions';
-    if(it.kind==='bill'&&it.status==='pending')actions.append(mk('APPROVE',{'data-home-approve':it.key,'class':'primary'}));
-    else if(it.kind==='bill'&&it.status==='approved')actions.append(mk('MARK AS PAID',{'data-home-paid':it.key,'class':'primary'}),mk('UNDO',{'data-home-undo':it.key,'class':'secondary'}));
+    if(it.kind==='bill'&&it.status==='pending')actions.append(mk('APPROVE',{'data-home-approve':it.key,'class':'secondary'}));
+    else if(it.kind==='bill'&&it.status==='approved')actions.append(mk('MARK AS PAID',{'data-home-paid':it.key,'class':'secondary'}),mk('UNDO',{'data-home-undo':it.key,'class':'secondary'}));
     else if(it.kind==='bill'&&it.status==='paid'){const done=document.createElement('span');done.className='home-approval-done';done.textContent='Paid ✓';actions.append(done,mk('UNDO',{'data-home-undo':it.key,'class':'secondary'}))}
-    else if(it.kind==='savings'&&it.status==='pending')actions.append(mk('APPROVE',{'data-home-approve':it.key,'class':'primary'}));
+    else if(it.kind==='savings'&&it.status==='pending')actions.append(mk('APPROVE',{'data-home-approve':it.key,'class':'secondary'}));
     else if(it.kind==='savings'&&it.status==='approved'){const done=document.createElement('span');done.className='home-approval-done';done.textContent='Approved ✓';actions.append(done,mk('UNDO',{'data-home-undo':it.key,'class':'secondary'}))}
-    else if(it.kind==='plan')actions.append(mk('REVIEW PLAN',{'data-go':'budget','class':'primary'}));
     else if(it.kind==='savings-info')actions.append(mk('OPEN SAVINGS',{'data-go':'savings','class':'secondary'}));
     card.append(main,amt,actions);host.append(card);
   });
@@ -3179,24 +3179,155 @@ function renderRbHome(c){
   else if(plan&&planned){note.textContent='Planned — nothing is funded until the check lands.';note.classList.remove('watch')}
   else{note.textContent='';note.classList.remove('watch')}
 }
-/* Task 2 (v4.5.0) — shorter Home layout. Home cards, in order:
-   safe-to-spend hero, Needs your approval (only when waiting; toggled in
-   renderHomeApprovals), Your next step, Coming up. With no paycheck and
-   no data yet, the $0.00 cards hide and one start card shows instead;
-   tapping it runs the existing enter-check flow (Payday check form).
-   With data but no paycheck yet, the hero hides (its $0.00 would mislead)
-   and Your next step carries the enter-your-check prompt. */
-function renderHomeLayout(c){
-  const start=$('homeStartCard'),hero=$('rbHeroCard'),next=$('homeNextStepCard'),coming=$('homeComingUpCard'),approvals=$('homeApprovalsCard');
-  const hasPaycheck=Number(commandCenterPlan(c).paycheck||0)>0;
-  const hasData=hasPaycheck||!!data.approvedPlan||billDefinitions().length>0||debtDefinitions().length>0||savingsGoalDefinitions().length>0||(Array.isArray(data.expenseRecords)&&data.expenseRecords.length>0)||Number(data.currentBalance||0)>0||(Array.isArray(data.mainIncomes)&&data.mainIncomes.some(m=>Number(m?.amount||0)>0))||(Array.isArray(data.incomes)&&data.incomes.some(m=>Number(m?.amount||0)>0));
-  if(start)start.hidden=hasData;
-  if(hero)hero.hidden=!hasPaycheck;
-  if(next)next.hidden=!hasData;
-  if(coming)coming.hidden=!hasData;
-  if(approvals&&!hasData)approvals.hidden=true;
+/* Task 8 (v4.7.0) — Home is one 3-step loop:
+   1) Enter paycheck  2) Approve plan  3) Safe-to-spend.
+   Only the current step is open; finished steps are checked and folded,
+   later steps are folded. Folded steps can be tapped open (that is how
+   a waiting approval or an overdue ask stays reachable while step 3 is
+   current), and the open set survives re-renders until the current step
+   changes. One main button on Home (moneyJourneyAction, moved into the
+   current step) carries the current step's action. Approving in step 2
+   runs the existing Payday approve handler after the plan numbers are
+   shown here — same snapshot, same save, no new money math.
+   Debt extra payment + savings goals live in the folded "Grow my
+   money" card under the loop; their screens and edit fields are
+   unchanged. Coming up folds into step 3 (it is what safe-to-spend
+   must last through); bill rows render exactly as before.
+   Missed check-ins fold into step 1 (they are paychecks); the full
+   confirm/skip card stays on Payday and step 1 links to it. */
+let homeLoopOpen=null,homeLoopCurrent=0;
+function homeLoopState(c){
+  const plan=data.approvedPlan;
+  const today=dateAtNoon(new Date());
+  const payDate=dateAtNoon(plan?.payDate||data.payDate);
+  const nextPay=dateAtNoon(plan?.nextPayday||data.nextPayday);
+  const funding=plan?planFundingStatus(plan):'none';
+  const paycheck=Math.max(0,Number(commandCenterPlan(c).paycheck||0));
+  const j=moneyJourneyState(c);
+  /* Next payday reached on a funded cycle: the loop starts over. A
+     paycheck entered for a cycle that already ended (no plan approved)
+     also starts over — approving it would plan a finished cycle. */
+  const cycleEnded=!!(today&&nextPay&&today>=nextPay&&paycheck>0&&(funding==='funded'||(!plan&&payDate&&payDate<today)));
+  const step=cycleEnded||!paycheck?1:!plan?2:3;
+  return {step,plan,today,payDate,nextPay,funding,paycheck,cycleEnded,j,
+    beforePayday:!!(plan&&payDate&&today&&today<payDate),
+    checkinDue:!!(plan&&funding==='planned'&&payDate&&today&&today>=payDate)};
 }
-function render(){reconcileExecutionState();const c=calc(),hour=new Date().getHours();renderNextPaycheckLaunchpad();renderPaydayCommandCenter(c);renderPaydayCatchup();renderLabBriefing(c);renderRbHome(c);renderHomeDexxBriefing(c);renderHomeApprovals(c);renderHomeDebts(c);renderHomeSavings(c);renderOverdueAsk(c);renderHomeLayout(c);renderLabReadinessIntelligence();renderMoneyJourney(c);renderJourneyBar(c);$('greeting').textContent=`GOOD ${hour<12?'MORNING':hour<17?'AFTERNOON':'EVENING'}, ${(data.researcherName||'RESEARCHER').toUpperCase()} 👋`;if($('healthScore'))$('healthScore').textContent=c.score;if($('scoreRing'))$('scoreRing').style.setProperty('--score',c.score);if($('healthMessage'))$('healthMessage').textContent=c.score>=80?'Your payday plan is fully protected.':c.score>=60?'Your plan is gaining strength.':'Complete Payday to improve your score.';const activeFunded=!!data.approvedPlan&&planFundingStatus(data.approvedPlan)==='funded';$('cashAvailable').textContent=money(activeFunded?c.safeToSpend:Math.max(0,Number(data.currentBalance)||0));$('billsWeek').textContent=money(c.payNow);$('savingsTotal').textContent=money(savingsGoalDefinitions().length?totalGoalSavings():c.savings);$('debtRemaining').textContent=money(totalDebtBalance());$('missionCount').textContent=`${c.missionDone} / 4`;$('progressText').textContent=`${c.progress}%`;$('progressBar').style.width=`${c.progress}%`;$('dexxObservation').textContent=recommendation(c);const conf=confidence(c);if($('confidenceLabel'))$('confidenceLabel').textContent=conf.level;if($('confidenceText'))$('confidenceText').textContent=conf.text;if($('confidenceBar'))$('confidenceBar').style.width=`${conf.pct}%`;renderTimeline(c);renderProfile();renderGuidedSetup();renderDebtManager();renderDebtOutlook();renderSavingsManager();renderSavingsOutlook();renderExpenseManager(c);renderReports(c);renderCalendar(c);renderHomeCalendar(c);renderSavingsFund(c);renderMemoryGuard();renderSafetyRecovery();renderHealthScore(c);renderDebtStatusControl();renderActionCenter(c);if(debtDefinitions().length&&$('debtAmount')){$('debtAmount').value=totalDebtBalance();$('debtAmount').readOnly=true;$('debtAmount').title='Managed automatically from Debt';}else if($('debtAmount')){$('debtAmount').readOnly=false;}document.querySelectorAll('[data-mission]').forEach(x=>x.checked=!!data.missions[x.dataset.mission]);billRows($('billList'),c.bills.filter(b=>!b.paid).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).slice(0,6));billRows($('allBills'),c.dueNowBills);prepareRows($('prepareBills'),c.upcomingBills);if($('reserveMemorySummary'))$('reserveMemorySummary').innerHTML=`<strong>${money(c.rememberedReserve)}</strong><span>already held back from approved payday plans</span>`;
+function renderHomeLayout(c){
+  const card=$('homeLoopCard');if(!card)return;
+  const s=homeLoopState(c),p=commandCenterPlan(c);
+  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
+  if(s.step!==homeLoopCurrent){homeLoopCurrent=s.step;homeLoopOpen=new Set([s.step])}
+  if(!homeLoopOpen)homeLoopOpen=new Set([s.step]);
+  set('homeLoopStatus',`Step ${s.step} of 3`);
+  const missed=(typeof missedCheckins==='function')?missedCheckins():[];
+  const items=homeApprovalItems(c);
+  const waiting=items.filter(i=>i.kind!=='savings-info'&&(i.status==='pending'||i.status==='approved')).length;
+  const overdueWaiting=!!($('slOverdueAskCard')&&!$('slOverdueAskCard').hidden);
+  const summaries={
+    1:s.step>1?`${money(s.paycheck)} check${s.payDate?` · ${dateText(s.payDate,{month:'short',day:'numeric'})}`:''}`
+      :s.cycleEnded?'Next payday is here — enter your next paycheck':'Not entered yet',
+    2:s.step>2?'Plan approved':s.step===2?'Waiting on your yes':'After you enter your paycheck',
+    3:s.step===3?(s.funding==='funded'?`Safe-to-spend ${money(p.safeToSpend||0)}${s.nextPay?` until ${dateText(s.nextPay,{month:'short',day:'numeric'})}`:''}`
+      :s.beforePayday?`Planned safe-to-spend ${money(p.safeToSpend||0)}`:'Confirm what landed to make it live')
+      :'After you approve your plan'};
+  if(missed.length)summaries[1]+=` · ${missed.length} missed check-in${missed.length===1?'':'s'}`;
+  if(s.step===3&&(waiting||overdueWaiting))summaries[2]+=` · ${waiting||''}${waiting?' waiting on your yes':'overdue bills to answer'}`;
+  [1,2,3].forEach(n=>{
+    const stepEl=$('homeLoopStep'+n),body=$('homeLoopStep'+n+'Body'),toggle=$('homeLoopStep'+n+'Toggle');
+    if(stepEl){stepEl.classList.toggle('current',n===s.step);stepEl.classList.toggle('done',n<s.step);stepEl.classList.toggle('later',n>s.step)}
+    set('homeLoopStep'+n+'Mark',n<s.step?'✓':String(n));
+    set('homeLoopStep'+n+'Summary',summaries[n]);
+    const open=homeLoopOpen.has(n);
+    if(body)body.hidden=!open;
+    if(toggle)toggle.setAttribute('aria-expanded',open?'true':'false');
+  });
+  /* Step 1 body */
+  set('homeLoopStep1Text',s.cycleEnded
+    ?'Your next payday is here. Enter your next paycheck and Dexx builds a fresh plan. Your bills, debts, savings goals, and past plans stay saved.'
+    :s.step>1?'Your paycheck is in. Dexx built your plan from this check.'
+    :'Add your paycheck to get started. Dexx builds your plan from your check — bills, savings, and safe-to-spend.');
+  const missedBox=$('homeLoopMissed');
+  if(missedBox){missedBox.hidden=!missed.length;
+    if(missed.length)set('homeLoopMissedText',`${missed.length} missed check-in${missed.length===1?'':'s'} — confirm what landed, or skip. Nothing is counted until you say so.`)}
+  /* Step 2 body: plan numbers before the approve tap (confirmation
+     before saving), using the Payday screen's existing labels. */
+  set('homeLoopStep2Text',s.step>2?'Your plan is approved.'
+    :s.step===2?'Check the numbers, then approve.'
+    :'Dexx builds your plan from your paycheck. Check the numbers, then approve.');
+  const planHost=$('homeLoopPlanSummary');
+  if(planHost){
+    if(s.step===2){
+      const rows=[['PAYCHECK',c.paycheck],['BILLS DUE NOW',c.payNow],['RESERVED FOR BILLS DUE AFTER PAYDAY',c.reserve],['SAVINGS',c.savings],['EXTRA DEBT PAYMENT',c.debtPayment],['EMERGENCY FUND',c.setAside],['SAFE-TO-SPEND',c.safeToSpend]];
+      planHost.innerHTML=rows.map(([label,v])=>`<div class="home-loop-plan-row${label==='SAFE-TO-SPEND'?' safe':''}"><span>${label}</span><b>${money(v||0)}</b></div>`).join('')
+        +(c.shortfall>0?`<p class="home-loop-warn">This check is ${money(c.shortfall)} short on immediate priorities.</p>`:'')
+        +(!billDefinitions().length?'<p class="home-loop-warn">Add your bills so this number is right — safe-to-spend isn\'t final until your bills are in.</p>':'');
+    }else planHost.replaceChildren();
+  }
+  /* Step 3 body */
+  set('homeLoopStep3Text',s.step<3?'Your safe-to-spend shows here after you approve your plan.'
+    :s.beforePayday?`Your plan is approved for ${dateText(s.payDate,{month:'short',day:'numeric'})}. Safe-to-spend goes live when the check lands and you confirm it.`
+    :s.checkinDue?'Payday is here. Confirm the amount that actually landed so safe-to-spend goes live.'
+    :s.funding==='partly-funded'?'First half confirmed. Safe-to-spend updates when the second half lands.'
+    :'This is what you can spend and still cover your bills, savings, and debt plan.');
+  /* Grow my money summaries (screens/fields unchanged) */
+  const goals=savingsGoalDefinitions();
+  const goalSaved=goals.reduce((sum,g)=>sum+Number(g.saved||0),0),goalTarget=goals.reduce((sum,g)=>sum+Number(g.target||0),0);
+  set('homeGrowDebtText',Number(p.debtPayment||0)>0
+    ?`${money(p.debtPayment)} extra in this plan${c.targetDebt?` toward ${c.targetDebt.name}`:''}. Tap to see your debts.`
+    :debtDefinitions().length?'No extra debt payment in this plan yet. Tap to see your debts.':'No debts saved yet. Tap to add one.');
+  set('homeGrowSavingsText',goals.length
+    ?`${money(goalSaved)} of ${money(goalTarget)} saved${Number(p.savings||0)>0?` · ${money(p.savings)} set aside in this plan`:''}. Tap to see your goals.`
+    :'No savings goals yet. Tap to add one.');
+  /* The one main button: current step's action, moved into that step. */
+  const action=$('moneyJourneyAction'),body=$('homeLoopStep'+s.step+'Body');
+  if(action&&body){
+    if(action.parentElement!==body)body.append(action);
+    action.disabled=false;
+    ['data-go','data-journey-scroll','data-command','data-loop-action'].forEach(a=>action.removeAttribute(a));
+    if(s.step===1){
+      if(s.cycleEnded){action.textContent='Enter your next paycheck';action.dataset.go='budget';action.dataset.journeyScroll='next'}
+      else{action.textContent='Enter your paycheck';action.dataset.command='enter-check'}
+    }else if(s.step===2){
+      action.textContent='Approve plan';action.dataset.loopAction='approve-plan';
+    }else if(s.j.preview){
+      action.textContent='Review reconciliation';action.dataset.go='budget';action.dataset.journeyScroll='execution';
+    }else if(s.beforePayday){
+      action.textContent=`Paycheck lands ${dateText(s.payDate,{month:'short',day:'numeric'})}`;action.disabled=true;
+    }else if(s.checkinDue){
+      action.textContent='Confirm actual paycheck';action.dataset.go='budget';action.dataset.journeyScroll='execution';
+    }else if(s.funding==='partly-funded'&&s.j.current?.id==='landing2'){
+      action.textContent='Confirm second half';action.dataset.go='budget';action.dataset.journeyScroll='incomes';
+    }else if(s.funding==='partly-funded'){
+      action.textContent='Open Payday';action.dataset.go='budget';action.dataset.journeyScroll='execution';
+    }else{
+      action.textContent='Add spending';action.dataset.go='expense';
+    }
+  }
+}
+document.addEventListener('click',e=>{
+  const toggle=e.target.closest('[data-home-loop-toggle]');
+  if(toggle){
+    const n=Number(toggle.dataset.homeLoopToggle);
+    if(!homeLoopOpen)homeLoopOpen=new Set([homeLoopCurrent||1]);
+    if(homeLoopOpen.has(n))homeLoopOpen.delete(n);else homeLoopOpen.add(n);
+    const body=$('homeLoopStep'+n+'Body');
+    if(body)body.hidden=!homeLoopOpen.has(n);
+    toggle.setAttribute('aria-expanded',homeLoopOpen.has(n)?'true':'false');
+    return;
+  }
+  if(e.target.closest('#homeGrowToggle')){
+    const body=$('homeGrowBody'),btn=$('homeGrowToggle');
+    if(body){body.hidden=!body.hidden;if(btn)btn.setAttribute('aria-expanded',body.hidden?'false':'true')}
+    return;
+  }
+  const loopAction=e.target.closest('[data-loop-action]');
+  if(loopAction&&loopAction.dataset.loopAction==='approve-plan'){
+    /* Same handler as the Payday screen's APPROVE PLAN button. */
+    const approve=$('approvePlan');if(approve)approve.click();
+  }
+});
+function render(){reconcileExecutionState();const c=calc(),hour=new Date().getHours();renderNextPaycheckLaunchpad();renderPaydayCommandCenter(c);renderPaydayCatchup();renderLabBriefing(c);renderRbHome(c);renderHomeDexxBriefing(c);renderHomeApprovals(c);renderHomeDebts(c);renderHomeSavings(c);renderOverdueAsk(c);renderLabReadinessIntelligence();renderMoneyJourney(c);renderJourneyBar(c);renderHomeLayout(c);$('greeting').textContent=`GOOD ${hour<12?'MORNING':hour<17?'AFTERNOON':'EVENING'}, ${(data.researcherName||'RESEARCHER').toUpperCase()} 👋`;if($('healthScore'))$('healthScore').textContent=c.score;if($('scoreRing'))$('scoreRing').style.setProperty('--score',c.score);if($('healthMessage'))$('healthMessage').textContent=c.score>=80?'Your payday plan is fully protected.':c.score>=60?'Your plan is gaining strength.':'Complete Payday to improve your score.';const activeFunded=!!data.approvedPlan&&planFundingStatus(data.approvedPlan)==='funded';$('cashAvailable').textContent=money(activeFunded?c.safeToSpend:Math.max(0,Number(data.currentBalance)||0));$('billsWeek').textContent=money(c.payNow);$('savingsTotal').textContent=money(savingsGoalDefinitions().length?totalGoalSavings():c.savings);$('debtRemaining').textContent=money(totalDebtBalance());$('missionCount').textContent=`${c.missionDone} / 4`;$('progressText').textContent=`${c.progress}%`;$('progressBar').style.width=`${c.progress}%`;$('dexxObservation').textContent=recommendation(c);const conf=confidence(c);if($('confidenceLabel'))$('confidenceLabel').textContent=conf.level;if($('confidenceText'))$('confidenceText').textContent=conf.text;if($('confidenceBar'))$('confidenceBar').style.width=`${conf.pct}%`;renderTimeline(c);renderProfile();renderGuidedSetup();renderDebtManager();renderDebtOutlook();renderSavingsManager();renderSavingsOutlook();renderExpenseManager(c);renderReports(c);renderCalendar(c);renderHomeCalendar(c);renderSavingsFund(c);renderMemoryGuard();renderSafetyRecovery();renderHealthScore(c);renderDebtStatusControl();renderActionCenter(c);if(debtDefinitions().length&&$('debtAmount')){$('debtAmount').value=totalDebtBalance();$('debtAmount').readOnly=true;$('debtAmount').title='Managed automatically from Debt';}else if($('debtAmount')){$('debtAmount').readOnly=false;}document.querySelectorAll('[data-mission]').forEach(x=>x.checked=!!data.missions[x.dataset.mission]);billRows($('billList'),c.bills.filter(b=>!b.paid).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).slice(0,6));billRows($('allBills'),c.dueNowBills);prepareRows($('prepareBills'),c.upcomingBills);if($('reserveMemorySummary'))$('reserveMemorySummary').innerHTML=`<strong>${money(c.rememberedReserve)}</strong><span>already held back from approved payday plans</span>`;
   ['paycheck','currentBalance','saveAmount','debtAmount','debtGoal','savingsRate'].forEach(id=>{if($(id))$(id).value=data[id]||(id==='savingsRate'?10:'')});if($('payDate'))$('payDate').value=iso(dateAtNoon(data.payDate)||new Date());if($('nextPayday'))$('nextPayday').value=iso(dateAtNoon(data.nextPayday))||'';
   /* Task 3 (v4.5.0): Plan breakdown + Payday steps removed from Payday.
      This block used to be gated on planPayNow (inside the breakdown) and
@@ -3214,7 +3345,7 @@ function render(){reconcileExecutionState();const c=calc(),hour=new Date().getHo
    Here, Dexx, More itself) lights More. data-nav is stable even though
    Business mode rewrites the first button's data-go/label. */
 function show(id){/* Task 6b: the old grid on More is gone (bottom menu + More rows replace it); any old link or call targeting it lands on More. */if(['quick','quick-actions','quickactions','actions'].includes(id))id='more';document.body.dataset.view=id;document.body.classList.remove('front-door-active');document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));const navKey={laboratory:'home',business:'home',budget:'plan',money:'money',credit:'money',savings:'money'}[id]||'more';document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===navKey));history.replaceState(null,'','#'+id);scrollTo({top:0,behavior:'smooth'})}
-document.addEventListener('click',e=>{const go=e.target.closest('[data-go]');if(document.body.classList.contains('front-door-active'))return;if(go){e.preventDefault();show(go.dataset.go);const target=go.dataset.journeyScroll;if(target)setTimeout(()=>{const el=target==='execution'?$('paydayExecutionMode'):target==='next'?document.querySelector('.next-paycheck-launchpad'):target==='check'?$('budgetForm'):target==='incomes'?$('incomeCycleCard'):document.querySelector('.paycheck-planner');rbReveal(el);el?.scrollIntoView({behavior:'smooth',block:'start'});if(target==='check')$('paycheck')?.focus()},120)}const q=e.target.closest('[data-question]');if(q){const c=calc(),answers={score:`Your score is ${c.score}. Cover immediate bills, protect ${money(c.savings)} in savings, and stay within ${money(c.safeToSpend)}.`,spending:`Your safe-to-spend amount is ${money(c.safeToSpend)} through ${dateText(c.nextPay,{month:'short',day:'numeric'})}.`,challenge:experiment(c).text,saving:`I recommend ${money(c.savings)} this payday${c.savingsGoalTarget?` toward ${c.savingsGoalTarget.name}`:''}. Increase it only after immediate and upcoming bills are protected.`};dexxAsk(q.firstChild.textContent.trim(),answers[q.dataset.question])}});
+document.addEventListener('click',e=>{const go=e.target.closest('[data-go]');if(document.body.classList.contains('front-door-active'))return;if(go){e.preventDefault();show(go.dataset.go);const target=go.dataset.journeyScroll;if(target)setTimeout(()=>{const el=target==='execution'?$('paydayExecutionMode'):target==='next'?document.querySelector('.next-paycheck-launchpad'):target==='check'?$('budgetForm'):target==='incomes'?$('incomeCycleCard'):target==='catchup'?$('paydayCatchup'):document.querySelector('.paycheck-planner');rbReveal(el);el?.scrollIntoView({behavior:'smooth',block:'start'});if(target==='check')$('paycheck')?.focus()},120)}const q=e.target.closest('[data-question]');if(q){const c=calc(),answers={score:`Your score is ${c.score}. Cover immediate bills, protect ${money(c.savings)} in savings, and stay within ${money(c.safeToSpend)}.`,spending:`Your safe-to-spend amount is ${money(c.safeToSpend)} through ${dateText(c.nextPay,{month:'short',day:'numeric'})}.`,challenge:experiment(c).text,saving:`I recommend ${money(c.savings)} this payday${c.savingsGoalTarget?` toward ${c.savingsGoalTarget.name}`:''}. Increase it only after immediate and upcoming bills are protected.`};dexxAsk(q.firstChild.textContent.trim(),answers[q.dataset.question])}});
 document.addEventListener('click',e=>{
   const command=e.target.closest('[data-command]');
   if(!command)return;
