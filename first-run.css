@@ -488,3 +488,7 @@
 #flFirstRun .fl-final-bills li:last-child { border-bottom: 0; }
 #flFirstRun .fl-final-bills .fl-fb-due { color: var(--fl-ink-faint); font-size: 13px; display: block; }
 #flFirstRun .fl-final-bills .fl-fb-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* v4.6.0 full black theme: first-run overlay matches the logo too,
+   in both color schemes. */
+#flFirstRun{--fl-bg:#000000;--fl-surface:#0c0e0c;--fl-surface-2:#141714;--fl-ink:#ffffff;--fl-ink-soft:#a9b6a9;--fl-ink-faint:#7e8c7e;--fl-line:#232a23;--fl-green:#3ecf4e;--fl-green-dark:#2aa83c;--fl-green-soft:#0d2613;--fl-green-ink:#93f2a0;--fl-amber:#f2b25c;--fl-amber-soft:#2e2110;--fl-red:#ff9d94;--fl-red-soft:#331714;--fl-shadow:0 10px 30px rgba(0,0,0,.55)}

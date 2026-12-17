@@ -49,7 +49,7 @@
      (the existing guided setup). Both reuse the app's real buttons.
      v4.4.0.8: Business Lab link removed from the welcome screen
      (Robert's front-door simplification); Business Lab opens from
-     the More page. Restore link renamed "I got a new phone". */
+     the More page. Restore link renamed "Restore my Lab". */
 (function () {
   'use strict';
 
@@ -194,7 +194,7 @@
         '</div>' +
         '<button class="fl-btn" type="button" id="flShowPlan">Show me my plan</button>' +
         '<div class="fl-links">' +
-          '<button class="fl-link" type="button" id="flRestoreLink">I got a new phone</button><br/>' +
+          '<button class="fl-link" type="button" id="flRestoreLink">Restore my Lab</button><br/>' +
           '<button class="fl-link fl-link-quiet" type="button" id="flDetailedLink">Set up the detailed way</button>' +
         '</div>' +
       '</section>' +

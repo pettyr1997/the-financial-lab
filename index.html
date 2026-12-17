@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#050807" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=4.5.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.4.0.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="4.5.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=4.6.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.6.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="4.6.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
 <body class="front-door-active">
 <div class="front-door" id="frontDoor">
   <div class="front-door-glow"></div>
   <section class="front-door-shell">
     <div class="front-brand">
-      <img alt="Financial Lab powered by Dexx" src="financial-lab-logo.jpg" onerror="this.onerror=null;this.src='logo-full.svg'"/>
+      <img alt="Financial Lab powered by Dexx" src="logo-lockup.png" onerror="this.onerror=null;this.src='icon.svg'"/>
       <span>THE FINANCIAL LAB</span>
     </div>
 
@@ -22,8 +22,8 @@
             <small>New here · start your setup</small>
           </button>
           <div class="front-links">
-            <button class="front-link" id="enterLabBtn">I have used this before</button>
-            <button class="front-link flrs-restore" id="restoreLabBtn" type="button" data-testid="restore-lab-button">I got a new phone</button>
+            <button class="front-link" id="enterLabBtn">Open my Lab</button>
+            <button class="front-link flrs-restore" id="restoreLabBtn" type="button" data-testid="restore-lab-button">Restore my Lab</button>
           </div>
         </div>
 
@@ -48,7 +48,7 @@
   </section>
 </div>
 <div class="app-shell" id="appShell">
-<header class="topbar"><button aria-label="Open menu" class="icon-button" id="menuBtn">☰</button><img alt="Financial Lab powered by Dexx" class="brand-logo" onerror="this.onerror=null;this.src='logo-full.svg'" src="financial-lab-logo.jpg"/><button aria-label="Notifications" class="icon-button" id="notifyBtn" type="button">🔔<i class="notify-dot"></i></button></header>
+<header class="topbar"><button aria-label="Open menu" class="icon-button" id="menuBtn">☰</button><img alt="Financial Lab powered by Dexx" class="brand-logo" onerror="this.onerror=null;this.src='icon.svg'" src="logo-lockup.png"/><button aria-label="Notifications" class="icon-button" id="notifyBtn" type="button">🔔<i class="notify-dot"></i></button></header>
 <div id="quickDrawer" hidden><div class="quick-drawer-backdrop" data-quick-close></div><aside class="quick-drawer-panel" aria-label="Menu"><div class="quick-drawer-head"><h2>Menu.</h2><button type="button" class="icon-button" data-quick-close aria-label="Close menu">×</button></div><div class="quick-list"><button data-action="expense"><i>＋</i><span>Add Expense</span></button><button data-action="income"><i><b>＋</b></i><span>Enter Check</span></button><button data-go="budget"><i>▦</i><span>Payday</span></button><button data-go="reports"><i>▥</i><span>Reports</span></button><button data-go="calendar"><i>▣</i><span>Bill Calendar</span></button><button data-go="dexx"><i>☵</i><span>Ask Dexx</span></button><button type="button" onclick="document.getElementById('dexxPhotoInput').click()"><i>◉</i><span>Snap Paperwork</span></button><button type="button" data-lab-mode="business"><i>▲</i><span>Business Lab</span></button><button data-go="profile"><i>◎</i><span>Financial Profile</span></button><button data-go="start"><i>?</i><span>Start Here</span></button><button id="drawerFrontDoorBtn"><i>⌂</i><span>Front Door</span></button></div></aside></div>
 <main>
 <section class="view active" id="laboratory">
@@ -649,7 +649,7 @@
 <div class="flp-sheet-actions"><button type="button" class="secondary" id="fliSave" data-testid="invoice-save">SAVE</button><button type="button" class="secondary" id="fliPreview" data-testid="invoice-preview">PREVIEW</button><button type="button" class="primary" id="fliShare" data-testid="invoice-share">SEND LINK</button></div><p class="status" id="fliStatus"></p></div></div>
 <div class="flx-sheet" id="flrSheet" hidden><div class="flx-sheet-panel" role="dialog" aria-label="Receipt"><div class="section-head"><span>RECEIPT</span><button type="button" data-flr-close aria-label="Close">✕</button></div><p class="manager-copy" id="flrTitle"></p><img id="flrImage" class="flr-image" alt="Receipt photo" hidden data-testid="receipt-image"/><p class="empty-copy" id="flrEmpty" hidden></p><p class="memory-help" id="flrCloud"></p>
 <div class="flp-sheet-actions"><label class="primary flr-pick" data-testid="receipt-pick">SNAP / CHOOSE<input id="flrPicker" type="file" accept="image/*" hidden/></label><button type="button" class="secondary" id="flrDownload">DOWNLOAD</button><button type="button" class="secondary" id="flrRemove" data-testid="receipt-remove">REMOVE</button></div></div></div>
-<div class="flx-sheet flrs-sheet" id="restoreSheet" hidden><div class="flx-sheet-panel" role="dialog" aria-label="I got a new phone"><div class="section-head"><span>I got a new phone</span><button type="button" data-restore-close aria-label="Close">✕</button></div><p class="manager-copy">Enter the email you backed up with. We'll send a 6-digit code, then your bills, plans, incomes and Business Lab load right onto this phone.</p>
+<div class="flx-sheet flrs-sheet" id="restoreSheet" hidden><div class="flx-sheet-panel" role="dialog" aria-label="Restore my Lab"><div class="section-head"><span>Restore my Lab</span><button type="button" data-restore-close aria-label="Close">✕</button></div><p class="manager-copy">Enter the email you backed up with. We'll send a 6-digit code, then your bills, plans, incomes and Business Lab load right onto this phone.</p>
 <form id="restoreEmailForm" class="bill-manager-form"><label>Email<input id="restoreEmail" type="email" autocomplete="email" placeholder="you@email.com" data-testid="restore-email"/></label><button class="primary" type="submit" data-testid="restore-send-code">EMAIL ME A CODE</button></form>
 <form id="restoreCodeForm" class="bill-manager-form" hidden><label>6-digit code<input id="restoreCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" data-testid="restore-code"/></label><button class="primary" type="submit" data-testid="restore-verify">RESTORE</button></form><p class="status" id="restoreStatus" data-testid="restore-status"></p></div></div>
 <div class="flx-sheet" id="flpReminderSheet" hidden><div class="flx-sheet-panel" role="dialog" aria-label="Payment reminder"><div class="section-head"><span>DEXX WROTE THIS REMINDER</span><button type="button" data-flp-close aria-label="Close">✕</button></div><p class="manager-copy" id="flpReminderTo"></p><textarea id="flpReminderText" rows="11" data-testid="reminder-text"></textarea><div class="flp-sheet-actions"><button type="button" class="primary" id="flpReminderCopy" data-testid="reminder-copy">COPY</button><button type="button" class="secondary" id="flpReminderShare" data-testid="reminder-share">SEND / SHARE</button><button type="button" class="secondary" id="flpReminderSent" data-testid="reminder-mark-sent">MARK SENT</button></div><p class="status" id="flpReminderStatus"></p></div></div>
@@ -894,7 +894,7 @@
 <div class="journey-bar" id="journeyBar"><div class="jb-text"><span id="journeyBarStep">WHAT'S NEXT</span><strong id="journeyBarTitle"></strong></div><button id="journeyBarAction" type="button">OPEN</button></div>
 <button class="dexx-fab" id="dexxFab" type="button" data-go="dexx" aria-label="Ask Dexx"><img src="dexx-character-clean.jpg" alt=""></button>
 <nav class="bottom-nav" aria-label="Main"><button class="active" data-go="laboratory" data-nav="home"><b>⚗</b><span>Home</span></button><button data-go="budget" data-nav="plan"><b>▣</b><span>Plan</span></button><button data-go="money" data-nav="money"><b>$</b><span>Money</span></button><button data-go="more" data-nav="more"><b>•••</b><span>More</span></button></nav>
-</div><script src="app.js?v=4.5.0"></script><script src="lab-next.js?v=4.5.0"></script><script src="lab-pro.js?v=4.4.0.0"></script><script src="lab-plus.js?v=4.4.0.8"></script><script src="lab-first-run.js?v=4.4.0.8"></script>
+</div><script src="app.js?v=4.5.0"></script><script src="lab-next.js?v=4.5.0"></script><script src="lab-pro.js?v=4.4.0.0"></script><script src="lab-plus.js?v=4.4.0.8"></script><script src="lab-first-run.js?v=4.5.1"></script>
 <script>
 (function(){
   function wireBuildButton(){

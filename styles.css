@@ -1772,3 +1772,70 @@ body[data-view="laboratory"] .journey-bar,body[data-view="money"] .journey-bar{d
 .help-sheet-panel{width:min(520px,100%);background:#0a100d;border:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:75vh;overflow:auto}
 .help-sheet-panel .section-head button{font-size:18px;color:#fff;background:none;border:0;cursor:pointer;min-width:44px;min-height:44px}
 .help-sheet-text{color:var(--text);font-size:15px;line-height:1.6;margin:10px 0 4px}
+
+/* v4.5.1 overflow fix (Robert's iPhone screenshots, Dec 16):
+   1) Missed check-ins card had background + border-color but no padding,
+      border, or radius of its own, so its heading text sat flush against
+      (and read as clipped by) the card edges. Give it real card padding.
+   2) .form-grid columns were 1.2fr/1fr with no minmax(0,...), and the
+      setup forms' inputs/selects had no width rule at all, so fields
+      sized to their intrinsic width and pushed past the card edge
+      (setup step 2 "Income pattern" / "Next payday"). Columns can now
+      shrink below content size and every form-grid field fills its
+      column, matching the .form-card field look. Checkbox/radio
+      excluded so toggle rows keep their small box. */
+.catchup-card{border:1px solid #5a4a22;border-radius:14px;padding:15px;margin:12px 0}
+.form-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.form-grid label{min-width:0}
+.form-grid input:not([type="checkbox"]):not([type="radio"]),.form-grid select,.setup-inline-form input:not([type="checkbox"]):not([type="radio"]),.setup-income-form input:not([type="checkbox"]):not([type="radio"]),.setup-income-form select{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-min-logical-width:0;margin-top:7px;padding:14px;font-size:16px}
+
+/* v4.6.0 full black theme (Robert, Dec 16: "the logo and theme of the app
+   need to match the logo" / "Full black theme everywhere"). One black
+   palette in every appearance state — system light, system dark, and the
+   Light/Dark picker all resolve to black, so no light card can appear.
+   Accent green sampled from the winged-F logo (mid gradient #3ecf4e,
+   bright tip #97f150). Business Lab blue accents unchanged on black. */
+:root,html[data-theme="light"],html[data-theme="dark"]{--bg:#000000;--surface:#0c0e0c;--surface-2:#141714;--panel:#0c0e0c;--panel2:#141714;--line:#232a23;--text:#ffffff;--muted:#a9b6a9;--ink-faint:#7e8c7e;--green:#3ecf4e;--green-dark:#2aa83c;--green2:#2aa83c;--green-soft:#0d2613;--green-ink:#93f2a0;--orange:#f2b25c;--amber:#f2b25c;--amber-soft:#2e2110;--red:#ff9d94;--red-soft:#331714;color-scheme:dark}
+html,body{background:#000000;color:var(--text)}
+.app-shell{background:#000000;box-shadow:none}
+.card{background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.topbar{background:rgba(0,0,0,.92);border-bottom:1px solid var(--line)}
+.brand-logo{width:auto;height:56px;max-height:56px;object-fit:contain;object-position:center}
+.icon-button{color:#ffffff}
+.bottom-nav{background:rgba(0,0,0,.96);border-top:1px solid var(--line)}
+.bottom-nav button{color:var(--muted)}
+.bottom-nav .active{color:var(--green)}
+.journey-bar{background:rgba(0,0,0,.96);box-shadow:0 -10px 30px rgba(0,0,0,.55)}
+.quick-drawer-panel,.chat form{background:var(--surface)}
+.bubble,.chat>button{background:var(--surface);color:var(--text)}
+.bubble.dexx-user{background:var(--green-soft);color:var(--text)}
+.stat,.plan-summary-grid article,.profile-summary div,.managed-bill,.managed-debt,.savings-goal-card,.debt-kpis>div,.savings-kpis>div,.expense-kpis>div,.report-kpis>div,.big-picture-grid>div,.scorecard-grid>div,.trend-grid>div,.memory-stats>div,.forecast-mini-grid>div,.forecast-kpis>div,.next-paycheck-preview>div,.command-flow-item,.command-money-grid article,.walkthrough-concepts article,.expense-row,.report-history-row,.trend-history-row,.calendar-event,.health-breakdown article,.debt-confirm-row,.payday-execution,.weekly-runway,.action-row,.dexx-plan,.dexx-spending-note,.dexx-report-note,.dexx-trend-note,.dexx-forecast-note,.dexx-health-note,.command-dexx-note,.reserve-intel,.recovery-hero,.full-reset-box,.runway-grid article,.runway-coach-grid article,.lab-briefing-grid article,.money-journey-step,.money-journey-next,.money-date-bridge-grid article,.reconcile-grid article,.reconcile-variance,.setup-recommended-list article,.lab-plan-accuracy,.lab-readiness-missing,.catchup-row,.pressure-cell,.outlook-compare>div,.quiet-summary{background:var(--surface-2)}
+.form-card input,.chat input,.adjust-grid input,.form-card select,input,.bill-manager-form select,.bill-manager-form input,.debt-manager-form input,.debt-manager-form select,.savings-goal-form input,.savings-goal-form select,.expense-manager-form input,.expense-manager-form select,.recovery-restore-block select,.catchup-form input,.reconcile-money input,select,textarea{background:#050605;color:#ffffff;border-color:var(--line)}
+.primary{background:var(--green);color:#03130a}
+.secondary{border-color:var(--line);background:var(--surface-2);color:var(--text)}
+.hero .eyebrow,.health-card p,.form-card label,.bill-manager-form label,.expense-manager-form>label,.catchup-form label,.planner-copy,.experiment-card p,.experiment-card small,.allocation-row small,.plan-summary-grid small,.subhead b,.history-row small,.history-row span,.reconcile-grid small,.reconcile-variance small,.paycheck-reconcile>p,.reconcile-message,.weekly-runway>p,.runway-coach>p,.runway-action-guide>small,.lab-next-move p,.execution-status,.observation p{color:var(--muted)}
+.reconcile-grid strong,.reconcile-variance strong,.reconcile-money,.lab-briefing-grid strong,.lab-readiness-top strong,.setup-readiness-line strong,.money-journey-step strong,.money-journey-next strong,.money-date-bridge-grid strong,.catchup-form-actions button:not(.primary),.quick-list button{color:var(--text)}
+.plan-summary-grid span,.reserve-intel span,.dexx-plan strong{color:var(--green)}
+.front-door{--green:#3ecf4e;--line:#232a23;--text:#ffffff;--muted:#a9b6a9;background:#000000}
+.help-sheet-panel{background:#0c0e0c}
+.sl-appearance-choice{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
+.sl-appearance-choice.on{border-color:var(--green);color:var(--green)}
+/* Same black surfaces at data-theme specificity, so a stored Light
+   choice cannot resurrect light cards (ties the html[data-theme="light"]
+   rules above and wins by coming last). */
+html[data-theme] body,html[data-theme] .app-shell{background:#000000}
+html[data-theme] .card{background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+html[data-theme] .topbar{background:rgba(0,0,0,.92)}
+html[data-theme] .icon-button{color:#ffffff}
+html[data-theme] .bottom-nav,html[data-theme] .journey-bar{background:rgba(0,0,0,.96)}
+html[data-theme] .bottom-nav button{color:var(--muted)}
+html[data-theme] .bottom-nav .active{color:var(--green)}
+html[data-theme] .quick-drawer-panel,html[data-theme] .chat form{background:var(--surface)}
+html[data-theme] .bubble,html[data-theme] .chat>button{background:var(--surface);color:var(--text)}
+html[data-theme] .bubble.dexx-user{background:var(--green-soft);color:var(--text)}
+html[data-theme] .stat,html[data-theme] .plan-summary-grid article,html[data-theme] .profile-summary div,html[data-theme] .managed-bill,html[data-theme] .managed-debt,html[data-theme] .savings-goal-card,html[data-theme] .debt-kpis>div,html[data-theme] .savings-kpis>div,html[data-theme] .expense-kpis>div,html[data-theme] .report-kpis>div,html[data-theme] .big-picture-grid>div,html[data-theme] .scorecard-grid>div,html[data-theme] .trend-grid>div,html[data-theme] .memory-stats>div,html[data-theme] .forecast-mini-grid>div,html[data-theme] .forecast-kpis>div,html[data-theme] .next-paycheck-preview>div,html[data-theme] .command-flow-item,html[data-theme] .command-money-grid article,html[data-theme] .walkthrough-concepts article,html[data-theme] .expense-row,html[data-theme] .report-history-row,html[data-theme] .trend-history-row,html[data-theme] .calendar-event,html[data-theme] .health-breakdown article,html[data-theme] .debt-confirm-row,html[data-theme] .payday-execution,html[data-theme] .weekly-runway,html[data-theme] .action-row,html[data-theme] .dexx-plan,html[data-theme] .dexx-spending-note,html[data-theme] .dexx-report-note,html[data-theme] .dexx-trend-note,html[data-theme] .dexx-forecast-note,html[data-theme] .dexx-health-note,html[data-theme] .command-dexx-note,html[data-theme] .reserve-intel,html[data-theme] .recovery-hero,html[data-theme] .full-reset-box,html[data-theme] .runway-grid article,html[data-theme] .runway-coach-grid article,html[data-theme] .lab-briefing-grid article,html[data-theme] .money-journey-step,html[data-theme] .money-journey-next,html[data-theme] .money-date-bridge-grid article,html[data-theme] .reconcile-grid article,html[data-theme] .reconcile-variance,html[data-theme] .setup-recommended-list article,html[data-theme] .lab-plan-accuracy,html[data-theme] .lab-readiness-missing,html[data-theme] .catchup-row,html[data-theme] .pressure-cell,html[data-theme] .outlook-compare>div,html[data-theme] .quiet-summary{background:var(--surface-2)}
+html[data-theme] .form-card input,html[data-theme] .chat input,html[data-theme] .adjust-grid input,html[data-theme] .form-card select,html[data-theme] input,html[data-theme] .bill-manager-form select,html[data-theme] .bill-manager-form input,html[data-theme] .debt-manager-form input,html[data-theme] .debt-manager-form select,html[data-theme] .savings-goal-form input,html[data-theme] .savings-goal-form select,html[data-theme] .expense-manager-form input,html[data-theme] .expense-manager-form select,html[data-theme] .recovery-restore-block select,html[data-theme] .catchup-form input,html[data-theme] .reconcile-money input,html[data-theme] select,html[data-theme] textarea{background:#050605;color:#ffffff;border-color:var(--line)}
+html[data-theme] .primary{background:var(--green);color:#03130a}
+html[data-theme] .hero .eyebrow,html[data-theme] .health-card p,html[data-theme] .form-card label,html[data-theme] .bill-manager-form label,html[data-theme] .expense-manager-form>label,html[data-theme] .catchup-form label,html[data-theme] .planner-copy,html[data-theme] .experiment-card p,html[data-theme] .experiment-card small,html[data-theme] .allocation-row small,html[data-theme] .plan-summary-grid small,html[data-theme] .subhead b,html[data-theme] .history-row small,html[data-theme] .history-row span,html[data-theme] .reconcile-grid small,html[data-theme] .reconcile-variance small,html[data-theme] .paycheck-reconcile>p,html[data-theme] .reconcile-message,html[data-theme] .weekly-runway>p,html[data-theme] .runway-coach>p,html[data-theme] .runway-action-guide>small,html[data-theme] .lab-next-move p,html[data-theme] .execution-status,html[data-theme] .observation p{color:var(--muted)}
+html[data-theme] .reconcile-grid strong,html[data-theme] .reconcile-variance strong,html[data-theme] .reconcile-money,html[data-theme] .lab-briefing-grid strong,html[data-theme] .lab-readiness-top strong,html[data-theme] .setup-readiness-line strong,html[data-theme] .money-journey-step strong,html[data-theme] .money-journey-next strong,html[data-theme] .money-date-bridge-grid strong,html[data-theme] .catchup-form-actions button:not(.primary),html[data-theme] .quick-list button{color:var(--text)}
+html[data-theme] .plan-summary-grid span,html[data-theme] .reserve-intel span,html[data-theme] .dexx-plan strong{color:var(--green)}
