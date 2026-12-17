@@ -2538,6 +2538,9 @@ function renderPaydayCommandCenter(c){
           ?`Execution mode is active. ${money(protectedTotal)} stays assigned to the approved plan and ${money(p.safeToSpend)} is your current safe-to-spend after ${money(p.expenseTotal)} recorded spending.`
           :`Plan ready. ${money(p.payNow)} goes to bills now, ${money(p.reserve)} protects future bills, ${money(p.savings)} goes to savings, and ${money(p.safeToSpend)} remains truly safe to spend.`;
   $('commandDexxReadout').textContent=readout;
+  /* Task 4 (v4.5.0): plain guardrail while no recurring bills are in —
+     safe-to-spend is not final. Note only; no math change. */
+  const billsNote=$('commandBillsNote');if(billsNote)billsNote.hidden=billDefinitions().length>0;
   renderWeeklyRunway(p);
   renderPaydayExecution(p);
 }
@@ -2682,10 +2685,13 @@ function moneyJourneyState(c){
   return {steps,current,plan,payDate,nextPay,funded,partlyFunded,beforePayday,paydayReady,preview,cycleEnded,liveRunway,readiness};
 }
 function renderMoneyJourney(c){
-  const card=$('moneyJourneyCard'),host=$('moneyJourneyList'),action=$('moneyJourneyAction');
-  if(!card||!host||!action)return;
+  /* Task 2 (v4.5.0): the WHAT'S NEXT journey card is off Home; this
+     renderer now only fills Your next step, so it must not bail when
+     moneyJourneyCard/moneyJourneyList are absent. */
+  const host=$('moneyJourneyList'),action=$('moneyJourneyAction');
+  if(!action)return;
   const j=moneyJourneyState(c);
-  host.innerHTML=j.steps.map((step,index)=>`<article class="money-journey-step ${step.state}"><div class="money-journey-marker">${step.state==='done'?'✓':step.state==='current'?'→':'🔒'}</div><div><span>STEP ${index+1}</span><strong>${step.title}</strong><small>${step.note}</small></div><b>${step.badge}</b></article>`).join('');
+  if(host)host.innerHTML=j.steps.map((step,index)=>`<article class="money-journey-step ${step.state}"><div class="money-journey-marker">${step.state==='done'?'✓':step.state==='current'?'→':'🔒'}</div><div><span>STEP ${index+1}</span><strong>${step.title}</strong><small>${step.note}</small></div><b>${step.badge}</b></article>`).join('');
   const completed=j.steps.filter(x=>x.state==='done').length;
   const set=(id,value)=>{if($(id))$(id).textContent=value};
   set('moneyJourneyStatus',j.current?.state==='locked'?`${completed} complete · waiting`:`Step ${Math.max(1,j.steps.indexOf(j.current)+1)} of ${j.steps.length}`);
@@ -2785,8 +2791,12 @@ function renderGuidedSetup(){
   if($('setupIncomePattern'))$('setupIncomePattern').value=data.profile?.incomePattern||'variable';
   if($('setupExpectedPaycheck'))$('setupExpectedPaycheck').value=Number(setup.expectedPaycheck||data.paycheck||0)||'';
   if($('setupNextPayday'))$('setupNextPayday').value=setup.nextPayday||data.payDate||'';
-  if($('setupReadinessBar'))$('setupReadinessBar').style.width=`${state.percent}%`;
-  set('setupReadinessPercent',`${state.percent}% complete`);
+  /* Task 4 (v4.5.0): the Start Here meter counts only the 2 essentials,
+     so optional bills/debt/savings/spending never read as incomplete-
+     required. state.percent (all 6 areas) still drives LAB DETAILS. */
+  const essentialsDone=2-state.requiredRemaining;
+  if($('setupReadinessBar'))$('setupReadinessBar').style.width=`${essentialsDone/2*100}%`;
+  set('setupReadinessPercent',`${essentialsDone} of 2 essentials done`);
   set('setupHeroStatus',state.requiredReady?'Ready to enter':`${state.requiredRemaining} essential${state.requiredRemaining===1?'':'s'} left`);
   set('setupReadinessNote',state.requiredReady?'Essentials complete · recommended details can be added now or later':'2 essentials are required before entering your Lab');
   set('setupMoneyState',areas.money?'READY':'NEEDS INFO');
@@ -2817,15 +2827,15 @@ function renderGuidedSetup(){
   const next=missingRecommended[0];
   const guidance=!state.requiredReady?'Start with money available today and your income/payday. Those two essentials unlock the Lab.':next==='bills'?'Your essentials are ready. Add recurring bills next so Dexx knows what must be protected.':next==='debt'?'Bills are in. Add debt next so Dexx can account for minimums and payoff progress.':next==='savings'?'Add savings goals next so Dexx can protect progress before flexible spending.':'Your core setup is strong. Spending history is optional and can be added as you use the Lab.';
   set('setupDexxRecommendation',guidance);
-  const enter=$('setupEnterLab');if(enter){enter.disabled=!state.requiredReady;enter.textContent=state.requiredReady?'ENTER MY LAB — FINISH LATER':'COMPLETE ESSENTIALS FIRST'}
-  const cont=$('setupContinueRecommended');if(cont){cont.textContent=!state.requiredReady?'FINISH REQUIRED SETUP':next?`ADD ${next.toUpperCase()} NEXT`:'SETUP LOOKS GOOD';cont.disabled=state.requiredReady&&!next}
+  const enter=$('setupEnterLab');if(enter){enter.disabled=!state.requiredReady;enter.textContent=state.requiredReady?'ENTER MY LAB — FINISH LATER':'COMPLETE ESSENTIALS FIRST';enter.classList.toggle('primary',state.requiredReady)}
+  const cont=$('setupContinueRecommended');if(cont){cont.textContent=!state.requiredReady?'FINISH REQUIRED SETUP':next?`ADD ${next.toUpperCase()} NEXT`:'SETUP LOOKS GOOD';cont.disabled=state.requiredReady&&!next;cont.classList.toggle('primary',!state.requiredReady)}
   set('setupFinalStatus',state.requiredReady?'Your Lab can open now. Recommended information can still be added before or after you enter.':'Complete the two required steps to enter your Lab. Bills, debt, savings, and spending can be added now or later.');
 }
 function renderProfile(){const p=data.profile||DEFAULTS.profile;const map={profileName:data.researcherName||'',payFrequency:p.payFrequency,paydayDay:String(p.paydayDay??5),incomePattern:p.incomePattern,recurringBillCount:p.recurringBillCount,financialStrategy:p.financialStrategy,profileSavingsRate:data.savingsRate||10,reserveDays:String(p.reserveDays||14)};Object.entries(map).forEach(([id,v])=>{if($(id))$(id).value=v});const fields=[data.researcherName,p.payFrequency,p.incomePattern,p.recurringBillCount,p.financialStrategy,data.savingsRate,p.reserveDays],pct=Math.round(fields.filter(v=>v!==''&&v!==null&&v!==undefined).length/fields.length*100);if($('profileCompletion'))$('profileCompletion').textContent=`${pct}% complete`;if($('profileReady'))$('profileReady').textContent=pct===100?'Ready for Payday':'Needs setup';if($('profileSummary'))$('profileSummary').innerHTML=`<div><span>PAY SCHEDULE</span><strong>${p.payFrequency||'weekly'}</strong></div><div><span>CHECK AMOUNT</span><strong>${p.incomePattern==='variable'?'Variable':'Steady'}</strong></div><div><span>BILLS SAVED</span><strong>${billDefinitions().length} saved</strong></div><div><span>STRATEGY</span><strong>${p.financialStrategy||'balanced'}</strong></div>`;renderBillManager()}
 function resetBillManagerForm(){if(!$('billManagerForm'))return;$('managerBillId').value='';$('managerBillName').value='';$('managerBillAmount').value='';$('managerBillDate').value='';$('managerBillFrequency').value='monthly';$('managerBillPriority').value='essential';$('managerBillAutopay').checked=false;$('saveManagedBill').textContent='SAVE RECURRING BILL';$('cancelBillEdit').hidden=true}
-function renderBillManager(){const host=$('managedBills');if(!host)return;const defs=billDefinitions(),estimate=Number(data.profile?.recurringBillCount)||0;if($('billManagerProgress'))$('billManagerProgress').textContent=`${defs.length} bill${defs.length===1?'':'s'} saved`;if($('billManagerEstimate'))$('billManagerEstimate').textContent=estimate?`Profile estimate: ${estimate} recurring bill${estimate===1?'':'s'}. This is a planning estimate, not a limit.`:'Add as many recurring bills as you need. There is no bill limit.';host.replaceChildren();if(!defs.length){host.innerHTML='<div class="empty-copy">No recurring bills saved yet. Add your first bill above.</div>';return}defs.sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999')).forEach(b=>{const card=document.createElement('article');card.className='managed-bill';const freq={monthly:'Monthly',weekly:'Weekly',biweekly:'Every 2 weeks',once:'One time'}[b.frequency]||b.frequency;card.innerHTML=`<div class="managed-bill-main"><div><strong>${escapeHTML(b.name)}</strong><span>${freq} · ${b.priority}${b.autopay?' · Autopay':''}</span></div><b>${money(b.amount)}</b></div><div class="managed-bill-meta"><span>Next due ${b.dueDate?dateText(b.dueDate,{month:'short',day:'numeric',year:'numeric'}):'TBD'}</span><div><button type="button" data-edit-bill="${b.id}">Edit</button><button type="button" class="danger-link" data-delete-bill="${b.id}">Delete</button></div></div>`;host.append(card)})}
+function renderBillManager(){const host=$('managedBills');if(!host)return;const defs=billDefinitions(),estimate=Number(data.profile?.recurringBillCount)||0;if($('billManagerProgress'))$('billManagerProgress').textContent=`${defs.length} bill${defs.length===1?'':'s'} saved`;if($('billManagerEstimate'))$('billManagerEstimate').textContent=estimate?`Profile estimate: ${estimate} bill${estimate===1?'':'s'} — not a limit.`:'No bill limit.';host.replaceChildren();if(!defs.length){host.innerHTML='<div class="empty-copy">No recurring bills saved yet. Add your first bill above.</div>';return}defs.sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999')).forEach(b=>{const card=document.createElement('article');card.className='managed-bill';const freq={monthly:'Monthly',weekly:'Weekly',biweekly:'Every 2 weeks',once:'One time'}[b.frequency]||b.frequency;card.innerHTML=`<div class="managed-bill-main"><div><strong>${escapeHTML(b.name)}</strong><span>${freq} · ${b.priority}${b.autopay?' · Autopay':''}</span></div><b>${money(b.amount)}</b></div><div class="managed-bill-meta"><span>Next due ${b.dueDate?dateText(b.dueDate,{month:'short',day:'numeric',year:'numeric'}):'TBD'}</span><div><button type="button" data-edit-bill="${b.id}">Edit</button><button type="button" class="danger-link" data-delete-bill="${b.id}">Delete</button></div></div>`;host.append(card)})}
 
-function resetDebtManagerForm(){if(!$('debtManagerForm'))return;$('managerDebtId').value='';$('managerDebtName').value='';$('managerDebtBalance').value='';$('managerDebtMinimum').value='';$('managerDebtDate').value='';$('managerDebtApr').value='';$('managerDebtLimit').value='';$('managerDebtStarting').value='';$('managerDebtType').value='credit-card';$('saveManagedDebt').textContent='SAVE DEBT ACCOUNT';$('cancelDebtEdit').hidden=true}
+function resetDebtManagerForm(){if(!$('debtManagerForm'))return;$('managerDebtId').value='';$('managerDebtName').value='';$('managerDebtBalance').value='';$('managerDebtMinimum').value='';$('managerDebtDate').value='';$('managerDebtApr').value='';$('managerDebtLimit').value='';$('managerDebtStarting').value='';$('managerDebtType').value='credit-card';const debtMore=$('debtMoreOptions');if(debtMore)debtMore.open=false;$('saveManagedDebt').textContent='SAVE DEBT ACCOUNT';$('cancelDebtEdit').hidden=true}
 
 function resetSavingsGoalForm(){if(!$('savingsGoalForm'))return;$('savingsGoalId').value='';$('savingsGoalName').value='';$('savingsGoalTarget').value='';$('savingsGoalSaved').value='';$('savingsGoalDate').value='';$('savingsGoalPriority').value='medium';$('savingsGoalCategory').value='general';$('saveSavingsGoal').textContent='SAVE SAVINGS GOAL';$('cancelSavingsEdit').hidden=true}
 function renderSavingsManager(){
@@ -3003,8 +3013,14 @@ function renderHomeApprovals(c){
   const host=$('homeApprovalList');if(!host)return;
   const items=homeApprovalItems(c);
   const pending=homePendingCount(items);
+  /* Task 2 (v4.5.0): the card shows only when something is waiting.
+     Actionable = any bill (pending, approved awaiting mark-paid, or paid
+     with Undo), a savings set-aside, or the plan review. A savings-info
+     row alone is not waiting on a yes, so it does not keep the card up. */
+  const approvalsCard=$('homeApprovalsCard');
+  if(approvalsCard)approvalsCard.hidden=!items.some(i=>i.kind!=='savings-info');
   const count=$('homeApprovalCount');
-  if(count)count.textContent=pending?`${pending} waiting on your yes`:'Nothing waiting';
+  if(count)count.textContent=pending?`${pending} waiting on your yes`:items.some(i=>i.status==='approved')?'Approved \u2713':items.some(i=>i.status==='paid')?'Paid \u2713':'Nothing waiting';
   const empty=$('homeApprovalEmpty');
   host.replaceChildren();
   if(!items.length){if(empty)empty.hidden=false;return}
@@ -3158,15 +3174,46 @@ function renderRbHome(c){
   $('rbHeroUntil').textContent=paycheck&&nextPay?`Safe-to-spend until ${dateText(nextPay,{month:'short',day:'numeric'})}`:paycheck?'Safe-to-spend until your next payday':'Enter your next check to see your number.';
   const ri=labReadinessIntelligence();
   const note=$('rbHeroNote');
-  if(p.shortfall>0){note.textContent=`This check is ${money(p.shortfall)} short on immediate priorities.`;note.classList.add('watch')}
-  else if(!ri.areas.bills){note.textContent='Bills are missing, so safe-to-spend is an estimate.';note.classList.add('watch')}
+  if(!ri.areas.bills){note.textContent="Add your bills so this number is right — safe-to-spend isn't final until your bills are in.";note.classList.add('watch')}
+  else if(p.shortfall>0){note.textContent=`This check is ${money(p.shortfall)} short on immediate priorities.`;note.classList.add('watch')}
   else if(plan&&planned){note.textContent='Planned — nothing is funded until the check lands.';note.classList.remove('watch')}
   else{note.textContent='';note.classList.remove('watch')}
 }
-function render(){reconcileExecutionState();const c=calc(),hour=new Date().getHours();renderNextPaycheckLaunchpad();renderPaydayCommandCenter(c);renderPaydayCatchup();renderLabBriefing(c);renderRbHome(c);renderHomeDexxBriefing(c);renderHomeApprovals(c);renderHomeDebts(c);renderHomeSavings(c);renderOverdueAsk(c);renderLabReadinessIntelligence();renderMoneyJourney(c);renderJourneyBar(c);$('greeting').textContent=`GOOD ${hour<12?'MORNING':hour<17?'AFTERNOON':'EVENING'}, ${(data.researcherName||'RESEARCHER').toUpperCase()} 👋`;if($('healthScore'))$('healthScore').textContent=c.score;if($('scoreRing'))$('scoreRing').style.setProperty('--score',c.score);if($('healthMessage'))$('healthMessage').textContent=c.score>=80?'Your payday plan is fully protected.':c.score>=60?'Your plan is gaining strength.':'Complete Payday to improve your score.';const activeFunded=!!data.approvedPlan&&planFundingStatus(data.approvedPlan)==='funded';$('cashAvailable').textContent=money(activeFunded?c.safeToSpend:Math.max(0,Number(data.currentBalance)||0));$('billsWeek').textContent=money(c.payNow);$('savingsTotal').textContent=money(savingsGoalDefinitions().length?totalGoalSavings():c.savings);$('debtRemaining').textContent=money(totalDebtBalance());$('missionCount').textContent=`${c.missionDone} / 4`;$('progressText').textContent=`${c.progress}%`;$('progressBar').style.width=`${c.progress}%`;$('dexxObservation').textContent=recommendation(c);const conf=confidence(c);if($('confidenceLabel'))$('confidenceLabel').textContent=conf.level;if($('confidenceText'))$('confidenceText').textContent=conf.text;if($('confidenceBar'))$('confidenceBar').style.width=`${conf.pct}%`;renderTimeline(c);renderProfile();renderGuidedSetup();renderDebtManager();renderDebtOutlook();renderSavingsManager();renderSavingsOutlook();renderExpenseManager(c);renderReports(c);renderCalendar(c);renderHomeCalendar(c);renderSavingsFund(c);renderMemoryGuard();renderSafetyRecovery();renderHealthScore(c);renderDebtStatusControl();renderActionCenter(c);if(debtDefinitions().length&&$('debtAmount')){$('debtAmount').value=totalDebtBalance();$('debtAmount').readOnly=true;$('debtAmount').title='Managed automatically from Debt';}else if($('debtAmount')){$('debtAmount').readOnly=false;}document.querySelectorAll('[data-mission]').forEach(x=>x.checked=!!data.missions[x.dataset.mission]);billRows($('billList'),c.bills.filter(b=>!b.paid).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).slice(0,6));billRows($('allBills'),c.dueNowBills);prepareRows($('prepareBills'),c.upcomingBills);if($('reserveMemorySummary'))$('reserveMemorySummary').innerHTML=`<strong>${money(c.rememberedReserve)}</strong><span>already held back from approved payday plans</span>`;
+/* Task 2 (v4.5.0) — shorter Home layout. Home cards, in order:
+   safe-to-spend hero, Needs your approval (only when waiting; toggled in
+   renderHomeApprovals), Your next step, Coming up. With no paycheck and
+   no data yet, the $0.00 cards hide and one start card shows instead;
+   tapping it runs the existing enter-check flow (Payday check form).
+   With data but no paycheck yet, the hero hides (its $0.00 would mislead)
+   and Your next step carries the enter-your-check prompt. */
+function renderHomeLayout(c){
+  const start=$('homeStartCard'),hero=$('rbHeroCard'),next=$('homeNextStepCard'),coming=$('homeComingUpCard'),approvals=$('homeApprovalsCard');
+  const hasPaycheck=Number(commandCenterPlan(c).paycheck||0)>0;
+  const hasData=hasPaycheck||!!data.approvedPlan||billDefinitions().length>0||debtDefinitions().length>0||savingsGoalDefinitions().length>0||(Array.isArray(data.expenseRecords)&&data.expenseRecords.length>0)||Number(data.currentBalance||0)>0||(Array.isArray(data.mainIncomes)&&data.mainIncomes.some(m=>Number(m?.amount||0)>0))||(Array.isArray(data.incomes)&&data.incomes.some(m=>Number(m?.amount||0)>0));
+  if(start)start.hidden=hasData;
+  if(hero)hero.hidden=!hasPaycheck;
+  if(next)next.hidden=!hasData;
+  if(coming)coming.hidden=!hasData;
+  if(approvals&&!hasData)approvals.hidden=true;
+}
+function render(){reconcileExecutionState();const c=calc(),hour=new Date().getHours();renderNextPaycheckLaunchpad();renderPaydayCommandCenter(c);renderPaydayCatchup();renderLabBriefing(c);renderRbHome(c);renderHomeDexxBriefing(c);renderHomeApprovals(c);renderHomeDebts(c);renderHomeSavings(c);renderOverdueAsk(c);renderHomeLayout(c);renderLabReadinessIntelligence();renderMoneyJourney(c);renderJourneyBar(c);$('greeting').textContent=`GOOD ${hour<12?'MORNING':hour<17?'AFTERNOON':'EVENING'}, ${(data.researcherName||'RESEARCHER').toUpperCase()} 👋`;if($('healthScore'))$('healthScore').textContent=c.score;if($('scoreRing'))$('scoreRing').style.setProperty('--score',c.score);if($('healthMessage'))$('healthMessage').textContent=c.score>=80?'Your payday plan is fully protected.':c.score>=60?'Your plan is gaining strength.':'Complete Payday to improve your score.';const activeFunded=!!data.approvedPlan&&planFundingStatus(data.approvedPlan)==='funded';$('cashAvailable').textContent=money(activeFunded?c.safeToSpend:Math.max(0,Number(data.currentBalance)||0));$('billsWeek').textContent=money(c.payNow);$('savingsTotal').textContent=money(savingsGoalDefinitions().length?totalGoalSavings():c.savings);$('debtRemaining').textContent=money(totalDebtBalance());$('missionCount').textContent=`${c.missionDone} / 4`;$('progressText').textContent=`${c.progress}%`;$('progressBar').style.width=`${c.progress}%`;$('dexxObservation').textContent=recommendation(c);const conf=confidence(c);if($('confidenceLabel'))$('confidenceLabel').textContent=conf.level;if($('confidenceText'))$('confidenceText').textContent=conf.text;if($('confidenceBar'))$('confidenceBar').style.width=`${conf.pct}%`;renderTimeline(c);renderProfile();renderGuidedSetup();renderDebtManager();renderDebtOutlook();renderSavingsManager();renderSavingsOutlook();renderExpenseManager(c);renderReports(c);renderCalendar(c);renderHomeCalendar(c);renderSavingsFund(c);renderMemoryGuard();renderSafetyRecovery();renderHealthScore(c);renderDebtStatusControl();renderActionCenter(c);if(debtDefinitions().length&&$('debtAmount')){$('debtAmount').value=totalDebtBalance();$('debtAmount').readOnly=true;$('debtAmount').title='Managed automatically from Debt';}else if($('debtAmount')){$('debtAmount').readOnly=false;}document.querySelectorAll('[data-mission]').forEach(x=>x.checked=!!data.missions[x.dataset.mission]);billRows($('billList'),c.bills.filter(b=>!b.paid).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).slice(0,6));billRows($('allBills'),c.dueNowBills);prepareRows($('prepareBills'),c.upcomingBills);if($('reserveMemorySummary'))$('reserveMemorySummary').innerHTML=`<strong>${money(c.rememberedReserve)}</strong><span>already held back from approved payday plans</span>`;
   ['paycheck','currentBalance','saveAmount','debtAmount','debtGoal','savingsRate'].forEach(id=>{if($(id))$(id).value=data[id]||(id==='savingsRate'?10:'')});if($('payDate'))$('payDate').value=iso(dateAtNoon(data.payDate)||new Date());if($('nextPayday'))$('nextPayday').value=iso(dateAtNoon(data.nextPayday))||'';
-  if($('planPayNow')){const d=commandCenterPlan(c);$('planPayNow').textContent=money(d.payNow);$('planReserve').textContent=money(d.reserve);$('planSavings').textContent=money(d.savings);$('planDebt').textContent=money(d.debtPayment);$('planSpend').textContent=money(d.safeToSpend);$('planStatus').textContent=d.shortfall?'Needs attention':data.approvedPlan?'Approved · executing':d.paycheck?'Plan ready':'Ready';$('dexxPlanText').textContent=recommendation(d);const total=d.paycheck||d.available||1;[['allocBills',d.payNow],['allocReserve',d.reserve],['allocSavings',d.savings],['allocDebt',d.debtPayment],['allocFund',d.setAside],['allocSpend',d.safeToSpend]].forEach(([id,val])=>$(id).style.width=`${Math.max(0,val/total*100)}%`);allocationRows(d);renderBillCoverage(d);$('customSavings').value=data.customSavings??'';$('customDebt').value=data.customDebt??'';$('unexpectedFund').value=data.unexpectedFund||'';const step=!c.paycheck?1:!c.bills.length?2:!data.approvedPlan?4:5;$('workflowStatus').textContent=`Step ${step} of 5`;$('workflowCopy').textContent=step===1?'Enter your check and payday dates.':step===2?'Add and confirm every bill coming before and after payday.':step===4?'Review Dexx’s recommendation and adjust only if needed.':'Plan approved. Track your spending until next payday.';document.querySelectorAll('.step-track i').forEach((x,i)=>x.classList.toggle('active',i<step));const ex=experiment(c);$('experimentTitle').textContent=ex.title;$('experimentText').textContent=ex.text;$('experimentBar').style.width=`${ex.progress}%`;$('experimentProgress').textContent=`${ex.progress}% complete`;renderPlanMainIncomes(c);renderHistory()}}
-function show(id){document.body.dataset.view=id;document.body.classList.remove('front-door-active');document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));history.replaceState(null,'','#'+id);scrollTo({top:0,behavior:'smooth'})}
+  /* Task 3 (v4.5.0): Plan breakdown + Payday steps removed from Payday.
+     This block used to be gated on planPayNow (inside the breakdown) and
+     also wrote workflowStatus/workflowCopy/step-track; it now gates on
+     planStatus (kept) so plan status, allocation bar, bill coverage,
+     adjust-amount values, experiment, main incomes, and history still
+     render. allocationRows() stays called and no-ops on its missing
+     allocationList host. Money math unchanged. */
+  if($('planStatus')){const d=commandCenterPlan(c);$('planStatus').textContent=d.shortfall?'Needs attention':data.approvedPlan?'Approved · executing':d.paycheck?'Plan ready':'Ready';$('dexxPlanText').textContent=recommendation(d);const total=d.paycheck||d.available||1;[['allocBills',d.payNow],['allocReserve',d.reserve],['allocSavings',d.savings],['allocDebt',d.debtPayment],['allocFund',d.setAside],['allocSpend',d.safeToSpend]].forEach(([id,val])=>$(id).style.width=`${Math.max(0,val/total*100)}%`);allocationRows(d);renderBillCoverage(d);$('customSavings').value=data.customSavings??'';$('customDebt').value=data.customDebt??'';$('unexpectedFund').value=data.unexpectedFund||'';const ex=experiment(c);$('experimentTitle').textContent=ex.title;$('experimentText').textContent=ex.text;$('experimentBar').style.width=`${ex.progress}%`;$('experimentProgress').textContent=`${ex.progress}% complete`;renderPlanMainIncomes(c);renderHistory()}}
+/* Task 6a (v4.5.0): bottom menu is Home / Plan / Money / More. Active
+   highlighting follows the nav group, not the raw view id: Payday (budget)
+   lights Plan, Debt (credit) / Savings / the Money hub light Money,
+   Home and Business light the first button (Business mode relabels it),
+   and every other screen (Profile, Spending, Reports, Calendar, Start
+   Here, Dexx, More itself) lights More. data-nav is stable even though
+   Business mode rewrites the first button's data-go/label. */
+function show(id){/* Task 6b: the old grid on More is gone (bottom menu + More rows replace it); any old link or call targeting it lands on More. */if(['quick','quick-actions','quickactions','actions'].includes(id))id='more';document.body.dataset.view=id;document.body.classList.remove('front-door-active');document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));const navKey={laboratory:'home',business:'home',budget:'plan',money:'money',credit:'money',savings:'money'}[id]||'more';document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===navKey));history.replaceState(null,'','#'+id);scrollTo({top:0,behavior:'smooth'})}
 document.addEventListener('click',e=>{const go=e.target.closest('[data-go]');if(document.body.classList.contains('front-door-active'))return;if(go){e.preventDefault();show(go.dataset.go);const target=go.dataset.journeyScroll;if(target)setTimeout(()=>{const el=target==='execution'?$('paydayExecutionMode'):target==='next'?document.querySelector('.next-paycheck-launchpad'):target==='check'?$('budgetForm'):target==='incomes'?$('incomeCycleCard'):document.querySelector('.paycheck-planner');rbReveal(el);el?.scrollIntoView({behavior:'smooth',block:'start'});if(target==='check')$('paycheck')?.focus()},120)}const q=e.target.closest('[data-question]');if(q){const c=calc(),answers={score:`Your score is ${c.score}. Cover immediate bills, protect ${money(c.savings)} in savings, and stay within ${money(c.safeToSpend)}.`,spending:`Your safe-to-spend amount is ${money(c.safeToSpend)} through ${dateText(c.nextPay,{month:'short',day:'numeric'})}.`,challenge:experiment(c).text,saving:`I recommend ${money(c.savings)} this payday${c.savingsGoalTarget?` toward ${c.savingsGoalTarget.name}`:''}. Increase it only after immediate and upcoming bills are protected.`};dexxAsk(q.firstChild.textContent.trim(),answers[q.dataset.question])}});
 document.addEventListener('click',e=>{
   const command=e.target.closest('[data-command]');
@@ -3625,7 +3672,7 @@ document.addEventListener('click',e=>{
     data.setup={...DEFAULTS.setup,...(data.setup||{}),skipped:{...DEFAULTS.setup.skipped,...(data.setup?.skipped||{}),[area]:true}};
     setRecoveryContext(`Guided setup: skip ${area}`,`${area} setup skipped for now. It can be added later.`,'change');
     save();
-    if($('setupFinalStatus'))$('setupFinalStatus').textContent=`${area[0].toUpperCase()+area.slice(1)} skipped for now. Dexx will keep recommending it until real information is added.`;
+    if($('setupFinalStatus'))$('setupFinalStatus').textContent=`${area[0].toUpperCase()+area.slice(1)} skipped for now. You can add it later — it won't block your Lab.`;
     return;
   }
   if(e.target.closest('#setupEnterLab')){
@@ -3694,7 +3741,7 @@ document.addEventListener('click',e=>{
 normalizeApprovedPlanFunding();
 const initial=location.hash.slice(1);
 const firstRun=!data.setup||!data.setup.currentMoneyConfirmed;
-if(firstRun){openFrontDoor()}else{show(['laboratory','budget','profile','credit','savings','expense','reports','calendar','more','start','dexx','business'].includes(initial)?initial:'laboratory')}
+if(firstRun){openFrontDoor()}else{show(['laboratory','budget','profile','money','credit','savings','expense','reports','calendar','more','start','dexx','business','quick','quick-actions','quickactions','actions'].includes(initial)?initial:'laboratory')}
 applyAppearance();render();initializePersistentMemory();
 
 $('calendarPrev')?.addEventListener('click',()=>{const base=calendarCursor||new Date();calendarCursor=new Date(base.getFullYear(),base.getMonth()-1,1,12);renderCalendar(calc())});
@@ -3716,7 +3763,7 @@ function renderJourneyBar(c){
 {const jb=$('journeyBarAction');if(jb)jb.addEventListener('click',()=>{const a=$('moneyJourneyAction');if(a&&!a.disabled)a.click()});}
 {const card=document.querySelector('.rb-next-step');if(card)card.addEventListener('click',function(e){if(e.target.closest('button'))return;const a=$('moneyJourneyAction');if(a&&!a.disabled)a.click();});}
 
-/* ───────────── Quick actions drawer (hamburger menu) ───────────── */
+/* ───────────── Menu drawer (hamburger) ───────────── */
 (function(){
   const drawer=document.getElementById('quickDrawer');if(!drawer)return;
   function openDrawer(){drawer.hidden=false;document.body.style.overflow='hidden';}
@@ -3842,11 +3889,52 @@ function openSlDaySheet(key){
 }
 document.addEventListener('click',function(e){
   var row=e.target.closest?e.target.closest('[data-sl-topic]'):null;
-  if(row){openSlSheet(row.getAttribute('data-sl-topic'));return;}
+  if(row){
+    /* Task 6b: More rows open in ONE tap. A topic with a screen (go), an
+       action (fn, e.g. camera), or the Business Lab mode switch acts
+       immediately — no describe-then-open sheet. Only informational
+       topics with no screen of their own (reminders, account, appearance,
+       restore, how, checklist, labdetails) open their sheet, in one tap. */
+    var topic=row.getAttribute('data-sl-topic'),t=slSheetData[topic];
+    if(t&&t.go){show(t.go);return;}
+    if(t&&t.fn){t.fn();return;}
+    if(topic==='business'&&typeof flxSetMode==='function'){flxSetMode('business');return;}
+    openSlSheet(topic);return;
+  }
   var ap=e.target.closest?e.target.closest('[data-appearance]'):null;
   if(ap){setAppearance(ap.getAttribute('data-appearance'));return;}
   var day=e.target.closest?e.target.closest('[data-sl-day]'):null;
   if(day){openSlDaySheet(day.getAttribute('data-sl-day'));return;}
   if(e.target.closest&&e.target.closest('[data-sl-close]')){closeSlSheet();return;}
   if(e.target&&e.target.id==='slSheet'){closeSlSheet();}
+});
+
+/* Task 5 (v4.5.0): "?" help buttons — one shared pop-up sheet showing the
+   full helper text behind each card's short help line. Delegated, so it
+   also covers help buttons rendered later (e.g. lab-next.js income cycle)
+   and inside More sheets. Close via ✕, tap outside, or Esc. */
+var helpSheetReturnFocus=null;
+function openHelpSheet(btn){
+  var sheet=$('helpSheet');if(!sheet||!btn)return;
+  var title=$('helpSheetTitle'),text=$('helpSheetText');
+  if(title)title.textContent=btn.getAttribute('data-help-title')||'About this';
+  if(text)text.textContent=btn.getAttribute('data-help-text')||'';
+  helpSheetReturnFocus=btn;
+  sheet.hidden=false;
+  var close=sheet.querySelector('[data-help-close]');
+  if(close&&close.focus)close.focus();
+}
+function closeHelpSheet(){
+  var sheet=$('helpSheet');if(sheet)sheet.hidden=true;
+  if(helpSheetReturnFocus&&helpSheetReturnFocus.focus)helpSheetReturnFocus.focus();
+  helpSheetReturnFocus=null;
+}
+document.addEventListener('click',function(e){
+  var btn=e.target&&e.target.closest?e.target.closest('.help-btn'):null;
+  if(btn){openHelpSheet(btn);return;}
+  if(e.target&&e.target.closest&&e.target.closest('[data-help-close]')){closeHelpSheet();return;}
+  if(e.target&&e.target.id==='helpSheet'){closeHelpSheet();}
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){var sheet=$('helpSheet');if(sheet&&!sheet.hidden)closeHelpSheet();}
 });
