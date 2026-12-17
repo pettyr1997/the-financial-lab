@@ -1886,3 +1886,12 @@ html[data-theme] .plan-summary-grid span,html[data-theme] .reserve-intel span,ht
 .home-grow-row small{color:var(--muted);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 .home-grow-row i{color:var(--muted);font-style:normal;font-size:20px}
 @media(max-width:390px){.home-loop-body{padding-left:2px}.home-loop-head-main strong{font-size:15px}}
+
+/* Task 12 (v4.9.0): advanced parts hidden until first plan approved;
+   Business Lab entry hidden only for a fresh personal user (see app.js
+   renderSimpleVisibility). Empty-state card: one sentence, one button. */
+body.pre-first-plan [data-advanced]{display:none!important}
+body.hide-business-entry [data-business-entry]{display:none!important}
+.empty-state-card{display:grid;gap:14px}
+.empty-state-copy{margin:0;color:var(--text);font-size:16px;line-height:1.5}
+.empty-state-card[hidden],[data-hide-when-empty][hidden]{display:none!important}

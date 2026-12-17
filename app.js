@@ -3336,7 +3336,63 @@ function render(){reconcileExecutionState();const c=calc(),hour=new Date().getHo
      adjust-amount values, experiment, other paychecks, and history still
      render. allocationRows() stays called and no-ops on its missing
      allocationList host. Money math unchanged. */
-  if($('planStatus')){const d=commandCenterPlan(c);$('planStatus').textContent=d.shortfall?'Needs attention':data.approvedPlan?'Approved · live':d.paycheck?'Plan ready':'Ready';$('dexxPlanText').textContent=recommendation(d);const total=d.paycheck||d.available||1;[['allocBills',d.payNow],['allocReserve',d.reserve],['allocSavings',d.savings],['allocDebt',d.debtPayment],['allocFund',d.setAside],['allocSpend',d.safeToSpend]].forEach(([id,val])=>$(id).style.width=`${Math.max(0,val/total*100)}%`);allocationRows(d);renderBillCoverage(d);$('customSavings').value=data.customSavings??'';$('customDebt').value=data.customDebt??'';$('unexpectedFund').value=data.unexpectedFund||'';const ex=experiment(c);$('experimentTitle').textContent=ex.title;$('experimentText').textContent=ex.text;$('experimentBar').style.width=`${ex.progress}%`;$('experimentProgress').textContent=`${ex.progress}% complete`;renderPlanMainIncomes(c);renderHistory()}}
+  if($('planStatus')){const d=commandCenterPlan(c);$('planStatus').textContent=d.shortfall?'Needs attention':data.approvedPlan?'Approved · live':d.paycheck?'Plan ready':'Ready';$('dexxPlanText').textContent=recommendation(d);const total=d.paycheck||d.available||1;[['allocBills',d.payNow],['allocReserve',d.reserve],['allocSavings',d.savings],['allocDebt',d.debtPayment],['allocFund',d.setAside],['allocSpend',d.safeToSpend]].forEach(([id,val])=>$(id).style.width=`${Math.max(0,val/total*100)}%`);allocationRows(d);renderBillCoverage(d);$('customSavings').value=data.customSavings??'';$('customDebt').value=data.customDebt??'';$('unexpectedFund').value=data.unexpectedFund||'';const ex=experiment(c);$('experimentTitle').textContent=ex.title;$('experimentText').textContent=ex.text;$('experimentBar').style.width=`${ex.progress}%`;$('experimentProgress').textContent=`${ex.progress}% complete`;renderPlanMainIncomes(c);renderHistory()}renderSimpleVisibility(c)}
+/* Task 12 (v4.9.0): hide advanced parts until the first plan is approved,
+   and one-card empty states. Display only — no data is deleted, everything
+   returns after the first approval, and a user with an approved plan (now
+   or in history) sees no change. Home step 2 keeps its plan numbers and
+   Grow my money stays folded-visible (Task 8 decisions). Business Lab
+   exception: entry points hide only for a fresh personal user — anyone in
+   Business mode, with a business name saved, or with any business records
+   keeps Business Lab reachable. */
+function hasApprovedFirstPlan(){
+  if(data.approvedPlan)return true;
+  const history=Array.isArray(data.paycheckHistory)?data.paycheckHistory:[];
+  return history.some(h=>h&&!h.late&&h.approvedAt);
+}
+function hasBusinessUse(){
+  const b=data.business||{};
+  if(b.mode==='business')return true;
+  if(b.name&&String(b.name).trim())return true;
+  return ['invoices','expenses','mileage','contractors','contractorPayments','draws','reminders']
+    .some(k=>Array.isArray(b[k])&&b[k].length>0);
+}
+function renderSimpleVisibility(c){
+  const firstPlanDone=hasApprovedFirstPlan();
+  document.body.classList.toggle('pre-first-plan',!firstPlanDone);
+  document.body.classList.toggle('hide-business-entry',!firstPlanDone&&!hasBusinessUse());
+  const catchup=$('paydayCatchup');
+  const planEmpty=!(Number(data.paycheck)>0)&&!data.approvedPlan&&(!catchup||catchup.hidden);
+  const noGoals=savingsGoalDefinitions().length===0;
+  const fundLeft=Number(commandCenterPlan(c).fundRemaining)||0;
+  const empty={
+    'plan':planEmpty,
+    'debt':debtDefinitions().length===0,
+    'savings':noGoals,
+    'savings-fund':noGoals&&fundLeft<=0,
+    'spending':!data.approvedPlan&&!(Array.isArray(data.expenseRecords)&&data.expenseRecords.length),
+    'reports':!(Number(data.paycheck)>0)&&!data.approvedPlan,
+    'calendar':billDefinitions().length===0&&!data.payDate&&!data.nextPayday&&!data.approvedPlan
+  };
+  document.querySelectorAll('[data-hide-when-empty]').forEach(el=>{
+    el.hidden=!!empty[el.dataset.hideWhenEmpty];
+  });
+  const cards={emptyPlan:'plan',emptyDebt:'debt',emptySavings:'savings',emptySpending:'spending',emptyReports:'reports',emptyCalendar:'calendar'};
+  Object.entries(cards).forEach(([id,key])=>{const el=$(id);if(el)el.hidden=!empty[key]});
+  const billCount=$('billManagerProgress');
+  if(billCount)billCount.hidden=billDefinitions().length===0;
+  const upcomingCount=$('calendarUpcomingCount');
+  if(upcomingCount)upcomingCount.hidden=/^0\b/.test(upcomingCount.textContent.trim());
+}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-empty-focus]');
+  if(!btn)return;
+  const el=$(btn.dataset.emptyFocus);
+  if(!el)return;
+  rbReveal(el);
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+  el.focus({preventScroll:true});
+});
 /* Task 6a (v4.5.0): bottom menu is Home / Plan / Money / More. Active
    highlighting follows the nav group, not the raw view id: Payday (budget)
    lights Plan, Debt (credit) / Savings / the Money hub light Money,
