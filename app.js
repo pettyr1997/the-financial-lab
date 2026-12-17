@@ -556,14 +556,14 @@ function renderTrends(c){
   if(!$('trendSpending'))return;
   const hist=approvedHistory();
 
+  /* Task 13: no placeholder cards — insights & trends only show once
+     two approved plans exist to compare. */
+  if($('reportInsightsCard'))$('reportInsightsCard').hidden=hist.length<2;
   if(hist.length<2){
-    $('trendWindowLabel').textContent='Need 2 plans';
-    ['trendSpending','trendSavings','trendSafe','trendProtected'].forEach(id=>$(id).textContent='—');
-    $('trendSpendingDetail').textContent='Approve another payday plan to compare.';
-    $('trendSavingsDetail').textContent='Approve another payday plan to compare.';
-    $('trendSafeDetail').textContent='Approve another payday plan to compare.';
-    $('trendProtectedDetail').textContent='Approve another payday plan to compare.';
-    $('trendInsight').textContent='Once you approve at least two payday plans, Dexx will compare them and explain what changed.';
+    $('trendWindowLabel').textContent='';
+    ['trendSpending','trendSavings','trendSafe','trendProtected'].forEach(id=>$(id).textContent='');
+    ['trendSpendingDetail','trendSavingsDetail','trendSafeDetail','trendProtectedDetail'].forEach(id=>$(id).textContent='');
+    $('trendInsight').textContent='';
   }else{
     const current=hist[hist.length-1],previous=hist[hist.length-2];
     $('trendWindowLabel').textContent='Last 2 approved plans';
@@ -1568,6 +1568,8 @@ function renderCalendar(c){
   events.slice(0,18).forEach(e=>{const row=document.createElement('article');row.className=`calendar-event ${e.type}${e.tag==='NEXT STEP'?' journey-gate-event':''}${e.tag==='PROTECTED'?' protected-event':''}`;row.innerHTML=`<div><strong>${dateText(e.date,{weekday:'short',month:'short',day:'numeric'})}${e.tag?` <em>${e.tag}</em>`:''}</strong><span>${escapeHTML(e.label)}</span><small>${escapeHTML(e.detail)}</small></div><b>${e.type==='payday'?(e.amount?`+${money(e.amount)}`:'Payday'):money(e.amount)}</b>`;upcoming.append(row)})
 }
 
+/* Task 13: Reports "Show more" fold — session only, default folded. */
+let reportsMoreOpen=false;
 function renderReports(c){
   if(!$('reportPaycheck'))return;
 
@@ -1604,13 +1606,14 @@ function renderReports(c){
     row.innerHTML=`<span class="${cls}"></span><b>${name}</b><strong>${money(value)}</strong>`;
     legend.append(row);
   });
-  if(!chart.children.length)chart.innerHTML='<em class="empty-copy">Build a payday plan to see where your paycheck goes.</em>';
+  if($('reportWhereCard'))$('reportWhereCard').hidden=allocationTotal<=0;
 
   const categories=reportCategoryTotals(expenses);
   $('reportExpenseCount').textContent=`${expenses.length} expense${expenses.length===1?'':'s'}`;
   const bars=$('categoryBars');bars.replaceChildren();
+  if($('reportCategoryCard'))$('reportCategoryCard').hidden=!categories.length;
   if(!categories.length){
-    bars.innerHTML='<div class="empty-copy">No spending recorded for this paycheck.</div>';
+    bars.replaceChildren();
   }else{
     const max=categories[0][1]||1;
     categories.forEach(([key,value])=>{
@@ -1621,16 +1624,18 @@ function renderReports(c){
     });
   }
 
-  $('scoreProtection').textContent=!c.paycheck?'—':(c.shortfall===0?'GOOD':'WATCH');
-  $('scoreSavings').textContent=!c.paycheck?'—':(c.savings>0?'GOOD':'WATCH');
-  $('scoreDebt').textContent=!debtDefinitions().length?'N/A':(c.debtPayment>0?'GOOD':'WATCH');
-  $('scoreSpending').textContent=!c.paycheck?'—':(c.overspent>0?'WATCH':'GOOD');
+  if($('reportScorecardCard'))$('reportScorecardCard').hidden=!c.paycheck;
+  $('scoreProtection').textContent=!c.paycheck?'':(c.shortfall===0?'GOOD':'WATCH');
+  $('scoreSavings').textContent=!c.paycheck?'':(c.savings>0?'GOOD':'WATCH');
+  $('scoreDebt').textContent=!debtDefinitions().length?'NO DEBT':(c.debtPayment>0?'GOOD':'WATCH');
+  $('scoreSpending').textContent=!c.paycheck?'':(c.overspent>0?'WATCH':'GOOD');
 
   const history=[...approvedHistory()].reverse();
   $('reportHistoryCount').textContent=`${history.length} plan${history.length===1?'':'s'}`;
   const historyHost=$('reportHistory');historyHost.replaceChildren();
+  if($('reportHistoryCard'))$('reportHistoryCard').hidden=!history.length;
   if(!history.length){
-    historyHost.innerHTML='<div class="empty-copy">Approve payday plans to build your history.</div>';
+    historyHost.replaceChildren();
   }else{
     history.slice(0,12).forEach(h=>{
       const row=document.createElement('article');
@@ -1646,8 +1651,25 @@ function renderReports(c){
   $('reportSavings').textContent=money(goals.reduce((s,x)=>s+Number(x.saved||0),0));
   $('reportGoalCount').textContent=String(goals.length);
   $('reportDebtCount').textContent=String(debts.length);
+  if($('reportBigPictureCard'))$('reportBigPictureCard').hidden=!debts.length&&!goals.length;
   renderTrends(c);
+  /* Task 13: one "Show more" tap reveals scorecard, insights, trends,
+     history (and category + big picture). The button only shows when
+     the fold actually has a card in it. */
+  const fold=$('reportsMoreFold'),moreBtn=$('reportsShowMore');
+  if(fold&&moreBtn){
+    const foldHasCard=[...fold.querySelectorAll('.card')].some(card=>!card.hidden);
+    moreBtn.hidden=!foldHasCard;
+    fold.hidden=!reportsMoreOpen||!foldHasCard;
+    moreBtn.textContent=reportsMoreOpen?'Show less':'Show more';
+    moreBtn.setAttribute('aria-expanded',String(reportsMoreOpen&&foldHasCard));
+  }
 }
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#reportsShowMore'))return;
+  reportsMoreOpen=!reportsMoreOpen;
+  render();
+});
 
 function renderExpenseManager(c){
   const fundRow=$('expenseFundRow');if(fundRow){fundRow.hidden=!(c.setAside>0);if(fundRow.hidden&&$('expenseFundToggle'))$('expenseFundToggle').checked=false;}

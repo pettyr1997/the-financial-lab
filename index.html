@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=4.9.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.6.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="4.9.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=5.0.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.6.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="5.0.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
 <body class="front-door-active">
 <div class="front-door" id="frontDoor">
   <div class="front-door-glow"></div>
@@ -385,7 +385,6 @@
 
   <section class="card reports-hero" data-hide-when-empty="reports">
     <div class="section-head"><span>YOUR MONEY</span><b id="reportCycleLabel">Current paycheck</b></div>
-    <p class="manager-copy help-line">Your money, in one clear report. <button type="button" class="help-btn" aria-label="More about reports" data-help-title="reports" data-help-text="Dexx turns your paycheck plan, protected money, expenses, savings, and debt into a clear report you can actually use.">?</button></p>
     <div class="report-kpis">
       <div><span>PAYCHECK</span><strong id="reportPaycheck">$0.00</strong></div>
       <div><span>PROTECTED</span><strong id="reportProtected">$0.00</strong></div>
@@ -395,56 +394,58 @@
     <div class="dexx-report-note"><span>DEXX REPORT</span><p id="reportObservation">Build a payday plan to unlock your report.</p></div>
   </section>
 
-  <section class="card" data-advanced="reports">
+  <section class="card" id="reportWhereCard" data-advanced="reports">
     <div class="section-head"><span>WHERE THIS PAYCHECK WENT</span><b id="reportAllocationTotal">$0.00</b></div>
     <div class="allocation-chart" id="allocationChart"></div>
     <div class="report-legend" id="allocationLegend"></div>
   </section>
 
-  <section class="card" data-advanced="reports">
+  <button class="reports-show-more" id="reportsShowMore" type="button" data-advanced="reports" aria-expanded="false" aria-controls="reportsMoreFold" hidden>Show more</button>
+  <div class="reports-more-fold" id="reportsMoreFold" hidden>
+  <section class="card" id="reportCategoryCard" data-advanced="reports">
     <div class="section-head"><span>SPENDING BY CATEGORY</span><b id="reportExpenseCount">0 expenses</b></div>
     <div class="category-bars" id="categoryBars"></div>
   </section>
 
-  <section class="card" data-advanced="reports">
+  <section class="card" id="reportScorecardCard" data-advanced="reports">
     <div class="section-head"><span>PAYCHECK SCORECARD</span><b>This paycheck</b></div>
     <div class="scorecard-grid">
-      <div><span>BILLS + LATER BILLS</span><strong id="scoreProtection">—</strong><small>Required money protected</small></div>
-      <div><span>SAVINGS</span><strong id="scoreSavings">—</strong><small>Savings moved forward</small></div>
-      <div><span>DEBT</span><strong id="scoreDebt">—</strong><small>Debt progress this paycheck</small></div>
-      <div><span>SPENDING</span><strong id="scoreSpending">—</strong><small>Stayed inside safe to spend</small></div>
+      <div><span>BILLS + LATER BILLS</span><strong id="scoreProtection"></strong><small>Required money protected</small></div>
+      <div><span>SAVINGS</span><strong id="scoreSavings"></strong><small>Savings moved forward</small></div>
+      <div><span>DEBT</span><strong id="scoreDebt"></strong><small>Debt progress this paycheck</small></div>
+      <div><span>SPENDING</span><strong id="scoreSpending"></strong><small>Stayed inside safe to spend</small></div>
     </div>
   </section>
 
-  <section class="card insights-card" data-advanced="insights">
-    <div class="section-head"><span>DEXX INSIGHTS & TRENDS</span><b id="trendWindowLabel">Need 2 plans</b></div>
+  <section class="card insights-card" id="reportInsightsCard" data-advanced="insights">
+    <div class="section-head"><span>DEXX INSIGHTS & TRENDS</span><b id="trendWindowLabel"></b></div>
 
     <div class="trend-grid">
       <div>
         <span>SPENDING TREND</span>
-        <strong id="trendSpending">—</strong>
-        <small id="trendSpendingDetail">Approve another payday plan to compare.</small>
+        <strong id="trendSpending"></strong>
+        <small id="trendSpendingDetail"></small>
       </div>
       <div>
         <span>SAVINGS TREND</span>
-        <strong id="trendSavings">—</strong>
-        <small id="trendSavingsDetail">Approve another payday plan to compare.</small>
+        <strong id="trendSavings"></strong>
+        <small id="trendSavingsDetail"></small>
       </div>
       <div>
         <span>SAFE TO SPEND</span>
-        <strong id="trendSafe">—</strong>
-        <small id="trendSafeDetail">Approve another payday plan to compare.</small>
+        <strong id="trendSafe"></strong>
+        <small id="trendSafeDetail"></small>
       </div>
       <div>
         <span>PROTECTED MONEY</span>
-        <strong id="trendProtected">—</strong>
-        <small id="trendProtectedDetail">Approve another payday plan to compare.</small>
+        <strong id="trendProtected"></strong>
+        <small id="trendProtectedDetail"></small>
       </div>
     </div>
 
     <div class="dexx-trend-note">
       <span>DEXX INSIGHT</span>
-      <p id="trendInsight">Once you approve at least two payday plans, Dexx will compare them and explain what changed.</p><small class="history-memory-note help-line">Older reports stay historically accurate. <button type="button" class="help-btn" aria-label="More about report history" data-help-title="report history" data-help-text="Dexx uses saved paycheck history so older and newer reports stay historically accurate.">?</button></small>
+      <p id="trendInsight"></p><small class="history-memory-note help-line">Older reports stay historically accurate. <button type="button" class="help-btn" aria-label="More about report history" data-help-title="report history" data-help-text="Dexx uses saved paycheck history so older and newer reports stay historically accurate.">?</button></small>
     </div>
 
     <div class="trend-list-wrap">
@@ -454,10 +455,22 @@
   </section>
 
 
-  <section class="card" data-advanced="reports">
+  <section class="card" id="reportHistoryCard" data-advanced="reports">
     <div class="section-head"><span>PAYCHECK HISTORY</span><b id="reportHistoryCount">0 plans</b></div>
     <div class="report-history" id="reportHistory"></div>
   </section>
+
+
+  <section class="card" id="reportBigPictureCard" data-advanced="reports">
+    <div class="section-head"><span>BIG PICTURE</span><b>Live totals</b></div>
+    <div class="big-picture-grid">
+      <div><span>TOTAL OUTSTANDING BALANCE</span><strong id="reportDebt">$0.00</strong></div>
+      <div><span>TOTAL SAVED</span><strong id="reportSavings">$0.00</strong></div>
+      <div><span>SAVINGS GOALS</span><strong id="reportGoalCount">0</strong></div>
+      <div><span>DEBT ACCOUNTS</span><strong id="reportDebtCount">0</strong></div>
+    </div>
+  </section>
+  </div>
 
   <section class="card forecast-launch-card" data-advanced="forecast">
     <div class="section-head"><span>WHAT'S COMING</span><b>30-day look ahead</b></div>
@@ -467,16 +480,6 @@
       <div><span>PAYCHECKS · NEXT 30 DAYS</span><strong id="reportForecastIncome">0/3 CONFIRMED</strong></div>
     </div>
     <button class="primary" data-go="calendar" type="button">OPEN BILL CALENDAR</button>
-  </section>
-
-  <section class="card" data-advanced="reports">
-    <div class="section-head"><span>BIG PICTURE</span><b>Live totals</b></div>
-    <div class="big-picture-grid">
-      <div><span>TOTAL OUTSTANDING BALANCE</span><strong id="reportDebt">$0.00</strong></div>
-      <div><span>TOTAL SAVED</span><strong id="reportSavings">$0.00</strong></div>
-      <div><span>SAVINGS GOALS</span><strong id="reportGoalCount">0</strong></div>
-      <div><span>DEBT ACCOUNTS</span><strong id="reportDebtCount">0</strong></div>
-    </div>
   </section>
 </section>
 
@@ -940,7 +943,7 @@
 <div class="journey-bar" id="journeyBar"><div class="jb-text"><span id="journeyBarStep">NEXT STEP</span><strong id="journeyBarTitle"></strong></div><button id="journeyBarAction" type="button">OPEN</button></div>
 <button class="dexx-fab" id="dexxFab" type="button" data-go="dexx" aria-label="Ask Dexx"><img src="dexx-character-clean.jpg" alt=""></button>
 <nav class="bottom-nav" aria-label="Main"><button class="active" data-go="laboratory" data-nav="home"><b>⚗</b><span>Home</span></button><button data-go="budget" data-nav="plan"><b>▣</b><span>Plan</span></button><button data-go="money" data-nav="money"><b>$</b><span>Money</span></button><button data-go="more" data-nav="more"><b>•••</b><span>More</span></button></nav>
-</div><script src="app.js?v=4.9.0"></script><script src="lab-next.js?v=4.8.0"></script><script src="lab-pro.js?v=4.8.0"></script><script src="lab-plus.js?v=4.8.0"></script><script src="lab-first-run.js?v=4.8.0"></script>
+</div><script src="app.js?v=5.0.0"></script><script src="lab-next.js?v=4.8.0"></script><script src="lab-pro.js?v=4.8.0"></script><script src="lab-plus.js?v=4.8.0"></script><script src="lab-first-run.js?v=4.8.0"></script>
 <script>
 (function(){
   function wireBuildButton(){

@@ -1895,3 +1895,10 @@ body.hide-business-entry [data-business-entry]{display:none!important}
 .empty-state-card{display:grid;gap:14px}
 .empty-state-copy{margin:0;color:var(--text);font-size:16px;line-height:1.5}
 .empty-state-card[hidden],[data-hide-when-empty][hidden]{display:none!important}
+
+/* Task 13 (v5.0.0): Reports one simple screen — top row, Dexx line,
+   one chart, then a single "Show more" fold. */
+.reports-show-more{display:block;width:100%;min-height:52px;margin-bottom:12px;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);color:var(--text);font:inherit;font-weight:800;cursor:pointer}
+.reports-show-more[hidden]{display:none}
+.reports-more-fold[hidden]{display:none}
+#reportWhereCard[hidden],#reportCategoryCard[hidden],#reportScorecardCard[hidden],#reportInsightsCard[hidden],#reportHistoryCard[hidden],#reportBigPictureCard[hidden]{display:none}
