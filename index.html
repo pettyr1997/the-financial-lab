@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=5.0.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.6.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="5.0.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=5.1.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.6.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="5.1.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
 <body class="front-door-active">
 <div class="front-door" id="frontDoor">
   <div class="front-door-glow"></div>
@@ -49,7 +49,7 @@
 </div>
 <div class="app-shell" id="appShell">
 <header class="topbar"><button aria-label="Open menu" class="icon-button" id="menuBtn">☰</button><img alt="Financial Lab powered by Dexx" class="brand-logo" onerror="this.onerror=null;this.src='icon.svg'" src="logo-lockup.png"/><button aria-label="Notifications" class="icon-button" id="notifyBtn" type="button">🔔<i class="notify-dot"></i></button></header>
-<div id="quickDrawer" hidden><div class="quick-drawer-backdrop" data-quick-close></div><aside class="quick-drawer-panel" aria-label="Menu"><div class="quick-drawer-head"><h2>Menu.</h2><button type="button" class="icon-button" data-quick-close aria-label="Close menu">×</button></div><div class="quick-list"><button data-action="expense"><i>＋</i><span>Add Spending</span></button><button data-action="income"><i><b>＋</b></i><span>Enter Paycheck</span></button><button data-go="budget"><i>▦</i><span>Plan</span></button><button data-go="reports"><i>▥</i><span>Reports</span></button><button data-go="calendar"><i>▣</i><span>Bill Calendar</span></button><button data-go="dexx"><i>☵</i><span>Ask Dexx</span></button><button type="button" onclick="document.getElementById('dexxPhotoInput').click()"><i>◉</i><span>Snap Paperwork</span></button><button type="button" data-lab-mode="business" data-business-entry><i>▲</i><span>Business Lab</span></button><button data-go="profile"><i>◎</i><span>Your details</span></button><button data-go="start"><i>?</i><span>Start Here</span></button><button id="drawerFrontDoorBtn"><i>⌂</i><span>Front Door</span></button></div></aside></div>
+<div id="quickDrawer" hidden><div class="quick-drawer-backdrop" data-quick-close></div><aside class="quick-drawer-panel" aria-label="Menu"><div class="quick-drawer-head"><h2>Menu.</h2><button type="button" class="icon-button" data-quick-close aria-label="Close menu">×</button></div><div class="quick-list"><button data-action="expense"><i>＋</i><span>Add Spending</span></button><button data-action="income"><i><b>＋</b></i><span>Enter Paycheck</span></button><button data-go="budget"><i>▦</i><span>Plan</span></button><button data-go="reports"><i>▥</i><span>Reports</span></button><button data-go="calendar"><i>▣</i><span>Calendar</span></button><button data-go="dexx"><i>☵</i><span>Ask Dexx</span></button><button type="button" onclick="document.getElementById('dexxPhotoInput').click()"><i>◉</i><span>Snap Paperwork</span></button><button type="button" data-lab-mode="business" data-business-entry><i>▲</i><span>Business Lab</span></button><button data-go="profile"><i>◎</i><span>Your details</span></button><button data-go="start"><i>?</i><span>Start Here</span></button><button id="drawerFrontDoorBtn"><i>⌂</i><span>Front Door</span></button></div></aside></div>
 <main>
 <section class="view active" id="laboratory">
 <div class="hero"><div><p class="eyebrow" id="greeting">GOOD MORNING, ROB 👋</p><h1>Home.</h1></div><img alt="" aria-hidden="true" class="dexx-hero-image" onerror="this.onerror=null;this.style.display='none'" src="dexx-character-clean.jpg"/></div>
@@ -211,7 +211,7 @@
     <button type="button" data-command="enter-check">ENTER PAYCHECK</button>
     <button type="button" class="command-primary" id="commandPlanAction" data-command="plan">BUILD MY PLAN</button>
     <button type="button" data-go="expense">ADD SPENDING</button>
-    <button type="button" data-go="calendar">BILL CALENDAR</button>
+    <button type="button" data-go="calendar">CALENDAR</button>
   </div>
 <section class="card paycheck-planner">
 <div class="section-head"><span>PAYDAY PLAN</span><b id="planStatus">Ready</b></div>
@@ -479,65 +479,26 @@
       <div><span>NEXT 30-DAY BILLS</span><strong id="reportForecastBills">$0.00</strong></div>
       <div><span>PAYCHECKS · NEXT 30 DAYS</span><strong id="reportForecastIncome">0/3 CONFIRMED</strong></div>
     </div>
-    <button class="primary" data-go="calendar" type="button">OPEN BILL CALENDAR</button>
+    <button class="primary" data-go="calendar" type="button">OPEN CALENDAR</button>
   </section>
 </section>
 
 <section class="view" id="calendar">
-  <div class="page-title"><p>CALENDAR</p><h1>See what’s coming.</h1></div>
+  <div class="page-title"><p>CALENDAR</p><h1>Bills and paydays.</h1></div>
 <section class="card empty-state-card" id="emptyCalendar" hidden><p class="empty-state-copy">No bills or paydays on the calendar yet. Add a bill and Dexx will put it on the calendar.</p><button class="primary" type="button" data-go="profile">Add a bill</button></section>
 
-
-  <section class="card money-date-bridge" id="moneyDateBridge" data-advanced="forecast">
-    <div class="section-head"><span>WHAT’S COMING UP</span><b id="moneyDateBridgeStatus">Loading your numbers</b></div>
-    <h2 id="moneyDateBridgeTitle">Your next money date, connected to the plan.</h2>
-    <p class="manager-copy help-line" id="moneyDateBridgeCopy">Your next money date, tied to your plan. <button type="button" class="help-btn" aria-label="More about what’s coming up" data-help-title="what’s coming up" data-help-text="Dexx connects the calendar to the step that is currently controlling your paycheck.">?</button></p>
-    <div class="money-date-bridge-grid">
-      <article><span>NEXT STEP</span><strong id="moneyDateGate"></strong><small id="moneyDateGateNote">Finding the next step</small></article>
-      <article><span>NEXT BILL</span><strong id="moneyDateNextBill"></strong><small id="moneyDateNextBillNote">Finding upcoming bills</small></article>
-      <article><span>NEXT PAYDAY</span><strong id="moneyDateNextPayday"></strong><small id="moneyDateNextPaydayNote">Reading your pay schedule</small></article>
-    </div>
-    <div class="money-date-impact" id="moneyDateImpact">
-      <span>WHY THIS DATE MATTERS</span>
-      <strong id="moneyDateImpactTitle">Dexx is connecting your plan.</strong>
-      <p id="moneyDateImpactText">Upcoming money dates will explain what unlocks next and which bills are driving protection.</p>
-    </div>
-    <button class="primary" data-go="laboratory" id="moneyDateJourneyButton" type="button">SEE NEXT STEP</button>
-  </section>
-
-  <section class="card forecast-hero-card" data-advanced="forecast">
-    <div class="section-head"><span>WHAT'S COMING</span><b>Planning estimate</b></div>
-    <p class="manager-copy help-line">See bill pressure before your next paycheck. <button type="button" class="help-btn" aria-label="More about what's coming" data-help-title="what's coming" data-help-text="Dexx maps recurring bills and estimated paydays ahead so you can see pressure before it reaches your next paycheck. Payday dates come from your saved schedule. Future paycheck amounts stay locked until Dexx has at least 3 confirmed real paychecks to learn from.">?</button></p>
-    <div class="forecast-kpis">
-      <div><span>BILLS · NEXT 30 DAYS</span><strong id="forecastBills30">$0.00</strong></div>
-      <div><span>PAYCHECKS · NEXT 30 DAYS</span><strong id="forecastIncome30">0/3 CONFIRMED</strong></div>
-      <div><span>EST. SAVINGS TARGET</span><strong id="forecastSavings30">WAITING</strong></div>
-      <div><span>AFTER BILLS + SAVINGS</span><strong id="forecastRoom30">WAITING</strong></div>
-    </div>
-    <div class="dexx-forecast-note"><span>WHAT'S COMING</span><p id="forecastObservation">Add recurring bills and a paycheck to see what's coming.</p></div>
-  </section>
-
-  <section class="card smart-bills-card" id="smartBillsCard" data-hide-when-empty="calendar">
-    <div class="section-head"><span>SMART BILL CALENDAR</span><b id="smartBillsStatus"></b></div>
-    <p class="manager-copy" id="smartBillsSummary">Every bill gets a clear status and a place in your paycheck plan.</p>
-    <div class="pressure-strip" id="pressureStrip" aria-label="Upcoming bill pressure per payday"></div>
-    <div id="smartBillsGroups"></div>
-  </section>
+  <p class="next-money-date" id="nextMoneyDate" data-hide-when-empty="calendar"><span>Next money date</span><strong id="nextMoneyDateText">Loading your numbers</strong></p>
 
   <section class="card bill-calendar-card" data-hide-when-empty="calendar">
     <div class="calendar-toolbar">
       <button id="calendarPrev" type="button" aria-label="Previous month">‹</button>
-      <div><span>BILL CALENDAR</span><strong id="calendarMonthLabel">Month</strong></div>
+      <div><span>CALENDAR</span><strong id="calendarMonthLabel">Month</strong></div>
       <button id="calendarNext" type="button" aria-label="Next month">›</button>
     </div>
     <div class="calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
     <div class="calendar-grid" id="billCalendarGrid"></div>
-    <div class="calendar-legend"><span><i class="bill-dot"></i>Bill due</span><span><i class="payday-dot"></i>Estimated payday</span><span><i class="paid-dot"></i>Paid</span><span><i class="gate-dot"></i>Next step</span></div>
-  </section>
-
-  <section class="card" data-hide-when-empty="calendar">
-    <div class="section-head"><span>UPCOMING MONEY DATES</span><b id="calendarUpcomingCount">0 events</b></div>
-    <div class="calendar-upcoming" id="calendarUpcoming"></div>
+    <div class="calendar-legend"><span><i class="bill-dot"></i>Bill due</span><span><i class="payday-dot"></i>Payday</span><span><i class="paid-dot"></i>Paid</span></div>
+    <div class="calendar-day-details" id="calendarDayDetails" aria-live="polite"></div>
   </section>
 </section>
 
@@ -551,7 +512,7 @@
     <button type="button" class="sl-more-row" data-sl-topic="income"><div><strong>Income</strong><span>Your paycheck and any other money coming in.</span></div><i>›</i></button>
     <button type="button" class="sl-more-row" data-sl-topic="spending"><div><strong>Spending history</strong><span>A record of money spent this paycheck.</span></div><i>›</i></button>
     <button type="button" class="sl-more-row" data-go="reports"><div><strong>Reports</strong><span>Your money, explained — trends and insights.</span></div><i>›</i></button>
-    <button type="button" class="sl-more-row" data-go="calendar"><div><strong>Bill Calendar</strong><span>Bills and paydays on a calendar.</span></div><i>›</i></button>
+    <button type="button" class="sl-more-row" data-go="calendar"><div><strong>Calendar</strong><span>Bills and paydays on a calendar.</span></div><i>›</i></button>
     <button type="button" class="sl-more-row" data-sl-topic="dexx"><div><strong>Ask Dexx</strong><span>Ask a money question — Dexx answers from your numbers.</span></div><i>›</i></button>
     <button type="button" class="sl-more-row" data-sl-topic="scan"><div><strong>Scan a bill document</strong><span>Take a photo of a bill or statement and Dexx reads it.</span></div><i>›</i></button>
     <button type="button" class="sl-more-row" data-sl-topic="reminders" data-advanced="reminders"><div><strong>Reminders</strong><span>Notifications two days before a bill is due, and a check-in on payday.</span></div><i>›</i></button>
@@ -732,7 +693,7 @@
     <div class="lab-plan-accuracy" id="labPlanAccuracy"><strong></strong><span></span></div>
     <div class="lab-briefing-actions">
       <button class="primary" data-go="budget" type="button">OPEN PLAN</button>
-      <button data-go="calendar" type="button">BILL CALENDAR</button>
+      <button data-go="calendar" type="button">CALENDAR</button>
     </div>
   </section>
 
@@ -943,7 +904,7 @@
 <div class="journey-bar" id="journeyBar"><div class="jb-text"><span id="journeyBarStep">NEXT STEP</span><strong id="journeyBarTitle"></strong></div><button id="journeyBarAction" type="button">OPEN</button></div>
 <button class="dexx-fab" id="dexxFab" type="button" data-go="dexx" aria-label="Ask Dexx"><img src="dexx-character-clean.jpg" alt=""></button>
 <nav class="bottom-nav" aria-label="Main"><button class="active" data-go="laboratory" data-nav="home"><b>⚗</b><span>Home</span></button><button data-go="budget" data-nav="plan"><b>▣</b><span>Plan</span></button><button data-go="money" data-nav="money"><b>$</b><span>Money</span></button><button data-go="more" data-nav="more"><b>•••</b><span>More</span></button></nav>
-</div><script src="app.js?v=5.0.0"></script><script src="lab-next.js?v=4.8.0"></script><script src="lab-pro.js?v=4.8.0"></script><script src="lab-plus.js?v=4.8.0"></script><script src="lab-first-run.js?v=4.8.0"></script>
+</div><script src="app.js?v=5.1.0"></script><script src="lab-next.js?v=4.8.0"></script><script src="lab-pro.js?v=4.8.0"></script><script src="lab-plus.js?v=4.8.0"></script><script src="lab-first-run.js?v=4.8.0"></script>
 <script>
 (function(){
   function wireBuildButton(){

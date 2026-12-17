@@ -1027,6 +1027,7 @@ function renderActionCenter(c){
 }
 
 let calendarCursor=null;
+let calendarSelected=null; /* Task 14: tapped date on Calendar (session only) */
 function calendarMoney(value){
   const n=Math.max(0,Number(value)||0);
   if(n>=1000000)return `$${(n/1000000).toFixed(n>=10000000?0:1).replace(/\.0$/,'')}m`;
@@ -1223,21 +1224,6 @@ function renderPaydayCatchup(){
   });
 }
 
-/* ================= Smart Bill Calendar — v4.1.20.4 =================
-   Gives every bill a clear status and a reliable place in the paycheck plan.
-   - Status per occurrence: paid | overdue | due-next | upcoming.
-   - "Must cover by next paycheck" = overdue + due before the (continuity-aware)
-     next payday. Overdue obligations carry forward as the SAME occurrence —
-     keyed parentId|occurrenceDate — so they can never duplicate.
-   - Payment confirmation is one shared toggle used by every bill list.
-   - Upcoming pressure is visible per payday before it arrives. */
-function billStatusOf(occ,todayIso,nextPayIso){
-  if(occ&&occ.paid)return 'paid';
-  const d=(occ&&(occ.occurrenceDate||occ.date))||'';
-  if(d&&d<todayIso)return 'overdue';
-  if(d&&nextPayIso&&d<=nextPayIso)return 'due-next';
-  return 'upcoming';
-}
 function toggleBillPaidOccurrence(occ){
   if(!occ)return false;
   const real=(Array.isArray(data.bills)?data.bills:[]).find(x=>x.id===(occ.parentId||occ.id));
@@ -1252,6 +1238,15 @@ function toggleBillPaidOccurrence(occ){
   setRecoveryContext(isPaid?'Bill marked unpaid':'Bill marked paid',`${occ.name||'Bill'} · ${money(occ.amount)} · due ${d?dateText(d,{month:'short',day:'numeric'}):key}.`,'bill');
   save();
   return !isPaid;
+}
+/* Task 14: smart-bill grouping kept as a data helper — Home approvals
+   still read overdue/due-next groups. The Smart Bill Calendar card is gone. */
+function billStatusOf(occ,todayIso,nextPayIso){
+  if(occ&&occ.paid)return 'paid';
+  const d=(occ&&(occ.occurrenceDate||occ.date))||'';
+  if(d&&d<todayIso)return 'overdue';
+  if(d&&nextPayIso&&d<=nextPayIso)return 'due-next';
+  return 'upcoming';
 }
 function smartBillGroups(c){
   const empty={overdue:[],dueNext:[],upcoming:[],paidRecent:[]};
@@ -1283,6 +1278,8 @@ function smartBillGroups(c){
   groups.paidRecent.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   return groups;
 }
+/* Task 14: per-payday bill-load math kept (split-paycheck suite verifies
+   second-half income against it); the pressure strip UI is gone. */
 function billPressureWindows(c,groups){
   const today=dateAtNoon(new Date());if(!today)return [];
   const horizon=new Date(today.getTime()+60*86400000);
@@ -1311,72 +1308,6 @@ function billPressureWindows(c,groups){
   });
   return windows;
 }
-function renderSmartBills(c){
-  const card=$('smartBillsCard');if(!card)return;
-  const groups=smartBillGroups(c);
-  const set=(id,value)=>{if($(id))$(id).textContent=value};
-  const defs=billDefinitions();
-  if(!defs.length){
-    set('smartBillsStatus','No bills yet');
-    set('smartBillsSummary','Add recurring bills in Your details and every bill will get a clear status and a place in your paycheck plan.');
-    const strip=$('pressureStrip');if(strip)strip.replaceChildren();
-    const host=$('smartBillsGroups');if(host)host.innerHTML='<div class="empty-copy">No recurring bills saved yet.</div>';
-    return;
-  }
-  const nextPayD=c&&c.nextPay?dateAtNoon(c.nextPay):null;
-  const nextPayLabel=nextPayD?dateText(nextPayD,{weekday:'short',month:'short',day:'numeric'}):'next payday';
-  const mustCover=[...groups.overdue,...groups.dueNext];
-  const mustTotal=mustCover.reduce((s,b)=>s+Math.max(0,Number(b.amount||0)-Number(b.alreadyProtected||0)),0);
-  const overdueTotal=groups.overdue.reduce((s,b)=>s+Number(b.amount||0),0);
-  set('smartBillsStatus',groups.overdue.length?`${groups.overdue.length} overdue`:'On track');
-  set('smartBillsSummary',mustCover.length
-    ?`${money(mustTotal)} must be covered by ${nextPayLabel} across ${mustCover.length} bill${mustCover.length===1?'':'s'}${groups.overdue.length?` (${groups.overdue.length} overdue)`:''}.`
-    :'No bills due before your next payday. Upcoming bills are listed below with their status.');
-  // Pressure strip: per-payday bill load before it arrives.
-  const strip=$('pressureStrip');
-  if(strip){
-    strip.replaceChildren();
-    billPressureWindows(c,groups).forEach(w=>{
-      const d=dateAtNoon(w.payday);
-      const el=document.createElement('div');el.className='pressure-cell';
-      const cov=w.covered===null?'':(w.covered>=0?` · ${money(w.covered)} headroom`:` · ${money(Math.abs(w.covered))} short`);
-      el.innerHTML=`<span>${d?dateText(d,{weekday:'short',month:'short',day:'numeric'}):w.payday}</span><strong>${money(w.total)}</strong><small>${w.bills.length} bill${w.bills.length===1?'':'s'}${cov}</small>`;
-      if(w.covered!==null&&w.covered<0)el.classList.add('short');
-      strip.append(el);
-    });
-  }
-  const host=$('smartBillsGroups');
-  if(host){
-    host.replaceChildren();
-    const sections=[
-      ['overdue','Overdue — carry forward into this paycheck',groups.overdue],
-      ['due-next','Due before '+nextPayLabel+' — covered by next paycheck',groups.dueNext],
-      ['upcoming','Upcoming — next 30 days',groups.upcoming],
-      ['paid','Recently paid',groups.paidRecent],
-    ];
-    sections.forEach(([key,title,items])=>{
-      if(!items.length)return;
-      const sec=document.createElement('div');sec.className=`bill-group ${key}`;
-      const total=items.reduce((s,b)=>s+Number(b.amount||0),0);
-      sec.innerHTML=`<div class="bill-group-head"><span class="bill-status-pill ${key}">${key==='due-next'?'DUE THIS PAYCHECK':key.replace('-',' ').toUpperCase()}</span><strong>${title}</strong><b>${money(total)}</b></div>`;
-      const list=document.createElement('div');list.className='bill-group-list';
-      items.forEach(b=>{
-        const row=document.createElement('div');row.className='smart-bill-row';
-        const sub=b.status==='overdue'
-          ?`${b.daysOverdue} day${b.daysOverdue===1?'':'s'} overdue`
-          :b.status==='paid'?'Paid':`Due ${dateText(b.date,{month:'short',day:'numeric'})}`;
-        const prot=Number(b.alreadyProtected||0)>0?` · ${money(b.alreadyProtected)} protected`:'';
-        row.innerHTML=`<button type="button" class="check ${b.status==='paid'?'on':''}" data-bill-toggle data-parent="${escapeHTML(b.parentId||b.id)}" data-date="${escapeHTML(b.occurrenceDate||b.date)}" aria-label="${b.status==='paid'?'Mark unpaid':'Mark paid'}">${b.status==='paid'?'✓':''}</button><div><strong>${escapeHTML(b.name||'Bill')}</strong><span>${sub}${prot}${b.autopay?' · autopay':''}</span></div><b>${money(b.amount)}</b>`;
-        list.append(row);
-      });
-      sec.append(list);host.append(sec);
-    });
-    if(!mustCover.length&&!groups.upcoming.length&&!groups.paidRecent.length){
-      host.innerHTML='<div class="empty-copy">No bill activity in range.</div>';
-    }
-  }
-}
-
 /* Anchor-schedule paydays only — used where the math counts CHECKS (income
    forecast), not deposits. A split paycheck is one check, so its second half
    must not inflate a 30-day income estimate. */
@@ -1443,129 +1374,78 @@ function forecastWindow(days=30){
   const room=learning.learned?estimatedIncome-billTotal-savingsTarget:null;
   return {start,end,bills,paydays,billTotal,incomePerCheck,estimatedIncome,savingsTarget,room,learning};
 }
-function forecastObservation(f){
-  const l=f.learning;
-  if(!billDefinitions().length&&!l.count)return 'Add recurring bills and confirm real paychecks to start teaching Dexx your cash flow.';
-  if(!l.learned){
-    const checkWord=l.count===1?'paycheck':'paychecks';
-    const remainingWord=l.remaining===1?'paycheck':'paychecks';
-    const billsText=f.billTotal>0?`${money(f.billTotal)} in bills is scheduled over the next 30 days. `:'';
-    return `${billsText}Paycheck estimate is still learning: ${l.count} of ${l.threshold} confirmed ${checkWord} recorded. Confirm ${l.remaining} more real ${remainingWord} before Dexx estimates future paycheck amounts.`;
-  }
-  const range=l.low&&l.high&&Math.abs(l.high-l.low)>.005?` Recent confirmed paychecks range from ${money(l.low)} to ${money(l.high)}.`:'';
-  if(!billDefinitions().length)return `No recurring bills are saved in the next 30 days. ${l.confidence} income estimate uses ${l.count} confirmed paychecks.${range}`;
-  if(f.room<0)return `Your saved bills and savings target are ${money(Math.abs(f.room))} above the learned income estimate over the next 30 days.${range}`;
-  return `${money(f.billTotal)} in bills is scheduled over the next 30 days. Dexx is using ${l.count} confirmed paychecks — not a single planned paycheck — to estimate cash flow.${range}`;
+/* Task 14: Calendar is one simple screen — one calendar with bills and
+   paydays, tap a date for details, one "Next money date" line. The
+   forecast ("What's coming") lives on Reports only; its two numbers are
+   still filled here so Reports keeps working. */
+function calendarPaydays(start,end){
+  /* No saved pay schedule = no payday on the calendar (never invent one). */
+  if(!data.payDate&&!data.nextPayday)return [];
+  return forecastPaydays(start,end);
 }
-function moneyDatesBridgeState(c){
-  const journey=moneyJourneyState(c);
-  const plan=journey.plan;
-  const today=dateAtNoon(new Date());
-  const payDate=journey.payDate;
-  const nextPay=journey.nextPay;
-  const horizon=new Date(today.getTime()+60*86400000);
-  const nextBill=billOccurrences(today,horizon).filter(b=>!b.paid).sort((a,b)=>a.date.localeCompare(b.date))[0]||null;
-  const reserveDetails=Array.isArray(plan?.reserveDetails)?plan.reserveDetails.filter(x=>Number(x.currentCheckReserve||0)>0):[];
-  const reserveTotal=reserveDetails.reduce((sum,x)=>sum+Number(x.currentCheckReserve||0),0);
-  let status='Plan connected',gate='Build payday plan',gateNote='Approve a plan to connect payday dates to the calendar.';
-  let impactTitle='Build the next plan';
-  let impactText='Once a payday plan is approved, Dexx will show which date is blocking the next step and which future bills are driving protection.';
-
-  if(!journey.readiness.requiredReady){
-    status='Setup first';gate='Essential setup';gateNote='Money today plus income/payday must be confirmed first.';
-    impactTitle='Your calendar needs setup';
-    impactText='Complete the two essential setup steps so Dexx can connect real payday dates to bills and future steps.';
-  }else if(plan&&journey.beforePayday){
-    status='Next step';gate=`Paycheck lands ${dateText(payDate,{month:'short',day:'numeric'})}`;gateNote='Planned money stays blocked until this date.';
-    impactTitle=`${money(Number(plan.paycheck)||0)} is planned — not available yet`;
-    impactText=`When the paycheck lands, enter the actual deposit before ${money(Number(plan.protected)||0)} of money saved for later bills and the ${money(Number(plan.safeToSpend)||0)} safe to spend can go live.`;
-  }else if(plan&&journey.paydayReady&&!journey.preview){
-    status='Ready now';gate='Enter actual paycheck';gateNote='Payday has arrived. Confirm the real deposit before funding.';
-    impactTitle='Payday is here';
-    impactText='Enter what actually landed. Dexx will compare it with the planned paycheck and recalculate protection before anything is funded.';
-  }else if(plan&&journey.preview){
-    status='Review now';gate='Review updated plan';gateNote='Actual deposit entered. Review the recalculated plan.';
-    impactTitle='Actual paycheck is entered';
-    impactText='Review the difference, money saved for later bills, and safe to spend before activating the paycheck.';
-  }else if(plan&&journey.liveRunway){
-    status='Live paycheck';gate=`Safe to spend through ${dateText(nextPay,{month:'short',day:'numeric'})}`;gateNote='Money for bills is set aside and safe to spend is live.';
-    impactTitle='Your safe to spend is connected to the calendar';
-    impactText=`Dexx is tracking spending in this paycheck through ${dateText(nextPay,{month:'short',day:'numeric'})}.`;
-  }else if(plan&&journey.cycleEnded){
-    status='Next paycheck';gate='Start next paycheck';gateNote='This paycheck reached its next-payday boundary.';
-    impactTitle='This paycheck is ready to roll forward';
-    impactText='Review the finished paycheck, then start the next paycheck so the calendar and your plan can advance together.';
-  }
-
-  if(reserveDetails.length){
-    const first=reserveDetails[0];
-    const extra=reserveDetails.length>1?` plus ${reserveDetails.length-1} other future bill${reserveDetails.length===2?'':'s'}`:'';
-    impactText+=` This plan saves ${money(reserveTotal)} from this paycheck toward ${first.name} due ${dateText(first.date,{month:'short',day:'numeric'})}${extra}.`;
-  }
-
-  return {journey,status,gate,gateNote,impactTitle,impactText,nextBill,payDate,nextPay};
+function calendarDayBills(key){
+  const d=dateAtNoon(key);if(!d)return [];
+  return billOccurrences(d,d).filter(b=>b.date===key);
 }
-function renderMoneyDatesBridge(c){
-  if(!$('moneyDateBridge'))return;
-  const b=moneyDatesBridgeState(c);
-  const set=(id,value)=>{if($(id))$(id).textContent=value};
-  set('moneyDateBridgeStatus',b.status);
-  set('moneyDateGate',b.gate);
-  set('moneyDateGateNote',b.gateNote);
-  if(b.nextBill){
-    set('moneyDateNextBill',`${dateText(b.nextBill.date,{month:'short',day:'numeric'})} · ${money(Number(b.nextBill.amount)||0)}`);
-    set('moneyDateNextBillNote',`${b.nextBill.name}${b.nextBill.autopay?' · autopay':''}`);
-  }else{
-    set('moneyDateNextBill','None in 60 days');set('moneyDateNextBillNote','Add recurring bills to connect upcoming obligations.');
-  }
-  if(b.nextPay){
-    set('moneyDateNextPayday',dateText(b.nextPay,{month:'short',day:'numeric'}));
-    set('moneyDateNextPaydayNote',b.journey.funded?'Next paycheck boundary':'Following payday after this planned paycheck');
-  }else if(b.payDate){
-    set('moneyDateNextPayday',dateText(b.payDate,{month:'short',day:'numeric'}));set('moneyDateNextPaydayNote','Current planned payday');
-  }else{
-    set('moneyDateNextPayday','Not set');set('moneyDateNextPaydayNote','Add your pay schedule in setup.');
-  }
-  set('moneyDateImpactTitle',b.impactTitle);set('moneyDateImpactText',b.impactText);
+function nextMoneyDateText(){
+  const today=dateAtNoon(new Date());if(!today)return '';
+  const todayIso=iso(today),horizon=new Date(today.getTime()+90*86400000);
+  const bills=billOccurrences(today,horizon).filter(b=>!b.paid&&b.date>=todayIso)
+    .sort((a,b)=>a.date.localeCompare(b.date));
+  const paydays=calendarPaydays(today,horizon).filter(p=>p>=todayIso);
+  const dates=[...bills.map(b=>b.date),...paydays].sort();
+  if(!dates.length)return 'Nothing coming up in the next 90 days';
+  const next=dates[0],parts=[];
+  if(paydays.includes(next))parts.push('Payday');
+  bills.filter(b=>b.date===next).forEach(b=>parts.push(`${b.name||'Bill'} ${money(Number(b.amount)||0)}`));
+  return `${dateText(next,{weekday:'short',month:'short',day:'numeric'})} — ${parts.join(' · ')}`;
 }
-
+function renderCalendarDayDetails(key){
+  const host=$('calendarDayDetails');if(!host)return;
+  const d=dateAtNoon(key);if(!d){host.replaceChildren();return}
+  const todayIso=iso(dateAtNoon(new Date()));
+  const bills=calendarDayBills(key);
+  const isPayday=calendarPaydays(d,d).includes(key);
+  let rows='';
+  if(isPayday)rows+=`<div class="calendar-detail-row payday"><div><strong>Payday</strong><span>${key>todayIso?'Estimated from your pay schedule':'Your paycheck day'}</span></div></div>`;
+  bills.forEach(b=>{
+    rows+=`<div class="calendar-detail-row"><div><strong>${escapeHTML(b.name||'Bill')}</strong><span>${b.paid?'Paid':'Due'}${b.autopay?' · autopay':''}</span></div><b>${money(Number(b.amount)||0)}</b><button type="button" class="calendar-paid-toggle" data-bill-toggle data-parent="${escapeHTML(b.parentId||b.id)}" data-date="${escapeHTML(b.occurrenceDate||b.date)}">${b.paid?'Mark unpaid':'Mark paid'}</button></div>`;
+  });
+  if(!rows)rows='<p class="calendar-detail-empty">Nothing due this day.</p>';
+  host.innerHTML=`<h2>${escapeHTML(dateText(key,{weekday:'long',month:'long',day:'numeric'}))}</h2>${rows}`;
+}
 function renderCalendar(c){
   const grid=$('billCalendarGrid');if(!grid)return;
-  renderSmartBills(c);
   const today=dateAtNoon(new Date());
   if(!calendarCursor)calendarCursor=new Date(today.getFullYear(),today.getMonth(),1,12);
+  if(!calendarSelected)calendarSelected=iso(today);
   const monthStart=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),1,12);
   const monthEnd=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,0,12);
   const monthBills=billOccurrences(monthStart,monthEnd);
-  const monthPaydays=forecastPaydays(monthStart,monthEnd);
-  const bridge=moneyDatesBridgeState(c);
-  const gateDate=!bridge.journey.funded&&bridge.payDate?iso(bridge.payDate):bridge.journey.liveRunway&&bridge.nextPay?iso(bridge.nextPay):'';
-  const billMap=new Map(),paySet=new Set(monthPaydays);
+  const paySet=new Set(calendarPaydays(monthStart,monthEnd));
+  const billMap=new Map();
   monthBills.forEach(b=>{const arr=billMap.get(b.date)||[];arr.push(b);billMap.set(b.date,arr)});
   $('calendarMonthLabel').textContent=monthStart.toLocaleDateString('en-US',{month:'long',year:'numeric'});
   grid.replaceChildren();
   for(let i=0;i<monthStart.getDay();i++){const blank=document.createElement('div');blank.className='calendar-day blank';grid.append(blank)}
   for(let day=1;day<=monthEnd.getDate();day++){
     const d=new Date(monthStart.getFullYear(),monthStart.getMonth(),day,12),key=iso(d),bills=billMap.get(key)||[];
-    const cell=document.createElement('article');cell.className='calendar-day';
+    const cell=document.createElement('button');cell.type='button';cell.className='calendar-day';
+    cell.dataset.calendarDay=key;
+    cell.setAttribute('aria-pressed',key===calendarSelected?'true':'false');
+    cell.setAttribute('aria-label',`See details for ${dateText(key,{weekday:'long',month:'long',day:'numeric'})}`);
     if(key===iso(today))cell.classList.add('today');
-    if(gateDate&&key===gateDate)cell.classList.add('journey-gate');
+    if(key===calendarSelected)cell.classList.add('selected');
     const due=bills.reduce((s,b)=>s+Number(b.amount||0),0),paid=bills.length&&bills.every(b=>b.paid);
-    cell.innerHTML=`<div class="calendar-day-top"><strong>${day}</strong>${paySet.has(key)?'<i class="payday-dot" title="Estimated payday"></i>':''}</div>${bills.length?`<span class="calendar-due ${paid?'paid':''}">${paid?'Paid':calendarMoney(due)}</span><small>${bills.length} bill${bills.length===1?'':'s'}</small>`:'<span class="calendar-empty">·</span>'}`;
+    cell.innerHTML=`<div class="calendar-day-top"><strong>${day}</strong>${paySet.has(key)?'<i class="payday-dot" title="Payday"></i>':''}</div>${bills.length?`<span class="calendar-due ${paid?'paid':''}">${paid?'Paid':calendarMoney(due)}</span><small>${bills.length} bill${bills.length===1?'':'s'}</small>`:'<span class="calendar-empty">·</span>'}`;
     grid.append(cell)
   }
-  renderMoneyDatesBridge(c);
+  if($('nextMoneyDateText'))$('nextMoneyDateText').textContent=nextMoneyDateText();
+  renderCalendarDayDetails(calendarSelected);
+  /* What's coming lives on Reports only (Task 14). */
   const f=forecastWindow(30);
-  $('forecastBills30').textContent=money(f.billTotal);$('forecastIncome30').textContent=f.learning.learned?money(f.estimatedIncome):`${f.learning.count}/${f.learning.threshold} CONFIRMED`;$('forecastSavings30').textContent=f.learning.learned?money(f.savingsTarget):'WAITING';$('forecastRoom30').textContent=f.learning.learned?money(f.room):'WAITING';$('forecastRoom30').dataset.tone=f.learning.learned&&f.room<0?'watch':f.learning.learned?'good':'learning';$('forecastObservation').textContent=forecastObservation(f);
-  if($('reportForecastBills'))$('reportForecastBills').textContent=money(f.billTotal);if($('reportForecastIncome'))$('reportForecastIncome').textContent=f.learning.learned?money(f.estimatedIncome):`${f.learning.count}/${f.learning.threshold} CONFIRMED`;
-  const upcoming=$('calendarUpcoming');upcoming.replaceChildren();
-  const horizon=new Date(today.getTime()+45*86400000),events=[];
-  billOccurrences(today,horizon).forEach(b=>{const reserveHit=Array.isArray(data.approvedPlan?.reserveDetails)&&data.approvedPlan.reserveDetails.some(x=>(x.parentId||'')===(b.parentId||b.id)&&x.date===b.date&&Number(x.currentCheckReserve||0)>0);events.push({date:b.date,type:b.paid?'paid':'bill',label:b.name,amount:Number(b.amount)||0,detail:b.paid?'Paid':`${b.priority}${b.autopay?' · autopay':''}${reserveHit?' · protected by current plan':''}`,tag:reserveHit?'PROTECTED':''})});
-  forecastPaydays(today,horizon).forEach(date=>{const l=f.learning,isGate=!bridge.journey.funded&&bridge.payDate&&date===iso(bridge.payDate),isNext=bridge.nextPay&&date===iso(bridge.nextPay),amount=l.learned?Number(f.incomePerCheck)||0:0;events.push({date,type:'payday',label:isGate?'Payday check-in · next step':isNext?'Next payday':'Expected payday',amount,detail:isGate?'Date reached — actual deposit still must be confirmed':l.learned?`${l.confidence} estimate from ${l.count} confirmed paychecks`:`Payday date only · income learning ${l.count}/${l.threshold}`,tag:isGate?'NEXT STEP':isNext?'NEXT PAYDAY':''})});
-  events.sort((a,b)=>a.date.localeCompare(b.date)||(a.type==='payday'?-1:1));
-  $('calendarUpcomingCount').textContent=`${events.length} event${events.length===1?'':'s'}`;
-  if(!events.length){upcoming.innerHTML='<div class="empty-copy">Add recurring bills or your pay schedule to build the calendar.</div>';return}
-  events.slice(0,18).forEach(e=>{const row=document.createElement('article');row.className=`calendar-event ${e.type}${e.tag==='NEXT STEP'?' journey-gate-event':''}${e.tag==='PROTECTED'?' protected-event':''}`;row.innerHTML=`<div><strong>${dateText(e.date,{weekday:'short',month:'short',day:'numeric'})}${e.tag?` <em>${e.tag}</em>`:''}</strong><span>${escapeHTML(e.label)}</span><small>${escapeHTML(e.detail)}</small></div><b>${e.type==='payday'?(e.amount?`+${money(e.amount)}`:'Payday'):money(e.amount)}</b>`;upcoming.append(row)})
+  if($('reportForecastBills'))$('reportForecastBills').textContent=money(f.billTotal);
+  if($('reportForecastIncome'))$('reportForecastIncome').textContent=f.learning.learned?money(f.estimatedIncome):`${f.learning.count}/${f.learning.threshold} CONFIRMED`;
 }
 
 /* Task 13: Reports "Show more" fold — session only, default folded. */
@@ -3403,8 +3283,6 @@ function renderSimpleVisibility(c){
   Object.entries(cards).forEach(([id,key])=>{const el=$(id);if(el)el.hidden=!empty[key]});
   const billCount=$('billManagerProgress');
   if(billCount)billCount.hidden=billDefinitions().length===0;
-  const upcomingCount=$('calendarUpcomingCount');
-  if(upcomingCount)upcomingCount.hidden=/^0\b/.test(upcomingCount.textContent.trim());
 }
 document.addEventListener('click',e=>{
   const btn=e.target.closest('[data-empty-focus]');
@@ -3897,7 +3775,7 @@ document.addEventListener('click',e=>{
   }
 });
 
-/* Smart Bill Calendar (v4.1.20.4): paid-toggle from the status card. */
+/* Task 14: paid-toggle from the Calendar day details (shared toggle). */
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-bill-toggle]');if(!t)return;
   toggleBillPaidOccurrence({parentId:t.dataset.parent,id:t.dataset.parent,occurrenceDate:t.dataset.date,date:t.dataset.date,name:'',amount:0});
@@ -3955,6 +3833,12 @@ applyAppearance();render();initializePersistentMemory();
 
 $('calendarPrev')?.addEventListener('click',()=>{const base=calendarCursor||new Date();calendarCursor=new Date(base.getFullYear(),base.getMonth()-1,1,12);renderCalendar(calc())});
 $('calendarNext')?.addEventListener('click',()=>{const base=calendarCursor||new Date();calendarCursor=new Date(base.getFullYear(),base.getMonth()+1,1,12);renderCalendar(calc())});
+document.addEventListener('click',e=>{
+  const cell=e.target.closest?e.target.closest('[data-calendar-day]'):null;
+  if(!cell)return;
+  calendarSelected=cell.dataset.calendarDay;
+  renderCalendar(calc());
+});
 $('profileForm')?.addEventListener('submit',e=>{e.preventDefault();data.researcherName=$('profileName').value.trim();data.profile={payFrequency:$('payFrequency').value,paydayDay:Number($('paydayDay').value),incomePattern:$('incomePattern').value,recurringBillCount:clamp($('recurringBillCount').value,0,99),financialStrategy:$('financialStrategy').value,reserveDays:clamp($('reserveDays').value,7,31)};data.savingsRate=clamp($('profileSavingsRate').value,0,100);save();$('profileStatus').textContent='Your details saved. Dexx will use it for every payday plan.'});
 
 /* 4.1.21.6 — Flow: journey spine bar mirrors the Money Journey state.
@@ -4092,7 +3976,7 @@ function openSlDaySheet(key){
   });
   $('slSheetBody').innerHTML=rows;
   var act=$('slSheetAction');
-  act.textContent='OPEN FULL CALENDAR';
+  act.textContent='OPEN CALENDAR';
   act.onclick=function(){closeSlSheet();show('calendar');};
   sheet.hidden=false;
 }

@@ -1902,3 +1902,20 @@ body.hide-business-entry [data-business-entry]{display:none!important}
 .reports-show-more[hidden]{display:none}
 .reports-more-fold[hidden]{display:none}
 #reportWhereCard[hidden],#reportCategoryCard[hidden],#reportScorecardCard[hidden],#reportInsightsCard[hidden],#reportHistoryCard[hidden],#reportBigPictureCard[hidden]{display:none}
+
+/* Task 14 (v5.1.0): Calendar one simple screen — Next money date line,
+   tappable dates, day details under the calendar. */
+.next-money-date{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin:0 0 12px;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);color:var(--muted);font-weight:800}
+.next-money-date strong{color:var(--text)}
+.next-money-date[hidden]{display:none!important}
+.bill-calendar-card button.calendar-day{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.bill-calendar-card button.calendar-day:focus-visible{outline:2px solid var(--green)}
+.calendar-day.selected{outline:2px solid var(--green);background:rgba(14,122,61,.10)}
+.calendar-day-details{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.calendar-day-details h2{margin:0 0 10px;font-size:16px}
+.calendar-detail-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.calendar-detail-row:last-child{border-bottom:0}
+.calendar-detail-row>div{flex:1;min-width:0;display:grid;gap:2px}
+.calendar-detail-row span{color:var(--muted);font-size:13px}
+.calendar-detail-empty{margin:0;color:var(--muted)}
+.calendar-paid-toggle{flex:0 0 auto;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
