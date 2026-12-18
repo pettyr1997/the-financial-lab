@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=5.1.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.6.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="5.1.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=5.2.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.6.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="5.2.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
 <body class="front-door-active">
 <div class="front-door" id="frontDoor">
   <div class="front-door-glow"></div>
@@ -12,7 +12,6 @@
 
     <div class="front-hero">
       <div class="front-copy">
-        <p class="front-kicker">WELCOME</p>
         <h1>Turn every paycheck<br/><span>into a plan.</span></h1>
         <p class="front-description">Dexx helps you cover bills, prepare for what’s coming, build savings, attack debt, and know what you can actually afford to spend.</p>
 
@@ -26,30 +25,17 @@
             <button class="front-link flrs-restore" id="restoreLabBtn" type="button" data-testid="restore-lab-button">Restore my Lab</button>
           </div>
         </div>
-
-        <p class="front-auth-note">Your data stays on this device. Sign in to a cloud account (More → Cloud Account) to back it up and use it on every device.</p>
       </div>
 
       <div class="front-dexx">
-        <div class="front-dexx-badge">YOUR MONEY COACH</div>
         <img alt="Dexx, the Financial Lab coach" src="dexx-character-clean.jpg" onerror="this.onerror=null;this.style.display='none'"/>
-        <div class="front-dexx-quote">“Before you spend your paycheck, let’s make a plan.”</div>
       </div>
     </div>
-
-    <div class="front-process">
-      <div><span>01</span><strong>PLAN</strong><small>Enter paycheck</small></div>
-      <div><span>02</span><strong>PROTECT</strong><small>Cover bills, now and later</small></div>
-      <div><span>03</span><strong>GROW</strong><small>Save & attack debt</small></div>
-      <div><span>04</span><strong>SPEND</strong><small>Use safe to spend</small></div>
-    </div>
-
-    <p class="front-tagline">YOUR PAYCHECK. YOUR PLAN.</p>
   </section>
 </div>
 <div class="app-shell" id="appShell">
 <header class="topbar"><button aria-label="Open menu" class="icon-button" id="menuBtn">☰</button><img alt="Financial Lab powered by Dexx" class="brand-logo" onerror="this.onerror=null;this.src='icon.svg'" src="logo-lockup.png"/><button aria-label="Notifications" class="icon-button" id="notifyBtn" type="button">🔔<i class="notify-dot"></i></button></header>
-<div id="quickDrawer" hidden><div class="quick-drawer-backdrop" data-quick-close></div><aside class="quick-drawer-panel" aria-label="Menu"><div class="quick-drawer-head"><h2>Menu.</h2><button type="button" class="icon-button" data-quick-close aria-label="Close menu">×</button></div><div class="quick-list"><button data-action="expense"><i>＋</i><span>Add Spending</span></button><button data-action="income"><i><b>＋</b></i><span>Enter Paycheck</span></button><button data-go="budget"><i>▦</i><span>Plan</span></button><button data-go="reports"><i>▥</i><span>Reports</span></button><button data-go="calendar"><i>▣</i><span>Calendar</span></button><button data-go="dexx"><i>☵</i><span>Ask Dexx</span></button><button type="button" onclick="document.getElementById('dexxPhotoInput').click()"><i>◉</i><span>Snap Paperwork</span></button><button type="button" data-lab-mode="business" data-business-entry><i>▲</i><span>Business Lab</span></button><button data-go="profile"><i>◎</i><span>Your details</span></button><button data-go="start"><i>?</i><span>Start Here</span></button><button id="drawerFrontDoorBtn"><i>⌂</i><span>Front Door</span></button></div></aside></div>
+<div id="quickDrawer" hidden><div class="quick-drawer-backdrop" data-quick-close></div><aside class="quick-drawer-panel" aria-label="Menu"><div class="quick-drawer-head"><h2>Menu.</h2><button type="button" class="icon-button" data-quick-close aria-label="Close menu">×</button></div><div class="quick-list"><button data-action="expense"><i>＋</i><span>Add Spending</span></button><button data-action="income"><i><b>＋</b></i><span>Enter Paycheck</span></button><button data-go="budget"><i>▦</i><span>Plan</span></button><button data-go="reports"><i>▥</i><span>Reports</span></button><button data-go="calendar"><i>▣</i><span>Calendar</span></button><button data-go="dexx"><i>☵</i><span>Ask Dexx</span></button><button type="button" onclick="document.getElementById('dexxPhotoInput').click()"><i>◉</i><span>Snap Paperwork</span></button><button type="button" data-lab-mode="business" data-business-entry><i>▲</i><span>Business Lab</span></button><button data-go="profile"><i>◎</i><span>Your details</span></button><button id="drawerFrontDoorBtn"><i>⌂</i><span>Front Door</span></button></div></aside></div>
 <main>
 <section class="view active" id="laboratory">
 <div class="hero"><div><p class="eyebrow" id="greeting">GOOD MORNING, ROB 👋</p><h1>Home.</h1></div><img alt="" aria-hidden="true" class="dexx-hero-image" onerror="this.onerror=null;this.style.display='none'" src="dexx-character-clean.jpg"/></div>
@@ -523,7 +509,6 @@
     <button type="button" class="sl-more-row" data-sl-topic="how"><div><strong>How it works</strong><span>Your paycheck, step by step.</span></div><i>›</i></button>
     <button type="button" class="sl-more-row" data-sl-topic="checklist" data-advanced="scorecard"><div><strong>Today's checklist</strong><span>Four small habits that keep the plan alive.</span></div><i>›</i></button>
     <button type="button" class="sl-more-row" data-sl-topic="labdetails" data-advanced="insights"><div><strong>Your numbers</strong><span>Stats, plan briefing, health score, and timeline.</span></div><i>›</i></button>
-    <button type="button" class="sl-more-row" data-go="start"><div><strong>Start Here</strong><span>Guided setup.</span></div><i>›</i></button>
     <button type="button" class="sl-more-row" id="frontDoorBtn"><div><strong>Front Door</strong><span>Back to the welcome screen.</span></div><i>›</i></button>
   </div>
 </section>

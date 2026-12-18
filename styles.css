@@ -437,7 +437,6 @@ body.front-door-active .app-shell{display:none}
 .front-brand img{width:min(300px,62vw);height:auto;display:block}
 .front-brand>span{font-size:.68rem;letter-spacing:.22em;color:var(--muted);font-weight:900;white-space:nowrap}
 .front-hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);gap:46px;align-items:center;padding:52px 0 34px}
-.front-kicker{margin:0 0 13px;color:var(--green);font-size:.74rem;font-weight:900;letter-spacing:.16em}
 .front-copy h1{font-size:clamp(3rem,7vw,5.8rem);line-height:.94;letter-spacing:-.055em;margin:0}
 .front-copy h1 span{color:var(--green)}
 .front-description{max-width:610px;margin:24px 0 0;color:#aab4ae;font-size:clamp(1rem,2vw,1.25rem);line-height:1.6}
@@ -450,18 +449,9 @@ body.front-door-active .app-shell{display:none}
 .front-secondary{border:1px solid rgba(14,122,61,.38);background:#17211a;color:#fff}
 .front-secondary strong{color:var(--green)}
 .front-secondary small{color:var(--muted)}
-.front-auth-note{max-width:570px;margin:14px 0 0;font-size:.69rem;line-height:1.45;color:#6f7b74}
 .front-dexx{position:relative;align-self:end;min-height:430px;border:1px solid rgba(14,122,61,.20);border-radius:28px;overflow:hidden;background:linear-gradient(180deg,rgba(14,122,61,.08),rgba(5,8,7,.68))}
 .front-dexx:after{content:"";position:absolute;inset:auto 0 0;height:42%;background:linear-gradient(transparent,#030605)}
 .front-dexx img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-.front-dexx-badge{position:absolute;z-index:3;top:16px;left:16px;padding:7px 10px;border:1px solid rgba(14,122,61,.45);border-radius:999px;background:rgba(3,8,5,.78);color:var(--green);font-size:.61rem;font-weight:900;letter-spacing:.09em}
-.front-dexx-quote{position:absolute;z-index:3;left:20px;right:20px;bottom:20px;font-weight:800;font-size:1rem;line-height:1.35}
-.front-process{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-top:22px;border-top:1px solid rgba(14,122,61,.14)}
-.front-process>div{padding:14px;border:1px solid #18251d;border-radius:14px;background:rgba(7,16,11,.72)}
-.front-process span{display:block;color:var(--green);font-size:.64rem;font-weight:900;letter-spacing:.1em}
-.front-process strong{display:block;margin:5px 0 2px;font-size:.83rem}
-.front-process small{display:block;color:var(--muted);font-size:.68rem;line-height:1.3}
-.front-tagline{text-align:center;margin:22px 0 0;color:#6f7b74;font-size:.62rem;font-weight:900;letter-spacing:.17em}
 
 @media(max-width:720px){
   .front-door{padding-left:18px;padding-right:18px}
@@ -473,13 +463,10 @@ body.front-door-active .app-shell{display:none}
   .front-copy h1{font-size:clamp(3rem,14vw,4.6rem)}
   .front-description{font-size:1rem}
   .front-dexx{min-height:330px;order:-1}
-  .front-process{grid-template-columns:repeat(2,1fr)}
-}
+  }
 @media(max-width:420px){
   .front-dexx{min-height:290px}
-  .front-process{gap:8px}
-  .front-process>div{padding:11px}
-}
+    }
 
 /* 4.0.9.1 — Front Door Mobile Polish + Navigation Isolation */
 
@@ -560,52 +547,9 @@ body.front-door-active .app-shell *{
 .front-primary{
   box-shadow:0 0 30px rgba(14,122,61,.10);
 }
-.front-auth-note{
-  margin-top:16px;
-  font-size:.72rem;
-  line-height:1.5;
-}
 .front-dexx{
   min-height:360px;
   border-radius:22px;
-}
-.front-dexx-badge{
-  top:14px;
-  left:14px;
-}
-.front-dexx-quote{
-  left:16px;
-  right:16px;
-  bottom:16px;
-  font-size:.95rem;
-}
-.front-process{
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-  padding-top:18px;
-}
-.front-process>div{
-  min-height:100px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  padding:14px;
-}
-.front-process span{
-  margin-bottom:3px;
-}
-.front-process strong{
-  margin:2px 0 5px;
-  font-size:.9rem;
-}
-.front-process small{
-  font-size:.74rem;
-  line-height:1.35;
-}
-.front-tagline{
-  margin-top:20px;
-  padding-bottom:6px;
-  line-height:1.45;
 }
 
 @media(max-width:720px){
@@ -639,10 +583,7 @@ body.front-door-active .app-shell *{
   .front-dexx{
     min-height:300px;
   }
-  .front-process{
-    grid-template-columns:1fr 1fr;
   }
-}
 
 /* 4.1.0 — Expense Manager + Spending Memory */
 .expense-overview,.expense-manager-form{border-color:rgba(14,122,61,.28)}
