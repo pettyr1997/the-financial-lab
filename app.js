@@ -3701,7 +3701,6 @@ function openFrontDoor(){
 }
 $('enterLabBtn')?.addEventListener('click',e=>{e.preventDefault();openFinancialLab('laboratory')});
 $('joinLabBtn')?.addEventListener('click',e=>{e.preventDefault();openFinancialLab('start')});
-$('frontDoorBtn')?.addEventListener('click',e=>{e.preventDefault();openFrontDoor()});
 
 $('setupMoneyForm')?.addEventListener('submit',e=>{
   e.preventDefault();
@@ -3829,20 +3828,6 @@ function renderJourneyBar(c){
 {const jb=$('journeyBarAction');if(jb)jb.addEventListener('click',()=>{const a=$('moneyJourneyAction');if(a&&!a.disabled)a.click()});}
 {const card=document.querySelector('.rb-next-step');if(card)card.addEventListener('click',function(e){if(e.target.closest('button'))return;const a=$('moneyJourneyAction');if(a&&!a.disabled)a.click();});}
 
-/* ───────────── Menu drawer (hamburger) ───────────── */
-(function(){
-  const drawer=document.getElementById('quickDrawer');if(!drawer)return;
-  function openDrawer(){drawer.hidden=false;document.body.style.overflow='hidden';}
-  function closeDrawer(){drawer.hidden=true;if(!document.body.classList.contains('front-door-active'))document.body.style.overflow='';}
-  const menuBtn=document.getElementById('menuBtn');
-  if(menuBtn)menuBtn.addEventListener('click',function(e){e.preventDefault();if(drawer.hidden){openDrawer();}else{closeDrawer();}});
-  drawer.addEventListener('click',function(e){
-    if(e.target.closest('[data-quick-close]')){closeDrawer();return;}
-    if(e.target.closest('button'))closeDrawer();
-  });
-  const doorBtn=document.getElementById('drawerFrontDoorBtn');
-  if(doorBtn)doorBtn.addEventListener('click',function(e){e.preventDefault();openFrontDoor();});
-})();
 
 
 /* ============ Simplified layout patch (2026-11-05) ============
@@ -3889,20 +3874,12 @@ function renderSavingsFund(c){
   if(st)st.textContent=(p.fundRemaining||0)>0?'Funded':'Not set yet';
 }
 var slSheetData={
-  bills:{title:'Bills',body:'<p>Your recurring bills live here. Add a bill once, with the amount and the day it is due, and Dexx saves money from each paycheck so the bill is covered when it comes due.</p><p>Tap a bill to change its amount or due date, or to mark it paid.</p>',action:'OPEN BILLS',go:'bills'},
-  income:{title:'Income',body:'<p>Your paycheck and any other money coming in. Dexx uses your paycheck date to build the plan for that paycheck, and learns from the paychecks you confirm.</p><p>If your pay changes, update the amount here so the plan stays honest.</p>',action:'OPEN PLAN',go:'budget'},
-  spending:{title:'Spending history',body:'<p>A record of money spent this paycheck, in one place.</p><p>Expenses come off your safe to spend, not out of money already saved for later bills, savings, or debt.</p>',action:'OPEN SPENDING',go:'expense'},
-  dexx:{title:'Ask Dexx',body:'<p>You may submit questions in your own words — for example, “Can I afford new tires?” — and Dexx will respond using your account information. If Dexx prepares an entry on your behalf, the details are presented for your review and approval before anything is saved.</p>',action:'ASK DEXX',go:'dexx'},
-  scan:{title:'Scan a bill document',body:'<p>Take a photo of a bill, statement, or receipt and Dexx reads it for you.</p><p>Dexx shows what it found before anything is saved, so you can check the numbers first.</p>',action:'OPEN CAMERA',fn:function(){var el=$("dexxPhotoInput");if(el)el.click();}},
   reminders:{title:'Reminders',body:'<p>Notifications are provided two days before a bill is due, on the morning of payday, and once if a weekly check-in is missed. No more than one notification is sent per day, and amounts are never displayed on the lock screen.</p><p>Turn alerts on below. They work best once you sign in to a cloud account.</p>',action:'DONE',nodes:['notifySettings']},
   business:{title:'Business Lab',body:'<p>Business Lab provides the same planning structure for business finances: client income, tax amounts reserved from each payment received, business expenses, and invoice tracking. Business and personal finances remain separate.</p><p>Switch modes below. Business Lab turns the whole app blue and keeps business money apart from personal money.</p>',action:'DONE',nodes:['slModeCard']},
-  account:{title:'Account and backup',body:'<p>Your cloud account keeps your data on this device and lets it move to a new phone.</p><p>Your plan and your numbers stay on your device. The cloud account only stores the sign-in and the backup.</p><p>Back up this device to a file below, or restore from one, so your data survives a lost or replaced phone.</p>',action:'DONE',nodes:['cloudCard','slBackupRestore']},
+  account:{title:'Backup and restore',body:'<p>Your cloud account keeps your data on this device and lets it move to a new phone.</p><p>Your plan and your numbers stay on your device. The cloud account only stores the sign-in and the backup.</p><p>Back up this device to a file below, or restore from one, so your data survives a lost or replaced phone.</p>',action:'DONE',nodes:['cloudCard','slBackupRestore','slSafetyCard']},
   settings:{title:'Settings',body:'<p>Your greeting name is how Dexx says hello on Home. Pay frequency tells Dexx how often your paycheck lands, so the plan covers the right number of days.</p>',action:'DONE',nodes:['slSettingsCard']},
   appearance:{title:'Appearance',body:'<p>Choose how the app looks. Light and Dark set it here; System follows your phone setting.</p><p>Your choice is saved on this device.</p>',action:'DONE',nodes:['slAppearanceCard']},
-  restore:{title:'Restore data',body:'<p>If your data is ever missing, or you move to a new phone, you can bring your data back from a backup or from the cloud.</p><p>To restore from a JSON backup file or the cloud, use Account and backup. Here you can undo the last change or restore a previous safe state saved on this device.</p>',action:'DONE',nodes:['slSafetyCard']},
-  how:{title:'How it works',body:'<p>One paycheck, one plan.</p><ul><li><strong>Enter paycheck.</strong> Amount and payday.</li><li><strong>Add your bills.</strong> Dexx saves what each bill needs.</li><li><strong>Approve the plan.</strong> Check the numbers, then approve.</li><li><strong>Spend only your safe to spend.</strong> Everything else is already spoken for.</li></ul><p>Your next paycheck starts a new paycheck. The plan, the checklist, and the money saved for later bills all follow the same steps.</p>',action:'DONE',nodes:['slMemoryGuardCard','slDebtStatusCard']},
-  checklist:{title:"Today's checklist",body:'<p>Four small habits that keep the plan alive: stay under your spending goal, save a little, review upcoming bills, and complete the payday plan.</p><p>Tick them off as you go. Dexx counts them toward your weekly progress.</p>',action:'DONE',nodes:['slChecklistCard']},
-  labdetails:{title:'Your numbers',body:'<p>Your numbers at a glance: the stats, the plan briefing, your health score, and the timeline.</p><p>Nothing here changes your money — it is a summary of where the plan stands.</p>',action:'DONE',nodes:['slLabDetails']}
+  how:{title:'How it works',body:'<p>One paycheck, one plan.</p><ul><li><strong>Enter paycheck.</strong> Amount and payday.</li><li><strong>Add your bills.</strong> Dexx saves what each bill needs.</li><li><strong>Approve the plan.</strong> Check the numbers, then approve.</li><li><strong>Spend only your safe to spend.</strong> Everything else is already spoken for.</li></ul><p>Your next paycheck starts a new paycheck. The plan, the checklist, and the money saved for later bills all follow the same steps.</p>',action:'DONE',nodes:['slMemoryGuardCard','slDebtStatusCard']}
 };
 var slSheetOpenNodes=[];
 function slSheetParkNodes(){
@@ -3961,7 +3938,7 @@ document.addEventListener('click',function(e){
        action (fn, e.g. camera), or the Business Lab mode switch acts
        immediately — no describe-then-open sheet. Only informational
        topics with no screen of their own (reminders, account, appearance,
-       restore, how, checklist, labdetails) open their sheet, in one tap. */
+       how, settings) open their sheet, in one tap. */
     var topic=row.getAttribute('data-sl-topic'),t=slSheetData[topic];
     if(t&&t.go){show(t.go);return;}
     if(t&&t.fn){t.fn();return;}

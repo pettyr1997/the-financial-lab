@@ -1234,7 +1234,7 @@ body:not(.front-door-active):not([data-view="start"]):not([data-view="dexx"]) .a
 .dexx-fab{position:fixed;right:max(14px,calc(50% - 246px));bottom:calc(142px + var(--safe));z-index:30;width:56px;height:56px;border-radius:50%;border:2px solid rgba(14,122,61,.7);padding:0;overflow:hidden;background:#0a1a10;box-shadow:0 8px 24px rgba(0,0,0,.55);cursor:pointer}
 .dexx-fab img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
 .dexx-fab:active{transform:scale(.94)}
-body[data-view="dexx"] .dexx-fab,body[data-view="start"] .dexx-fab,body.front-door-active .dexx-fab{display:none}
+body:not([data-view="laboratory"]) .dexx-fab{display:none}
 
 /* ── Menu drawer (hamburger) ── */
 #quickDrawer{position:fixed;inset:0;z-index:60}
