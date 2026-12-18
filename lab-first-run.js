@@ -301,7 +301,7 @@
         '<p class="fl-fine" id="flFinShortfallNote" style="display:none; margin:12px 0 0;">Some bills fall after this payday &mdash; Dexx saves money for them, so they are covered too.</p>' +
         '<div class="fl-next-step"><div class="fl-ns-lbl">Your one next step</div><p>That&rsquo;s it. Come back on payday &mdash; <span id="flFinPaydayText">your payday</span> &mdash; and check in. We&rsquo;ll take the next step together.</p></div>' +
         '<p class="fl-fine" id="flUnknownNote" style="display:none; margin:12px 0 0;">Your paycheck amount is still to confirm &mdash; when the paycheck lands, check in on payday with the real amount and we&rsquo;ll finish the plan together.</p>' +
-        '<p class="fl-fine" id="flFreqNote" style="display:none; margin:12px 0 0;">Paid every 2 weeks or monthly? Your plan assumes weekly for now &mdash; change it in Your details and it updates.</p>' +
+        '<p class="fl-fine" id="flFreqNote" style="display:none; margin:12px 0 0;">Paid every 2 weeks or monthly? Your plan assumes weekly for now &mdash; change it in Settings (More, then Settings) and it updates.</p>' +
         '<div class="fl-grow"></div>' +
         '<button class="fl-btn" type="button" id="flSeeApp">See it in the app \u2192</button>' +
         '<button class="fl-btn-ghost" type="button" id="flBackStart">\u2039 Back to the start</button>' +

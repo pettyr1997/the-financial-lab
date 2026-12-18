@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=5.2.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.6.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="5.3.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=5.2.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.6.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="5.4.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
 <body class="front-door-active">
 <div class="front-door" id="frontDoor">
   <div class="front-door-glow"></div>
@@ -35,7 +35,7 @@
 </div>
 <div class="app-shell" id="appShell">
 <header class="topbar"><button aria-label="Open menu" class="icon-button" id="menuBtn">☰</button><img alt="Financial Lab powered by Dexx" class="brand-logo" onerror="this.onerror=null;this.src='icon.svg'" src="logo-lockup.png"/><button aria-label="Notifications" class="icon-button" id="notifyBtn" type="button">🔔<i class="notify-dot"></i></button></header>
-<div id="quickDrawer" hidden><div class="quick-drawer-backdrop" data-quick-close></div><aside class="quick-drawer-panel" aria-label="Menu"><div class="quick-drawer-head"><h2>Menu.</h2><button type="button" class="icon-button" data-quick-close aria-label="Close menu">×</button></div><div class="quick-list"><button data-action="expense"><i>＋</i><span>Add Spending</span></button><button data-action="income"><i><b>＋</b></i><span>Enter Paycheck</span></button><button data-go="budget"><i>▦</i><span>Plan</span></button><button data-go="reports"><i>▥</i><span>Reports</span></button><button data-go="calendar"><i>▣</i><span>Calendar</span></button><button data-go="dexx"><i>☵</i><span>Ask Dexx</span></button><button type="button" onclick="document.getElementById('dexxPhotoInput').click()"><i>◉</i><span>Snap Paperwork</span></button><button type="button" data-lab-mode="business" data-business-entry><i>▲</i><span>Business Lab</span></button><button data-go="profile"><i>◎</i><span>Your details</span></button><button id="drawerFrontDoorBtn"><i>⌂</i><span>Front Door</span></button></div></aside></div>
+<div id="quickDrawer" hidden><div class="quick-drawer-backdrop" data-quick-close></div><aside class="quick-drawer-panel" aria-label="Menu"><div class="quick-drawer-head"><h2>Menu.</h2><button type="button" class="icon-button" data-quick-close aria-label="Close menu">×</button></div><div class="quick-list"><button data-action="expense"><i>＋</i><span>Add Spending</span></button><button data-action="income"><i><b>＋</b></i><span>Enter Paycheck</span></button><button data-go="budget"><i>▦</i><span>Plan</span></button><button data-go="reports"><i>▥</i><span>Reports</span></button><button data-go="calendar"><i>▣</i><span>Calendar</span></button><button data-go="dexx"><i>☵</i><span>Ask Dexx</span></button><button type="button" onclick="document.getElementById('dexxPhotoInput').click()"><i>◉</i><span>Snap Paperwork</span></button><button type="button" data-lab-mode="business" data-business-entry><i>▲</i><span>Business Lab</span></button><button data-sl-topic="settings"><i>◎</i><span>Settings</span></button><button id="drawerFrontDoorBtn"><i>⌂</i><span>Front Door</span></button></div></aside></div>
 <main>
 <section class="view active" id="laboratory">
 <div class="hero"><div><p class="eyebrow" id="greeting">GOOD MORNING, ROB 👋</p><h1>Home.</h1></div><img alt="" aria-hidden="true" class="dexx-hero-image" onerror="this.onerror=null;this.style.display='none'" src="dexx-character-clean.jpg"/></div>
@@ -247,20 +247,10 @@
 
 </details>
 </section>
-<section class="view" id="profile"><div class="page-title"><p>YOUR DETAILS</p><h1>Your details.</h1></div>
-<form class="card form-card" id="profileForm"><div class="section-head"><span>YOUR DETAILS</span><b id="profileCompletion">0% complete</b></div>
-<div class="form-grid"><label>Greeting name<input id="profileName" maxlength="30" value="Rob"/></label><label>Pay frequency<select id="payFrequency"><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Monthly</option></select></label></div>
-<details class="more-options" id="profileMoreOptions"><summary><span>More options</span><small>Payday details, strategy, savings rate</small></summary>
-<div class="form-grid"><label>Typical payday<select id="paydayDay"><option value="5">Friday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></label><label>Paycheck pattern<select id="incomePattern"><option value="variable">Varies</option><option value="steady">Usually the same</option></select></label></div>
-<div class="form-grid"><label>Expected recurring bills<input id="recurringBillCount" min="0" max="99" type="number" value="9"/></label><label>Financial strategy<select id="financialStrategy"><option value="balanced">Balance savings, debt and cash flow</option><option value="savings">Focus on savings</option><option value="debt">Focus on debt payoff</option><option value="cashflow">Focus on cash flow</option></select></label></div>
-<div class="form-grid"><label>Default savings rate (%)<input id="profileSavingsRate" min="0" max="100" type="number" value="10"/></label><label style="display:none">How far ahead to save for bills<select id="reserveDays"><option value="7">7 days after payday</option><option value="14" selected>14 days after payday</option><option value="21">21 days after payday</option></select></label></div>
-</details>
-<button class="primary" type="submit">SAVE YOUR DETAILS</button><p class="status" id="profileStatus"></p></form>
-<section class="card"><div class="section-head"><span>SUMMARY</span><b id="profileReady">Needs setup</b></div><div class="profile-summary" id="profileSummary"></div></section></section>
 <section class="view" id="bills"><div class="page-title"><p>BILLS</p><h1>Your bills.</h1></div>
 <section class="card empty-state-card" id="emptyBills" hidden><p class="empty-state-copy">No bills saved yet. Add a bill once and Dexx saves money from each paycheck so it is covered when it comes due.</p><button class="primary" type="button" id="emptyBillsAdd">Add a bill</button></section>
 <section class="card bills-manager-card"><div class="section-head"><span>ADD A BILL</span><b id="billManagerProgress">0 bills saved</b></div>
-<p class="manager-copy help-line">Enter each bill once. <span class="manager-estimate" id="billManagerEstimate">Your estimate is not a limit.</span> <button type="button" class="help-btn" aria-label="More about bills" data-help-title="bills" data-help-text="Enter each bill once. Dexx will automatically use the due date and frequency every payday. The estimate in your details helps Dexx plan, but it never limits how many bills you can save.">?</button></p>
+<p class="manager-copy help-line">Enter each bill once. Dexx never limits how many bills you can save. <button type="button" class="help-btn" aria-label="More about bills" data-help-title="bills" data-help-text="Enter each bill once. Dexx will automatically use the due date and frequency every payday. Dexx never limits how many bills you can save.">?</button></p>
 <form id="billManagerForm" class="bill-manager-form">
 <input id="managerBillId" type="hidden"/>
 <div class="form-grid"><label>Bill name<input id="managerBillName" maxlength="60" placeholder="Rent" required/></label><label>Amount<input id="managerBillAmount" inputmode="decimal" min="0" step="0.01" placeholder="$0.00" type="number" required/></label></div>
@@ -510,6 +500,7 @@
     <button type="button" class="sl-more-row" data-sl-topic="how"><div><strong>How it works</strong><span>Your paycheck, step by step.</span></div><i>›</i></button>
     <button type="button" class="sl-more-row" data-sl-topic="checklist" data-advanced="scorecard"><div><strong>Today's checklist</strong><span>Four small habits that keep the plan alive.</span></div><i>›</i></button>
     <button type="button" class="sl-more-row" data-sl-topic="labdetails" data-advanced="insights"><div><strong>Your numbers</strong><span>Stats, plan briefing, health score, and timeline.</span></div><i>›</i></button>
+    <button type="button" class="sl-more-row" data-sl-topic="settings"><div><strong>Settings</strong><span>Your greeting name and how often you get paid.</span></div><i>›</i></button>
     <button type="button" class="sl-more-row" id="frontDoorBtn"><div><strong>Front Door</strong><span>Back to the welcome screen.</span></div><i>›</i></button>
   </div>
 </section>
@@ -751,9 +742,9 @@
     </div>
   </section>
 
-<section class="card confidence-card"><div><div class="card-title">DEXX CONFIDENCE</div><strong id="confidenceLabel">LOW</strong><p id="confidenceText">Complete your details and enter a paycheck.</p></div><div class="confidence-meter"><i id="confidenceBar"></i></div></section>
+<section class="card confidence-card"><div><div class="card-title">DEXX CONFIDENCE</div><strong id="confidenceLabel">LOW</strong><p id="confidenceText">Enter a paycheck to build your plan.</p></div><div class="confidence-meter"><i id="confidenceBar"></i></div></section>
 
-<section class="card"><div class="section-head"><span>FINANCIAL TIMELINE</span><button data-go="profile">Edit your details</button></div><div class="timeline" id="financialTimeline"></div></section>
+<section class="card"><div class="section-head"><span>FINANCIAL TIMELINE</span></div><div class="timeline" id="financialTimeline"></div></section>
 
 <section class="card observation"><img alt="" aria-hidden="true" class="dexx-observation-image" onerror="this.onerror=null;this.style.display='none'" src="dexx-character-clean.jpg"/><div><div class="card-title">DEXX'S OBSERVATION</div><p id="dexxObservation">Add your real numbers and I’ll help you build your plan.</p></div><span class="trend">⌁</span></section>
 
@@ -875,6 +866,13 @@
 
     <p class="status memory-status" id="memoryGuardStatus">Memory Guard ready.</p>
 </section>
+<section class="card" id="slSettingsCard">
+  <div class="section-head"><span>SETTINGS</span><b>Name and pay</b></div>
+  <form id="settingsForm" class="bill-manager-form">
+    <div class="form-grid"><label>Greeting name<input id="settingsName" maxlength="30" placeholder="Your name"/></label><label>Pay frequency<select id="settingsPayFrequency"><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Monthly</option></select></label></div>
+    <button class="primary" type="submit">SAVE SETTINGS</button><p class="status" id="settingsStatus"></p>
+  </form>
+</section>
 <section class="card" id="slAppearanceCard">
   <div class="section-head"><span>APPEARANCE</span><b>Light or dark</b></div>
   <p class="manager-copy">Choose how the app looks. System follows your phone setting.</p>
@@ -890,7 +888,7 @@
 <div class="journey-bar" id="journeyBar"><div class="jb-text"><span id="journeyBarStep">NEXT STEP</span><strong id="journeyBarTitle"></strong></div><button id="journeyBarAction" type="button">OPEN</button></div>
 <button class="dexx-fab" id="dexxFab" type="button" data-go="dexx" aria-label="Ask Dexx"><img src="dexx-character-clean.jpg" alt=""></button>
 <nav class="bottom-nav" aria-label="Main"><button class="active" data-go="laboratory" data-nav="home"><b>⚗</b><span>Home</span></button><button data-go="budget" data-nav="plan"><b>▣</b><span>Plan</span></button><button data-go="money" data-nav="money"><b>$</b><span>Money</span></button><button data-go="more" data-nav="more"><b>•••</b><span>More</span></button></nav>
-</div><script src="app.js?v=5.3.0"></script><script src="lab-next.js?v=5.3.0"></script><script src="lab-pro.js?v=4.8.0"></script><script src="lab-plus.js?v=4.8.0"></script><script src="lab-first-run.js?v=4.8.0"></script>
+</div><script src="app.js?v=5.4.0"></script><script src="lab-next.js?v=5.3.0"></script><script src="lab-pro.js?v=4.8.0"></script><script src="lab-plus.js?v=4.8.0"></script><script src="lab-first-run.js?v=5.4.0"></script>
 <script>
 (function(){
   function wireBuildButton(){
