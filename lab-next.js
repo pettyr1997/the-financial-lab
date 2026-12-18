@@ -164,7 +164,7 @@ function flxRenderIncomeCycle(){
      incomes — a main could never be marked received before, so it could never
      pool. */
   const list=[...(data.incomes||[]),...(Array.isArray(data.mainIncomes)?data.mainIncomes:[])];
-  if(!list.length){host.innerHTML=`<div class="section-head"><span>OTHER INCOME THIS PAYCHECK</span><button type="button" data-go="profile" data-flx-scroll="incomes">Add</button></div><p class="manager-copy help-line">More than one income? Add it in Your details. <button type="button" class="help-btn" aria-label="More about other income" data-help-title="other income" data-help-text="Have more than one income? Add it in Your details and Dexx will add it to your plan when it lands.">?</button></p>`;return}
+  if(!list.length){host.innerHTML=`<div class="section-head"><span>OTHER INCOME THIS PAYCHECK</span><button type="button" data-flx-scroll="incomes">Add</button></div><p class="manager-copy help-line">More than one income? Add it below. <button type="button" class="help-btn" aria-label="More about other income" data-help-title="other income" data-help-text="Have more than one income? Add it below and Dexx will add it to your plan when it lands.">?</button></p>`;return}
   const {start,end}=flxCycleWindow();
   const rows=[];list.forEach(inc=>flxIncomeOccurrences(inc,start,end).forEach(date=>{const r=(inc.received||[]).find(x=>x.date===date);rows.push({inc,date,r})}));
   rows.sort((a,b)=>a.date.localeCompare(b.date));
@@ -257,7 +257,7 @@ document.addEventListener('click',e=>{
   if(inc.splitOf==='anchor'){if(typeof splitPartUnconfirmed==='function')splitPartUnconfirmed();setRecoveryContext(`Second half un-marked: ${inc.name}`,'Second half no longer confirmed; funding rolled back to the first half.','change');save();return}
   data.approvedPlan=null;setRecoveryContext(`Income un-marked: ${inc.name}`,'Removed from this payday pool.','change');save();return}
   const sc=t.closest('[data-flx-scroll]');
-  if(sc)setTimeout(()=>$('flxProfileIncomes')?.scrollIntoView({behavior:'smooth',block:'start'}),160);
+  if(sc)setTimeout(()=>$('flxPaydayIncomes')?.scrollIntoView({behavior:'smooth',block:'start'}),160);
 });
 
 /* ───────────────────────── 5. BUSINESS LAB ───────────────────────── */
@@ -694,7 +694,7 @@ function flxRenderAll(){try{flxEnsureData();flxApplyMode();flxRenderIncomeLists(
 (function flxInit(){
   flxEnsureData();
   const mount=(id,scope)=>{const el=$(id);if(el&&!el.dataset.ready){el.innerHTML=flxIncomeFormHTML(scope);el.dataset.ready='1'}};
-  mount('flxSetupIncomeForm','setup');mount('flxProfileIncomeForm','profile');
+  mount('flxSetupIncomeForm','setup');mount('flxPaydayIncomeForm','payday');
   const baseRender=render;
   render=function(){baseRender.apply(this,arguments);flxRenderAll()};
   flxRenderAll();

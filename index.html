@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=5.2.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.6.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="5.2.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Financial Lab powered by Dexx" name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon.svg" rel="icon"/><link href="icon-192.png" rel="apple-touch-icon"/><link href="styles.css?v=5.2.0" rel="stylesheet"/><link href="lab-next.css?v=4.4.0.0" rel="stylesheet"/><link href="first-run.css?v=4.6.0" rel="stylesheet"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Financial Lab"/><title>Financial Lab — Powered by Dexx</title><meta content="5.3.0" name="financial-lab-version"/><meta name="financial-lab-release" content="4.4.0.0-invoices-forecast-restore-receipts"/></head>
 <body class="front-door-active">
 <div class="front-door" id="frontDoor">
   <div class="front-door-glow"></div>
@@ -66,6 +66,7 @@
     <div class="home-loop-body" id="homeLoopStep2Body" hidden>
       <p class="home-loop-text" id="homeLoopStep2Text">Dexx builds your plan from your paycheck. Check the numbers, then approve.</p>
       <div class="home-loop-plan" id="homeLoopPlanSummary"></div>
+      <button type="button" class="secondary" data-go="bills">Add a bill</button>
       <section class="home-approval-card" id="homeApprovalsCard" hidden>
         <div class="section-head"><span>NEEDS YOUR APPROVAL</span><b id="homeApprovalCount">Nothing waiting</b></div>
         <div class="home-approval-list" id="homeApprovalList"></div>
@@ -225,24 +226,21 @@
 
 <details class="rb-details rb-plan-details"><summary><span>OTHER INCOME</span><small>Other income this paycheck, and marking it received</small></summary>
 <section class="card flx-income-cycle" id="incomeCycleCard"></section>
+<section class="card bills-manager-card" id="flxPaydayIncomes"><div class="section-head"><span>OTHER INCOME</span><b>Added to your plan</b></div><p class="manager-copy help-line">Add other income here — name, amount, schedule. <button type="button" class="help-btn" aria-label="More about other income" data-help-title="other income" data-help-text="Your main paycheck drives your plan. Add any other income here — each one gets a name, amount, and schedule, and Dexx adds it to your plan when it lands.">?</button></p><div id="flxPaydayIncomeForm"></div></section>
 </details>
 
-<details class="rb-details rb-plan-details"><summary><span>PLAN SETUP</span><small>Paycheck details, bills due now, saved for later bills, past plans</small></summary>
+<details class="rb-details rb-plan-details"><summary><span>PLAN SETUP</span><small>Paycheck details, other paychecks, saved for later bills, past plans</small></summary>
 <form class="card form-card" id="budgetForm">
 <div class="section-head"><span>1. MAIN PAYCHECK</span></div>
 <div class="form-grid"><label>Paycheck amount<input id="paycheck" inputmode="decimal" min="0" placeholder="$0.00" step="0.01" type="number"/></label><label>Current available balance<input id="currentBalance" inputmode="decimal" min="0" placeholder="$0.00" step="0.01" type="number"/></label></div>
 <div class="form-grid"><label>Paycheck date<input id="payDate" type="date"/></label><label>Next payday<input id="nextPayday" type="date"/></label></div>
 <div class="form-grid"><label>Savings goal (%)<input id="savingsRate" inputmode="numeric" max="100" min="0" step="1" type="number" value="10"/></label><label>Minimum savings<input id="saveAmount" inputmode="decimal" min="0" placeholder="$0.00" step="0.01" type="number"/></label></div>
 <div class="form-grid"><label>Debt remaining<input id="debtAmount" inputmode="decimal" min="0" placeholder="$0.00" step="0.01" type="number"/></label><label>Debt goal per paycheck<input id="debtGoal" inputmode="decimal" min="0" placeholder="$0.00" step="0.01" type="number"/></label></div>
-<div class="section-head subhead"><span>2. ADD A BILL</span><b>Priority (Dexx pays important bills first)</b></div>
-<div class="form-grid"><label>Bill name<input id="billName" maxlength="60" placeholder="Electric"/></label><label>Due date<input id="billDate" type="date"/></label></div>
-<div class="form-grid"><label>Bill amount<input id="billAmount" inputmode="decimal" min="0" placeholder="$0.00" step="0.01" type="number"/></label><label>Priority<select id="billPriority"><option value="essential">Essential</option><option value="important">Important</option><option value="flexible">Flexible</option></select></label></div>
-<div class="form-grid"><label>Frequency<select id="billFrequency"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="once">One time</option></select></label><label class="toggle-label"><input id="billAutopay" type="checkbox"/> Autopay enabled</label></div>
+<p class="manager-copy compact-copy">Remember a bill? Bills live on the Bills screen. <button type="button" class="secondary" data-go="bills">Add a bill</button></p>
 <button class="primary payday-build-control" id="buildPaydayPlan" type="button">BUILD MY PLAN</button><p class="status payday-build-status" id="formStatus">Ready to build.</p>
 </form>
-<section class="card" id="flxMainIncomesCard"><div class="section-head"><span>OTHER PAYCHECKS</span><b>Counted in your plan</b></div><p class="manager-copy help-line">Add other paychecks here — a second job or earner. <button type="button" class="help-btn" aria-label="More about other paychecks" data-help-title="other paychecks" data-help-text="Your main paycheck lives in the main paycheck above. Add any other paycheck here — a second job or a second earner — and Dexx counts its paydays when saving for later bills and lists it in your plan. Other paychecks are not side income. If your paycheck itself arrives in two parts, tick “Second half of my main paycheck” when you add the second part — Dexx plans the full paycheck and funds each half as it lands. To move an existing other income here without retyping it, open Your details and tap Make main paycheck on it.">?</button></p><div id="flxMainIncomeForm"></div><div id="flxMainIncomeList"></div></section>
-<section class="card"><div class="section-head"><span>3. BILLS DUE NOW</span><button class="danger-link" id="clearBills">Clear</button></div><p class="manager-copy compact-copy">Bills due on or before your next payday.</p><div class="bill-list" id="allBills"></div></section>
-<section class="card prepare-card" data-advanced="saved-for-later-bills"><div class="section-head"><span>4. SAVED FOR LATER BILLS</span><b>For bills due after payday</b></div><p class="manager-copy compact-copy help-line">Later bills, spread across paychecks. <button type="button" class="help-btn" aria-label="More about later bills" data-help-title="later bills" data-help-text="Dexx spreads farther-out bills across the paychecks remaining before each due date.">?</button></p><div class="reserve-memory-summary" id="reserveMemorySummary"><strong>$0.00</strong><span>already protected from approved payday plans</span></div><div class="prepare-list" id="prepareBills"></div></section>
+<section class="card" id="flxMainIncomesCard"><div class="section-head"><span>OTHER PAYCHECKS</span><b>Counted in your plan</b></div><p class="manager-copy help-line">Add other paychecks here — a second job or earner. <button type="button" class="help-btn" aria-label="More about other paychecks" data-help-title="other paychecks" data-help-text="Your main paycheck lives in the main paycheck above. Add any other paycheck here — a second job or a second earner — and Dexx counts its paydays when saving for later bills and lists it in your plan. Other paychecks are not side income. If your paycheck itself arrives in two parts, tick “Second half of my main paycheck” when you add the second part — Dexx plans the full paycheck and funds each half as it lands. To move an existing other income here without retyping it, tap Make main paycheck on it in Other income above.">?</button></p><div id="flxMainIncomeForm"></div><div id="flxMainIncomeList"></div></section>
+<section class="card prepare-card" data-advanced="saved-for-later-bills"><div class="section-head"><span>2. SAVED FOR LATER BILLS</span><b>For bills due after payday</b></div><p class="manager-copy compact-copy help-line">Later bills, spread across paychecks. <button type="button" class="help-btn" aria-label="More about later bills" data-help-title="later bills" data-help-text="Dexx spreads farther-out bills across the paychecks remaining before each due date.">?</button></p><div class="reserve-memory-summary" id="reserveMemorySummary"><strong>$0.00</strong><span>already protected from approved payday plans</span></div><div class="prepare-list" id="prepareBills"></div></section>
 <section class="card experiment-card" data-advanced="scorecard"><div class="section-head"><span>THIS WEEK'S GOAL</span><b id="experimentReward">+5 score</b></div><h2 id="experimentTitle">Build your first payday plan</h2><p id="experimentText">Add a paycheck and approve Dexx's recommendation.</p><div class="progress"><i id="experimentBar"></i></div><small id="experimentProgress">0% complete</small></section>
 <section class="card" data-advanced="history"><div class="section-head"><span>PAST PAYDAY PLANS</span><button class="danger-link" id="clearActivePlan" type="button">Clear active paycheck</button></div><p class="manager-copy compact-copy help-line">Delete one plan, keep the rest. <button type="button" class="help-btn" aria-label="More about past payday plans" data-help-title="past payday plans" data-help-text="Delete one approved paycheck without wiping the rest of your Financial Lab history.">?</button></p><div class="history-list" id="planHistory"></div></section>
 </details>
@@ -250,7 +248,6 @@
 </details>
 </section>
 <section class="view" id="profile"><div class="page-title"><p>YOUR DETAILS</p><h1>Your details.</h1></div>
-<section class="card bills-manager-card" id="flxProfileIncomes"><div class="section-head"><span>OTHER INCOME</span><b>Added to your plan</b></div><p class="manager-copy help-line">Add other income here — name, amount, schedule. <button type="button" class="help-btn" aria-label="More about other income" data-help-title="other income" data-help-text="Your main paycheck drives your plan. Add any other income here, like bills — each one gets a name, amount, and schedule.">?</button></p><div id="flxProfileIncomeForm"></div></section>
 <form class="card form-card" id="profileForm"><div class="section-head"><span>YOUR DETAILS</span><b id="profileCompletion">0% complete</b></div>
 <div class="form-grid"><label>Greeting name<input id="profileName" maxlength="30" value="Rob"/></label><label>Pay frequency<select id="payFrequency"><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Monthly</option></select></label></div>
 <details class="more-options" id="profileMoreOptions"><summary><span>More options</span><small>Payday details, strategy, savings rate</small></summary>
@@ -259,20 +256,24 @@
 <div class="form-grid"><label>Default savings rate (%)<input id="profileSavingsRate" min="0" max="100" type="number" value="10"/></label><label style="display:none">How far ahead to save for bills<select id="reserveDays"><option value="7">7 days after payday</option><option value="14" selected>14 days after payday</option><option value="21">21 days after payday</option></select></label></div>
 </details>
 <button class="primary" type="submit">SAVE YOUR DETAILS</button><p class="status" id="profileStatus"></p></form>
-<section class="card bills-manager-card"><div class="section-head"><span>RECURRING BILLS MANAGER</span><b id="billManagerProgress">0 bills saved</b></div>
-<p class="manager-copy help-line">Enter each bill once. <span class="manager-estimate" id="billManagerEstimate">Your estimate is not a limit.</span> <button type="button" class="help-btn" aria-label="More about recurring bills" data-help-title="recurring bills" data-help-text="Enter each bill once. Dexx will automatically use the due date and frequency every payday. The estimate in your details helps Dexx plan, but it never limits how many bills you can save.">?</button></p>
+<section class="card"><div class="section-head"><span>SUMMARY</span><b id="profileReady">Needs setup</b></div><div class="profile-summary" id="profileSummary"></div></section></section>
+<section class="view" id="bills"><div class="page-title"><p>BILLS</p><h1>Your bills.</h1></div>
+<section class="card empty-state-card" id="emptyBills" hidden><p class="empty-state-copy">No bills saved yet. Add a bill once and Dexx saves money from each paycheck so it is covered when it comes due.</p><button class="primary" type="button" id="emptyBillsAdd">Add a bill</button></section>
+<section class="card bills-manager-card"><div class="section-head"><span>ADD A BILL</span><b id="billManagerProgress">0 bills saved</b></div>
+<p class="manager-copy help-line">Enter each bill once. <span class="manager-estimate" id="billManagerEstimate">Your estimate is not a limit.</span> <button type="button" class="help-btn" aria-label="More about bills" data-help-title="bills" data-help-text="Enter each bill once. Dexx will automatically use the due date and frequency every payday. The estimate in your details helps Dexx plan, but it never limits how many bills you can save.">?</button></p>
 <form id="billManagerForm" class="bill-manager-form">
 <input id="managerBillId" type="hidden"/>
 <div class="form-grid"><label>Bill name<input id="managerBillName" maxlength="60" placeholder="Rent" required/></label><label>Amount<input id="managerBillAmount" inputmode="decimal" min="0" step="0.01" placeholder="$0.00" type="number" required/></label></div>
 <div class="form-grid manager-date-frequency"><label>Next due date<input id="managerBillDate" type="date" required/></label><label>Frequency<select id="managerBillFrequency"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="once">One time</option></select></label></div>
 <div class="form-grid"><label>Priority<select id="managerBillPriority"><option value="essential">Essential</option><option value="important">Important</option><option value="flexible">Flexible</option></select></label><label class="toggle-label manager-toggle"><input id="managerBillAutopay" type="checkbox"/> Autopay enabled</label></div>
-<div class="manager-actions"><button class="primary" id="saveManagedBill" type="submit">SAVE RECURRING BILL</button><button class="secondary" hidden id="cancelBillEdit" type="button">CANCEL EDIT</button></div><p class="status" id="billManagerStatus"></p>
+<div class="manager-actions"><button class="primary" id="saveManagedBill" type="submit">SAVE BILL</button><button class="secondary" hidden id="cancelBillEdit" type="button">CANCEL EDIT</button></div><p class="status" id="billManagerStatus"></p>
 </form><div class="managed-bills" id="managedBills"></div></section>
-<section class="card"><div class="section-head"><span>SUMMARY</span><b id="profileReady">Needs setup</b></div><div class="profile-summary" id="profileSummary"></div></section></section>
+</section>
 <section class="view" id="money">
-<div class="page-title"><p>MONEY</p><h1>Debt and savings.</h1></div>
+<div class="page-title"><p>MONEY</p><h1>Bills, debt and savings.</h1></div>
 <section class="card sl-more-list">
   <div class="sl-more-rows">
+    <button type="button" class="sl-more-row" data-go="bills"><div><strong>Bills</strong><span>Your bills — add, change, or review them.</span></div><i>›</i></button>
     <button type="button" class="sl-more-row" data-go="credit"><div><strong>Debt</strong><span>Your debts, smallest first — balances, minimums, payoff outlook.</span></div><i>›</i></button>
     <button type="button" class="sl-more-row" data-go="savings"><div><strong>Savings</strong><span>Your savings goals and emergency fund.</span></div><i>›</i></button>
   </div>
@@ -471,7 +472,7 @@
 
 <section class="view" id="calendar">
   <div class="page-title"><p>CALENDAR</p><h1>Bills and paydays.</h1></div>
-<section class="card empty-state-card" id="emptyCalendar" hidden><p class="empty-state-copy">No bills or paydays on the calendar yet. Add a bill and Dexx will put it on the calendar.</p><button class="primary" type="button" data-go="profile">Add a bill</button></section>
+<section class="card empty-state-card" id="emptyCalendar" hidden><p class="empty-state-copy">No bills or paydays on the calendar yet. Add a bill and Dexx will put it on the calendar.</p><button class="primary" type="button" data-go="bills">Add a bill</button></section>
 
   <p class="next-money-date" id="nextMoneyDate" data-hide-when-empty="calendar"><span>Next money date</span><strong id="nextMoneyDateText">Loading your numbers</strong></p>
 
@@ -562,7 +563,7 @@
     <div class="section-head"><span>RECOMMENDED SETUP</span><b>Skip now · add later</b></div>
     <p class="manager-copy help-line">The rest never blocks your Lab — add anytime. <button type="button" class="help-btn" aria-label="More about recommended setup" data-help-title="recommended setup" data-help-text="You can enter the Lab after the two required steps. Adding these pieces makes your numbers more complete — now or later, they never block your Lab.">?</button></p>
     <div class="setup-recommended-list">
-      <article data-setup-area="bills"><div class="setup-rec-icon">▣</div><div><strong>Recurring bills</strong><p>Rent, utilities, insurance, subscriptions, and due dates.</p><small id="setupBillsState">Recommended</small></div><div class="setup-rec-actions"><button type="button" data-go="profile">ADD NOW</button><button type="button" data-setup-skip="bills">SKIP FOR NOW</button></div></article>
+      <article data-setup-area="bills"><div class="setup-rec-icon">▣</div><div><strong>Recurring bills</strong><p>Rent, utilities, insurance, subscriptions, and due dates.</p><small id="setupBillsState">Recommended</small></div><div class="setup-rec-actions"><button type="button" data-go="bills">ADD NOW</button><button type="button" data-setup-skip="bills">SKIP FOR NOW</button></div></article>
       <article data-setup-area="debt"><div class="setup-rec-icon">◇</div><div><strong>Debt</strong><p>Balances, minimum payments, APRs, and due dates.</p><small id="setupDebtState">Recommended</small></div><div class="setup-rec-actions"><button type="button" data-go="credit">ADD NOW</button><button type="button" data-setup-skip="debt">SKIP FOR NOW</button></div></article>
       <article data-setup-area="savings"><div class="setup-rec-icon">▤</div><div><strong>Savings</strong><p>Current savings and the goals you want Dexx to help build.</p><small id="setupSavingsState">Recommended</small></div><div class="setup-rec-actions"><button type="button" data-go="savings">ADD NOW</button><button type="button" data-setup-skip="savings">SKIP FOR NOW</button></div></article>
       <article data-setup-area="spending"><div class="setup-rec-icon">−</div><div><strong>Spending</strong><p>Add recent spending if you want a fuller starting picture.</p><small id="setupSpendingState">Optional</small></div><div class="setup-rec-actions"><button type="button" data-go="expense">ADD NOW</button><button type="button" data-setup-skip="spending">SKIP FOR NOW</button></div></article>
@@ -889,7 +890,7 @@
 <div class="journey-bar" id="journeyBar"><div class="jb-text"><span id="journeyBarStep">NEXT STEP</span><strong id="journeyBarTitle"></strong></div><button id="journeyBarAction" type="button">OPEN</button></div>
 <button class="dexx-fab" id="dexxFab" type="button" data-go="dexx" aria-label="Ask Dexx"><img src="dexx-character-clean.jpg" alt=""></button>
 <nav class="bottom-nav" aria-label="Main"><button class="active" data-go="laboratory" data-nav="home"><b>⚗</b><span>Home</span></button><button data-go="budget" data-nav="plan"><b>▣</b><span>Plan</span></button><button data-go="money" data-nav="money"><b>$</b><span>Money</span></button><button data-go="more" data-nav="more"><b>•••</b><span>More</span></button></nav>
-</div><script src="app.js?v=5.1.0"></script><script src="lab-next.js?v=4.8.0"></script><script src="lab-pro.js?v=4.8.0"></script><script src="lab-plus.js?v=4.8.0"></script><script src="lab-first-run.js?v=4.8.0"></script>
+</div><script src="app.js?v=5.3.0"></script><script src="lab-next.js?v=5.3.0"></script><script src="lab-pro.js?v=4.8.0"></script><script src="lab-plus.js?v=4.8.0"></script><script src="lab-first-run.js?v=4.8.0"></script>
 <script>
 (function(){
   function wireBuildButton(){
